@@ -1,5 +1,14 @@
 # Änderungen
 
+## 1.5.1 – Audit-Korrekturen und Projektpflege
+
+- Prettier, ESLint, CI, Doku-Link-Prüfung und `TEST_RESULTS.md` ergänzt; `website-ready/` wird als Deploy-Snapshot synchronisiert.
+- Popup und Einstellungen: unbekannte Zielsprache bleibt sichtbar; Domainlisten sind bis zum Laden gesperrt; DeepL-Schlüssel wird bei fehlgeschlagener Aktivierung zurückgerollt.
+- Auswahlhinweis: ein neuer Hinweis wird nicht mehr vom alten Timer ausgeblendet; Bestätigungsseite schließt nach verbrauchtem Auftrag sauber.
+- Abgelaufene Cloud-Aufträge werden zusätzlich bei Browserstart und Update bereinigt.
+- Website: Favicon und Social-Meta ergänzt, doppelte beziehungsweise ungenutzte CSS-Regeln entfernt.
+- Version und Dokumentation auf 1.5.1 aktualisiert. Keine echte KI- oder DeepL-Übersetzung wird durch Tests behauptet.
+
 ## 1.5.0 – Lesbarkeit & Bedienbarkeit
 
 - Relevante Hilfstexte und Statusanzeigen vergrößert und Hell-/Dunkelkontraste verbessert; gemeinsame visuelle Grundwerte ergänzt.

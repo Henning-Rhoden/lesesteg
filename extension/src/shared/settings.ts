@@ -56,9 +56,16 @@ export function cleanDomain(value: string): string {
     if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) return "";
     const host = parsed.hostname.toLowerCase().replace(/\.$/, "");
     if (host.startsWith("[")) return host.endsWith("]") ? host : "";
-    if (host.length > 253 || !host || host.split(".").some((part) => !part || part.length > 63 || !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(part))) return "";
+    if (
+      host.length > 253 ||
+      !host ||
+      host.split(".").some((part) => !part || part.length > 63 || !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(part))
+    )
+      return "";
     return host;
-  } catch { return ""; }
+  } catch {
+    return "";
+  }
 }
 
 function stringList(value: unknown): string[] {
@@ -69,9 +76,7 @@ function stringList(value: unknown): string[] {
 export function normalizeSettings(value: unknown): Settings {
   const input = (value && typeof value === "object" ? value : {}) as Partial<Settings>;
   const appearance = (input.appearance ?? {}) as Partial<Settings["appearance"]>;
-  const color = /^#[0-9a-f]{6}$/i.test(appearance.color ?? "")
-    ? appearance.color!
-    : DEFAULT_SETTINGS.appearance.color;
+  const color = /^#[0-9a-f]{6}$/i.test(appearance.color ?? "") ? appearance.color! : DEFAULT_SETTINGS.appearance.color;
 
   return {
     enabled: input.enabled !== false,
@@ -98,7 +103,9 @@ export function normalizeSettings(value: unknown): Settings {
 }
 
 export function normalizeLanguage(value: string): string {
-  const locale = String(value || "de").trim().replace(/_/g, "-");
+  const locale = String(value || "de")
+    .trim()
+    .replace(/_/g, "-");
   if (/^zh-hant/i.test(locale)) return "zh-Hant";
   return locale.split("-")[0].toLowerCase() || "de";
 }
@@ -113,8 +120,10 @@ export function domainMatches(hostname: string, domain: string): boolean {
 // without silently deleting a broader parent-domain restriction.
 export function isDomainAllowed(settings: Settings, hostname: string): boolean {
   const host = cleanDomain(hostname);
-  const longest = (rules: string[]) => rules.filter((domain) => domainMatches(host, domain))
-    .reduce((max, domain) => Math.max(max, cleanDomain(domain).length), 0);
+  const longest = (rules: string[]) =>
+    rules
+      .filter((domain) => domainMatches(host, domain))
+      .reduce((max, domain) => Math.max(max, cleanDomain(domain).length), 0);
   const blocked = longest(settings.blockedDomains);
   const exception = longest(settings.domainExceptions);
   if (blocked && blocked >= exception) return false;
@@ -126,14 +135,17 @@ export function toggleDomain(settings: Settings, hostname: string): Settings {
   const host = cleanDomain(hostname);
   if (!host) return settings;
   if (isDomainAllowed(settings, host)) {
-    return normalizeSettings({ ...settings,
+    return normalizeSettings({
+      ...settings,
       blockedDomains: [...settings.blockedDomains, host],
       domainExceptions: settings.domainExceptions.filter((rule) => !domainMatches(rule, host)),
     });
   }
   const blockedDomains = settings.blockedDomains.filter((rule) => cleanDomain(rule) !== host);
   const hasParentBlock = blockedDomains.some((rule) => domainMatches(host, rule));
-  return normalizeSettings({ ...settings, blockedDomains,
+  return normalizeSettings({
+    ...settings,
+    blockedDomains,
     domainExceptions: hasParentBlock ? [...settings.domainExceptions, host] : settings.domainExceptions,
     allowedDomains: settings.siteMode === "allowlist" ? [...settings.allowedDomains, host] : settings.allowedDomains,
   });

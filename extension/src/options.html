@@ -12,13 +12,18 @@
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" fill="none">
               <path d="M16 3.5a12.5 12.5 0 1 0 0 25 12.5 12.5 0 0 0 0-25Z" />
-              <path d="M5.8 12.2h20.4M5.8 19.8h20.4M16 3.7c3.1 3.2 4.7 7.3 4.7 12.3s-1.6 9.1-4.7 12.3C12.9 25.1 11.3 21 11.3 16s1.6-9.1 4.7-12.3Z" />
+              <path
+                d="M5.8 12.2h20.4M5.8 19.8h20.4M16 3.7c3.1 3.2 4.7 7.3 4.7 12.3s-1.6 9.1-4.7 12.3C12.9 25.1 11.3 21 11.3 16s1.6-9.1 4.7-12.3Z"
+              />
               <path d="m22.5 23.5 5.2 5.2" />
             </svg>
           </span>
           <span>LingoLens</span>
         </div>
-        <nav class="header-actions" aria-label="Navigation"><span class="header-caption">EINSTELLUNGEN</span><a class="header-about" href="about.html">ⓘ &nbsp;Über LingoLens</a></nav>
+        <nav class="header-actions" aria-label="Navigation">
+          <span class="header-caption">EINSTELLUNGEN</span
+          ><a class="header-about" href="about.html">ⓘ &nbsp;Über LingoLens</a>
+        </nav>
       </header>
 
       <main class="options-main">
@@ -80,8 +85,14 @@
             </div>
             <label class="textarea-field" for="excluded-languages">
               <span>Sprachcodes, durch Kommas getrennt</span>
-              <input id="excluded-languages" aria-describedby="excluded-languages-help excluded-languages-error" type="text" placeholder="zum Beispiel en, fr" />
-              <small id="excluded-languages-help">Die aktuelle Zielsprache wird automatisch übersprungen.</small><small class="field-error" id="excluded-languages-error" hidden></small>
+              <input
+                id="excluded-languages"
+                aria-describedby="excluded-languages-help excluded-languages-error"
+                type="text"
+                placeholder="zum Beispiel en, fr"
+              />
+              <small id="excluded-languages-help">Die aktuelle Zielsprache wird automatisch übersprungen.</small
+              ><small class="field-error" id="excluded-languages-error" hidden></small>
             </label>
           </section>
 
@@ -103,18 +114,38 @@
               </label>
               <label class="textarea-field" for="blocked-domains">
                 <span>Gesperrte Domains</span>
-                <textarea id="blocked-domains" aria-describedby="blocked-domains-help blocked-domains-error" rows="3" placeholder="example.com&#10;another-site.org"></textarea>
-                <small id="blocked-domains-help">Eine Domain pro Zeile. Subdomains werden mit ausgeschlossen.</small><small class="field-error" id="blocked-domains-error" hidden></small>
+                <textarea
+                  id="blocked-domains"
+                  aria-describedby="blocked-domains-help blocked-domains-error"
+                  rows="3"
+                  placeholder="example.com&#10;another-site.org"
+                ></textarea>
+                <small id="blocked-domains-help">Eine Domain pro Zeile. Subdomains werden mit ausgeschlossen.</small
+                ><small class="field-error" id="blocked-domains-error" hidden></small>
               </label>
               <label class="textarea-field" for="domain-exceptions">
                 <span>Ausnahmen von übergeordneten Sperren</span>
-                <textarea id="domain-exceptions" aria-describedby="domain-exceptions-help domain-exceptions-error" rows="3" placeholder="news.example.com"></textarea>
-                <small id="domain-exceptions-help">Nur spezifischere Subdomains heben eine Sperre auf; eine gleich spezifische Sperre gewinnt. Im Freigabelisten-Modus ist zusätzlich eine Freigabe erforderlich.</small><small class="field-error" id="domain-exceptions-error" hidden></small>
+                <textarea
+                  id="domain-exceptions"
+                  aria-describedby="domain-exceptions-help domain-exceptions-error"
+                  rows="3"
+                  placeholder="news.example.com"
+                ></textarea>
+                <small id="domain-exceptions-help"
+                  >Nur spezifischere Subdomains heben eine Sperre auf; eine gleich spezifische Sperre gewinnt. Im
+                  Freigabelisten-Modus ist zusätzlich eine Freigabe erforderlich.</small
+                ><small class="field-error" id="domain-exceptions-error" hidden></small>
               </label>
               <label class="textarea-field" for="allowed-domains">
                 <span>Freigegebene Domains</span>
-                <textarea id="allowed-domains" aria-describedby="allowed-domains-help allowed-domains-error" rows="3" placeholder="example.com&#10;another-site.org"></textarea>
-                <small id="allowed-domains-help">Wird genutzt, wenn oben „Nur freigegebene Websites“ gewählt ist.</small><small class="field-error" id="allowed-domains-error" hidden></small>
+                <textarea
+                  id="allowed-domains"
+                  aria-describedby="allowed-domains-help allowed-domains-error"
+                  rows="3"
+                  placeholder="example.com&#10;another-site.org"
+                ></textarea>
+                <small id="allowed-domains-help">Wird genutzt, wenn oben „Nur freigegebene Websites“ gewählt ist.</small
+                ><small class="field-error" id="allowed-domains-error" hidden></small>
               </label>
             </div>
           </section>
@@ -148,15 +179,44 @@
           </section>
 
           <section class="settings-section">
-            <div class="section-heading"><span class="section-number">05</span><div>
-              <h2>DeepL-Fallback (optional)</h2>
-              <p>Nur nach Aktivierung und gesonderter Bestätigung je Text, wenn Chrome lokal nicht übersetzen kann.</p>
-            </div></div>
+            <div class="section-heading">
+              <span class="section-number">05</span>
+              <div>
+                <h2>DeepL-Fallback (optional)</h2>
+                <p>
+                  Nur nach Aktivierung und gesonderter Bestätigung je Text, wenn Chrome lokal nicht übersetzen kann.
+                </p>
+              </div>
+            </div>
             <div class="form-fields">
-              <p class="cloud-warning">Beim Bestätigen wird der ausgewählte Text an DeepL übertragen. DeepL kann Zeichen berechnen; es gelten dein Tarif und die Datenschutzbedingungen von DeepL. Niemals vertrauliche Texte ohne Prüfung senden.</p>
-              <label class="textarea-field" for="deepl-plan"><span>DeepL API-Tarif</span><select id="deepl-plan"><option value="free">API Free</option><option value="pro">API Pro</option></select></label>
-              <label class="textarea-field" for="deepl-key"><span>DeepL API-Schlüssel</span><input id="deepl-key" aria-describedby="deepl-key-help deepl-status" type="password" autocomplete="off" placeholder="API-Schlüssel eingeben" /><small id="deepl-key-help">Nur lokal im Browserprofil, nicht über Chrome Sync. Nicht zusätzlich verschlüsselt; Zugang zum Profil schützen.</small></label>
-              <div class="cloud-actions"><button id="enable-deepl" type="button">DeepL aktivieren und Schlüssel speichern</button><button id="disable-deepl" type="button">Deaktivieren und Schlüssel löschen</button></div>
+              <p class="cloud-warning">
+                Beim Bestätigen wird der ausgewählte Text an DeepL übertragen. DeepL kann Zeichen berechnen; es gelten
+                dein Tarif und die Datenschutzbedingungen von DeepL. Niemals vertrauliche Texte ohne Prüfung senden.
+              </p>
+              <label class="textarea-field" for="deepl-plan"
+                ><span>DeepL API-Tarif</span
+                ><select id="deepl-plan">
+                  <option value="free">API Free</option>
+                  <option value="pro">API Pro</option>
+                </select></label
+              >
+              <label class="textarea-field" for="deepl-key"
+                ><span>DeepL API-Schlüssel</span
+                ><input
+                  id="deepl-key"
+                  aria-describedby="deepl-key-help deepl-status"
+                  type="password"
+                  autocomplete="off"
+                  placeholder="API-Schlüssel eingeben"
+                /><small id="deepl-key-help"
+                  >Nur lokal im Browserprofil, nicht über Chrome Sync. Nicht zusätzlich verschlüsselt; Zugang zum Profil
+                  schützen.</small
+                ></label
+              >
+              <div class="cloud-actions">
+                <button id="enable-deepl" type="button">DeepL aktivieren und Schlüssel speichern</button
+                ><button id="disable-deepl" type="button">Deaktivieren und Schlüssel löschen</button>
+              </div>
               <p id="deepl-status" role="status">DeepL ist standardmäßig deaktiviert.</p>
             </div>
           </section>
@@ -170,18 +230,24 @@
             </span>
             <div>
               <h2>Privat auf deinem Gerät</h2>
-              <p>Standardmäßig werden Texte lokal mit Chrome verarbeitet. Optional kann nach Aktivierung und ausdrücklicher Bestätigung je Text DeepL verwendet werden. Modelle lädt Chrome bei Bedarf herunter. Einstellungen können über Chrome synchronisiert werden.</p>
+              <p>
+                Standardmäßig werden Texte lokal mit Chrome verarbeitet. Optional kann nach Aktivierung und
+                ausdrücklicher Bestätigung je Text DeepL verwendet werden. Modelle lädt Chrome bei Bedarf herunter.
+                Einstellungen können über Chrome synchronisiert werden.
+              </p>
             </div>
           </section>
 
           <div class="save-row">
-            <span id="save-status" role="status">Änderungen werden automatisch gespeichert; Textfelder beim Verlassen.</span>
+            <span id="save-status" role="status"
+              >Änderungen werden automatisch gespeichert; Textfelder beim Verlassen.</span
+            >
             <button id="save-button" type="submit">Aktuelles Feld speichern</button>
           </div>
         </form>
 
         <footer class="options-footer">
-          <span>LingoLens 1.5 · Henning Rhoden (Henne)</span>
+          <span>LingoLens 1.5.1 · Henning Rhoden (Henne)</span>
           <a href="chrome://extensions/shortcuts" target="_blank" rel="noreferrer">Tastenkürzel ändern</a>
         </footer>
       </main>

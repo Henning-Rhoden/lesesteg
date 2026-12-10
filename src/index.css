@@ -51,7 +51,6 @@ a {
 
 .hero {
   position: relative;
-  min-height: min(900px, 100svh);
   min-height: max(730px, 100svh);
   overflow: hidden;
   color: #f6f4e9;
@@ -75,7 +74,13 @@ a {
 
 .hero-scrim {
   background:
-    linear-gradient(90deg, rgba(18, 34, 25, 0.93) 0%, rgba(22, 39, 29, 0.78) 30%, rgba(21, 39, 30, 0.31) 61%, rgba(17, 32, 25, 0.07) 100%),
+    linear-gradient(
+      90deg,
+      rgba(18, 34, 25, 0.93) 0%,
+      rgba(22, 39, 29, 0.78) 30%,
+      rgba(21, 39, 30, 0.31) 61%,
+      rgba(17, 32, 25, 0.07) 100%
+    ),
     linear-gradient(0deg, rgba(15, 28, 21, 0.55) 0%, transparent 26%, transparent 75%, rgba(17, 31, 24, 0.23) 100%);
 }
 
@@ -153,7 +158,10 @@ a {
   font-size: 11px;
   font-weight: 600;
   text-decoration: none;
-  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
 }
 
 .nav-download:hover {
@@ -230,7 +238,10 @@ a {
   font-size: 11px;
   font-weight: 700;
   text-decoration: none;
-  transition: color 180ms ease, background 180ms ease, transform 180ms ease;
+  transition:
+    color 180ms ease,
+    background 180ms ease,
+    transform 180ms ease;
 }
 
 .primary-cta:hover,
@@ -273,15 +284,6 @@ a {
   transform: translateX(4px);
 }
 
-.download-feedback {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 15px 0 0;
-  color: #dce7d1;
-  font-size: 11px;
-}
-
 .scroll-cue {
   position: absolute;
   right: max(48px, calc((100% - 1376px) / 2));
@@ -302,8 +304,13 @@ a {
 }
 
 @keyframes cue-bob {
-  0%, 100% { transform: translateY(-2px); }
-  50% { transform: translateY(3px); }
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
 }
 
 .section-wrap {
@@ -448,7 +455,9 @@ a {
 
 .rail-dot.active {
   border-color: #526d57;
-  box-shadow: inset 0 0 0 3px #fbfbf6, inset 0 0 0 7px #526d57;
+  box-shadow:
+    inset 0 0 0 3px #fbfbf6,
+    inset 0 0 0 7px #526d57;
 }
 
 .demo-post {
@@ -571,7 +580,9 @@ a {
   border-radius: 5px;
   cursor: pointer;
   box-shadow: 0 5px 12px rgba(36, 55, 43, 0.13);
-  transition: background 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
 }
 
 .demo-badge:hover {
@@ -1322,7 +1333,18 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
-.footer-links { display: flex; gap: 24px; align-items: center; font-size: 12px; }
-.footer-links a { color: #415c48; }
+.footer-links {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  font-size: 12px;
+}
+.footer-links a {
+  color: #415c48;
+}
 
-a:focus-visible, button:focus-visible { outline: 3px solid #79a580; outline-offset: 3px; }
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #79a580;
+  outline-offset: 3px;
+}

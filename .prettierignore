@@ -1,0 +1,12 @@
+node_modules/
+dist/
+extension/dist/
+website-ready/
+public/downloads/
+*.zip
+*.png
+*.jpg
+*.jpeg
+*.ico
+package-lock.json
+License.md

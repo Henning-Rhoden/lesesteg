@@ -1,4 +1,4 @@
-# LingoLens – Chrome-Erweiterung 1.5
+# LingoLens – Chrome-Erweiterung 1.5.1
 
 ## Installation
 
@@ -19,7 +19,7 @@ DeepL ist optional und zunächst aus. Für Free oder Pro wird ein eigener API-Sc
 
 ## Build aus dem Projekt
 
-Im Projektroot `npm ci` und `npm run build` ausführen. Die Extension liegt unter `extension/dist`; ein installierbares ZIP liegt anschließend im Projektroot und unter `public/downloads`. Weitere Details, Einschränkungen und Tests stehen in der README des Gesamtprojekts.
+Im Projektroot `npm ci` und `npm run build` ausführen. Die Extension liegt unter `extension/dist`; ein installierbares ZIP liegt anschließend im Projektroot und unter `public/downloads`. Vor dem Build prüfen `npm run lint`, `npm run format:check`, `npm run typecheck` und `npm test` den Stand. Weitere Details, Einschränkungen und Testergebnisse stehen in der README und `TEST_RESULTS.md` des Gesamtprojekts.
 
 Die nativen Chrome-KI-Modelle, ein echter DeepL-Account und das native Shortcut müssen auf deinem System manuell getestet werden. Der Browser-Regressionstest simuliert die KI-APIs. Shadow DOM garantiert nicht die Vermeidung sämtlicher Konflikte mit fremden Seiten.
 

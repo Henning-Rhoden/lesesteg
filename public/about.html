@@ -1,3 +1,187 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Über LingoLens und Datenschutz</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7f2;color:#243a2b;font:15px/1.7 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:40px 24px 60px}a{color:#406d4a;font-weight:700;text-decoration:none}a:hover{text-decoration:underline}h1,h2{line-height:1.15;letter-spacing:-.04em}.top{font-size:13px}.hero{margin:35px 0 18px;padding:38px;border-radius:20px;color:#f4f8ef;background:#23402d}.hero h1{font-size:clamp(36px,6vw,52px);margin:8px 0 12px}.hero p{color:#d4e3d2}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.14em;color:#b6d5b5!important}.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card,section{padding:24px;background:white;border:1px solid #e2eae0;border-radius:15px}.card small{color:#66866b;font-weight:800;letter-spacing:.1em}.card h2{font-size:18px;margin:12px 0 4px}.card p{margin:0;color:#738977}section{margin-top:18px}section h2{font-size:22px}li{margin:6px 0}.notice{background:#e6f0e3}footer{padding-top:22px;color:#718774;font-size:12px}@media(max-width:560px){.cards{grid-template-columns:1fr}.hero{padding:28px}}@media(prefers-color-scheme:dark){body{background:#17231c;color:#e4eee2}.card,section{background:#223228;border-color:#3d5141}.card p{color:#b7cdb8}a{color:#beddbf}.notice{background:#294030}}
-</style></head><body><main><a class="top" href="/">← Zur Startseite</a><header class="hero"><p class="eyebrow">ÜBER LINGOLENS</p><h1>Sprache verstehen.<br>Im Lesefluss bleiben.</h1><p>Eine zurückhaltende Übersetzungshilfe direkt dort, wo du liest.</p></header><div class="cards"><div class="card"><small>AUTOR &amp; ENTWICKLER</small><h2>Henning Rhoden (Henne)</h2><p>LingoLens · Chrome-Erweiterung</p></div><div class="card"><small>LIZENZ</small><h2>GNU GPLv3</h2><p>Version 3 · GPL-3.0-only</p><a href="/License.md">Vollständiger Lizenztext ↗</a></div></div><section><h2>Funktionen</h2><ul><li>Hover-Badge, Inline-/Ersetzen-Modus und markierte Textauswahl.</li><li>Chrome-Sprachmodelle, soweit verfügbar; optionale Heuristik und manuelle Ausgangssprache.</li><li>Zielsprache, Sprachausschlüsse, Domainlisten und Darstellungsstil.</li><li>Optionaler DeepL-Fallback mit eigenem Schlüssel und Bestätigung je Text; Kosten möglich.</li></ul></section><section class="notice"><h2>Datenschutz und Grenzen</h2><p>Chrome-Modelle arbeiten, soweit verfügbar, standardmäßig lokal. DeepL ist zunächst deaktiviert; nach Aktivierung wird jeder Versand in einem eigenen Erweiterungs-Tab bestätigt. DeepL erhält den Text und Sprachcodes. Der Schlüssel liegt lokal im Browserprofil und ist nicht zusätzlich verschlüsselt. Für die Bestätigung wird der Auftrag vorübergehend im Browser-Sitzungsspeicher der Erweiterung gehalten.</p><p>Die Website-Demo zeigt ein festes Beispiel, keine Live-Übersetzung. Verfügbarkeit hängt von Browser, Gerät, Sprachpaar und Website ab.</p></section><section><h2>Hinweis zur Veröffentlichung</h2><p>Diese technische Information ersetzt keine vollständige Datenschutzerklärung. Rechtlich nötige Betreiberangaben und Bildrechte müssen vor öffentlicher Veröffentlichung geprüft werden. Die Herkunft und Lizenz des Hero-Bildes sind noch nicht nachgewiesen.</p></section><footer>© 2026 Henning Rhoden (Henne) · LingoLens</footer></main></body></html>
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Über LingoLens und Datenschutz</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f7f2;
+        color: #243a2b;
+        font:
+          15px/1.7 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 850px;
+        margin: auto;
+        padding: 40px 24px 60px;
+      }
+      a {
+        color: #406d4a;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      h1,
+      h2 {
+        line-height: 1.15;
+        letter-spacing: -0.04em;
+      }
+      .top {
+        font-size: 13px;
+      }
+      .hero {
+        margin: 35px 0 18px;
+        padding: 38px;
+        border-radius: 20px;
+        color: #f4f8ef;
+        background: #23402d;
+      }
+      .hero h1 {
+        font-size: clamp(36px, 6vw, 52px);
+        margin: 8px 0 12px;
+      }
+      .hero p {
+        color: #d4e3d2;
+      }
+      .eyebrow {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        color: #b6d5b5 !important;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .card,
+      section {
+        padding: 24px;
+        background: white;
+        border: 1px solid #e2eae0;
+        border-radius: 15px;
+      }
+      .card small {
+        color: #66866b;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+      }
+      .card h2 {
+        font-size: 18px;
+        margin: 12px 0 4px;
+      }
+      .card p {
+        margin: 0;
+        color: #738977;
+      }
+      section {
+        margin-top: 18px;
+      }
+      section h2 {
+        font-size: 22px;
+      }
+      li {
+        margin: 6px 0;
+      }
+      .notice {
+        background: #e6f0e3;
+      }
+      footer {
+        padding-top: 22px;
+        color: #718774;
+        font-size: 12px;
+      }
+      @media (max-width: 560px) {
+        .cards {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          padding: 28px;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #17231c;
+          color: #e4eee2;
+        }
+        .card,
+        section {
+          background: #223228;
+          border-color: #3d5141;
+        }
+        .card p {
+          color: #b7cdb8;
+        }
+        a {
+          color: #beddbf;
+        }
+        .notice {
+          background: #294030;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="top" href="/">← Zur Startseite</a>
+      <header class="hero">
+        <p class="eyebrow">ÜBER LINGOLENS</p>
+        <h1>Sprache verstehen.<br />Im Lesefluss bleiben.</h1>
+        <p>Eine zurückhaltende Übersetzungshilfe direkt dort, wo du liest.</p>
+      </header>
+      <div class="cards">
+        <div class="card">
+          <small>AUTOR &amp; ENTWICKLER</small>
+          <h2>Henning Rhoden (Henne)</h2>
+          <p>LingoLens · Chrome-Erweiterung</p>
+        </div>
+        <div class="card">
+          <small>LIZENZ</small>
+          <h2>GNU GPLv3</h2>
+          <p>Version 3 · GPL-3.0-only</p>
+          <a href="/License.md">Vollständiger Lizenztext ↗</a>
+        </div>
+      </div>
+      <section>
+        <h2>Funktionen</h2>
+        <ul>
+          <li>Hover-Badge, Inline-/Ersetzen-Modus und markierte Textauswahl.</li>
+          <li>Chrome-Sprachmodelle, soweit verfügbar; optionale Heuristik und manuelle Ausgangssprache.</li>
+          <li>Zielsprache, Sprachausschlüsse, Domainlisten und Darstellungsstil.</li>
+          <li>Optionaler DeepL-Fallback mit eigenem Schlüssel und Bestätigung je Text; Kosten möglich.</li>
+        </ul>
+      </section>
+      <section class="notice">
+        <h2>Datenschutz und Grenzen</h2>
+        <p>
+          Chrome-Modelle arbeiten, soweit verfügbar, standardmäßig lokal. DeepL ist zunächst deaktiviert; nach
+          Aktivierung wird jeder Versand in einem eigenen Erweiterungs-Tab bestätigt. DeepL erhält den Text und
+          Sprachcodes. Der Schlüssel liegt lokal im Browserprofil und ist nicht zusätzlich verschlüsselt. Für die
+          Bestätigung wird der Auftrag vorübergehend im Browser-Sitzungsspeicher der Erweiterung gehalten.
+        </p>
+        <p>
+          Die Website-Demo zeigt ein festes Beispiel, keine Live-Übersetzung. Verfügbarkeit hängt von Browser, Gerät,
+          Sprachpaar und Website ab.
+        </p>
+      </section>
+      <section>
+        <h2>Hinweis zur Veröffentlichung</h2>
+        <p>
+          Diese technische Information ersetzt keine vollständige Datenschutzerklärung. Rechtlich nötige
+          Betreiberangaben und Bildrechte müssen vor öffentlicher Veröffentlichung geprüft werden. Die Herkunft und
+          Lizenz des Hero-Bildes sind noch nicht nachgewiesen.
+        </p>
+      </section>
+      <footer>© 2026 Henning Rhoden (Henne) · LingoLens</footer>
+    </main>
+  </body>
+</html>

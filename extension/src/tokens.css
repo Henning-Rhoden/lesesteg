@@ -1,4 +1,27 @@
 /* Shared visual foundations for extension pages; webpage overlays stay isolated. */
-:root{--ll-ink:#233a2a;--ll-muted:#506857;--ll-surface:#fff;--ll-canvas:#f5f7f2;--ll-border:#d6e3d4;--ll-accent:#294d33;--ll-focus:#205d37;--ll-radius:15px}
-@media(prefers-color-scheme:dark){:root{--ll-ink:#e5eee3;--ll-muted:#c2d4c1;--ll-surface:#223228;--ll-canvas:#17231c;--ll-border:#4b6450;--ll-accent:#b7d5b3;--ll-focus:#c9efcf}}
-@media(forced-colors:active){:root{--ll-focus:Highlight}}
+:root {
+  --ll-ink: #233a2a;
+  --ll-muted: #506857;
+  --ll-surface: #fff;
+  --ll-canvas: #f5f7f2;
+  --ll-border: #d6e3d4;
+  --ll-accent: #294d33;
+  --ll-focus: #205d37;
+  --ll-radius: 15px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ll-ink: #e5eee3;
+    --ll-muted: #c2d4c1;
+    --ll-surface: #223228;
+    --ll-canvas: #17231c;
+    --ll-border: #4b6450;
+    --ll-accent: #b7d5b3;
+    --ll-focus: #c9efcf;
+  }
+}
+@media (forced-colors: active) {
+  :root {
+    --ll-focus: Highlight;
+  }
+}

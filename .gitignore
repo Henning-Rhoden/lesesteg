@@ -4,3 +4,5 @@ extension/dist/
 LingoLens-Chrome-Extension.zip
 public/downloads/
 *.log
+website-ready/
+website-ready.tmp/

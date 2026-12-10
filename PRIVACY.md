@@ -11,4 +11,12 @@ Dies ist eine technische Beschreibung und keine vollständige rechtliche Datensc
 - **Website:** Die erzeugte Landingpage verwendet Systemschriften und lokale Assets. Das Hosting kann davon unabhängig technisch notwendige Serverlogs oder andere Funktionen haben, die der Betreiber prüfen muss.
 - **Pause:** Globale oder Domain-Pause stoppt die weitere Beobachtung und verwirft sichtbare Ausgaben. Eine bereits an DeepL gesendete Anfrage kann nicht zurückgeholt werden.
 
+## Vor Veröffentlichung auszufüllen
+
+- Verantwortliche Stelle mit Anschrift
+- Kontakt für Datenschutzanfragen
+- Hosting-Anbieter, Serverlogs und Speicherdauer
+- Rechtsgrundlagen und Aufbewahrungsfristen
+- Gültige Fassung der DeepL-Bedingungen
+
 DeepL-Dokumentation: https://developers.deepl.com/docs/translate/translate-text-quickstart

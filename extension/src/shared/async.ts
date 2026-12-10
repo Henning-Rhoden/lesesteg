@@ -7,6 +7,9 @@ export async function withTimeout<T>(promise: Promise<T>, milliseconds: number, 
       onTimeout?.();
     }, milliseconds);
   });
-  try { return await Promise.race([promise, timeout]); }
-  finally { if (timer !== undefined) clearTimeout(timer); }
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
 }

@@ -84,10 +84,8 @@ const SKIP_SELECTOR = [
   "#lingolens-overlay",
 ].join(",");
 
-const detectorApi = (globalThis as typeof globalThis & { LanguageDetector?: DetectorAPI })
-  .LanguageDetector;
-const translatorApi = (globalThis as typeof globalThis & { Translator?: TranslatorAPI })
-  .Translator;
+const detectorApi = (globalThis as typeof globalThis & { LanguageDetector?: DetectorAPI }).LanguageDetector;
+const translatorApi = (globalThis as typeof globalThis & { Translator?: TranslatorAPI }).Translator;
 
 const detectedTextCache = new Map<string, Detection | null>();
 const translatedTextCache = new Map<string, { text: string; engine: "Chrome" | "DeepL" }>();
@@ -116,10 +114,12 @@ let activeSelection: string | undefined;
 let isSelectionMode = false;
 let hoverTimer = 0;
 let hideTimer = 0;
+let noticeTimer = 0;
 let isObserving = false;
 let interactionVersion = 0;
 let cloudOffer: { version: number; text: string } | undefined;
-let pendingCloud: { id: string; valid: () => boolean; complete: (text?: string, error?: string) => void; timer: number } | undefined;
+let pendingCloud:
+  { id: string; valid: () => boolean; complete: (text?: string, error?: string) => void; timer: number } | undefined;
 let lastDetectorAvailability: string | undefined;
 let observationVersion = 0;
 
@@ -139,7 +139,9 @@ function cleanForAnalysis(text: string): string {
 }
 
 // The exact input is part of the identity: URLs, case and later characters matter.
-function cacheKey(text: string): string { return text; }
+function cacheKey(text: string): string {
+  return text;
+}
 
 function remember<K, V>(cache: Map<K, V>, key: K, value: V, max: number): void {
   cache.delete(key);
@@ -162,9 +164,7 @@ function estimatedLanguage(text: string): Detection | null {
   const letters = [...value.matchAll(/\p{L}/gu)].length;
   if (letters < 12) return null;
 
-  const scriptHints: Array<[RegExp, string, number]> = [
-    [/\p{Script=Hiragana}|\p{Script=Katakana}/gu, "ja", 0.86],
-  ];
+  const scriptHints: Array<[RegExp, string, number]> = [[/\p{Script=Hiragana}|\p{Script=Katakana}/gu, "ja", 0.86]];
 
   for (const [pattern, language, confidence] of scriptHints) {
     const matches = [...value.matchAll(pattern)].length;
@@ -176,25 +176,318 @@ function estimatedLanguage(text: string): Detection | null {
 
   const vocabularies: Record<string, string[]> = {
     en: [
-      "the", "and", "this", "that", "with", "from", "you", "your", "they", "their", "what", "when", "where", "have", "has", "will", "would", "there", "about", "just", "really", "because", "people", "think", "love", "know", "not", "for", "are", "was", "were", "been", "but", "all", "can", "our", "out", "who", "how", "one", "more", "time", "new", "great", "like", "some", "into", "than", "it's", "don't", "we're",
+      "the",
+      "and",
+      "this",
+      "that",
+      "with",
+      "from",
+      "you",
+      "your",
+      "they",
+      "their",
+      "what",
+      "when",
+      "where",
+      "have",
+      "has",
+      "will",
+      "would",
+      "there",
+      "about",
+      "just",
+      "really",
+      "because",
+      "people",
+      "think",
+      "love",
+      "know",
+      "not",
+      "for",
+      "are",
+      "was",
+      "were",
+      "been",
+      "but",
+      "all",
+      "can",
+      "our",
+      "out",
+      "who",
+      "how",
+      "one",
+      "more",
+      "time",
+      "new",
+      "great",
+      "like",
+      "some",
+      "into",
+      "than",
+      "it's",
+      "don't",
+      "we're",
     ],
     es: [
-      "que", "los", "las", "una", "uno", "con", "para", "por", "como", "pero", "esto", "esta", "este", "muy", "todo", "bien", "desde", "sobre", "porque", "cuando", "donde", "tambien", "ahora", "gracias", "tengo", "puede", "entre", "hacer", "ser", "estoy", "son", "del", "nos", "ella", "ellos", "aqui", "mejor", "gente", "mucho", "algo", "sus", "mi", "sin",
+      "que",
+      "los",
+      "las",
+      "una",
+      "uno",
+      "con",
+      "para",
+      "por",
+      "como",
+      "pero",
+      "esto",
+      "esta",
+      "este",
+      "muy",
+      "todo",
+      "bien",
+      "desde",
+      "sobre",
+      "porque",
+      "cuando",
+      "donde",
+      "tambien",
+      "ahora",
+      "gracias",
+      "tengo",
+      "puede",
+      "entre",
+      "hacer",
+      "ser",
+      "estoy",
+      "son",
+      "del",
+      "nos",
+      "ella",
+      "ellos",
+      "aqui",
+      "mejor",
+      "gente",
+      "mucho",
+      "algo",
+      "sus",
+      "mi",
+      "sin",
     ],
     fr: [
-      "les", "des", "une", "dans", "avec", "pour", "pas", "mais", "que", "qui", "est", "sont", "nous", "vous", "sur", "plus", "comme", "cette", "tout", "bien", "parce", "quand", "fait", "très", "aussi", "mon", "leur", "votre", "être", "avoir", "merci", "c'est", "j'aime", "encore", "monde", "peut", "depuis", "beaucoup", "alors", "chez", "même",
+      "les",
+      "des",
+      "une",
+      "dans",
+      "avec",
+      "pour",
+      "pas",
+      "mais",
+      "que",
+      "qui",
+      "est",
+      "sont",
+      "nous",
+      "vous",
+      "sur",
+      "plus",
+      "comme",
+      "cette",
+      "tout",
+      "bien",
+      "parce",
+      "quand",
+      "fait",
+      "très",
+      "aussi",
+      "mon",
+      "leur",
+      "votre",
+      "être",
+      "avoir",
+      "merci",
+      "c'est",
+      "j'aime",
+      "encore",
+      "monde",
+      "peut",
+      "depuis",
+      "beaucoup",
+      "alors",
+      "chez",
+      "même",
     ],
     it: [
-      "che", "con", "per", "una", "uno", "gli", "della", "sono", "come", "questa", "questo", "molto", "anche", "tutto", "bene", "grazie", "quando", "dove", "perché", "più", "non", "nel", "delle", "essere", "avere", "loro", "oggi", "sempre", "fare", "proprio", "ancora", "davvero", "tutti", "dopo", "sulla", "quello", "nostro", "suo", "così", "posso",
+      "che",
+      "con",
+      "per",
+      "una",
+      "uno",
+      "gli",
+      "della",
+      "sono",
+      "come",
+      "questa",
+      "questo",
+      "molto",
+      "anche",
+      "tutto",
+      "bene",
+      "grazie",
+      "quando",
+      "dove",
+      "perché",
+      "più",
+      "non",
+      "nel",
+      "delle",
+      "essere",
+      "avere",
+      "loro",
+      "oggi",
+      "sempre",
+      "fare",
+      "proprio",
+      "ancora",
+      "davvero",
+      "tutti",
+      "dopo",
+      "sulla",
+      "quello",
+      "nostro",
+      "suo",
+      "così",
+      "posso",
     ],
     pt: [
-      "que", "com", "uma", "para", "por", "mais", "como", "mas", "isso", "essa", "este", "muito", "também", "tudo", "bem", "obrigado", "quando", "onde", "porque", "não", "são", "pelo", "pela", "ser", "ter", "hoje", "sempre", "ainda", "gente", "sobre", "fazer", "você", "vocês", "nossa", "meu", "seu", "muito", "agora", "então", "assim", "entre",
+      "que",
+      "com",
+      "uma",
+      "para",
+      "por",
+      "mais",
+      "como",
+      "mas",
+      "isso",
+      "essa",
+      "este",
+      "muito",
+      "também",
+      "tudo",
+      "bem",
+      "obrigado",
+      "quando",
+      "onde",
+      "porque",
+      "não",
+      "são",
+      "pelo",
+      "pela",
+      "ser",
+      "ter",
+      "hoje",
+      "sempre",
+      "ainda",
+      "gente",
+      "sobre",
+      "fazer",
+      "você",
+      "vocês",
+      "nossa",
+      "meu",
+      "seu",
+      "muito",
+      "agora",
+      "então",
+      "assim",
+      "entre",
     ],
     nl: [
-      "het", "een", "voor", "met", "van", "dat", "dit", "niet", "maar", "ook", "zijn", "was", "worden", "deze", "naar", "heel", "meer", "mijn", "jouw", "over", "omdat", "waar", "goed", "dank", "vandaag", "mensen", "zoals", "heeft", "hebben", "alles", "nog", "wel", "hier", "daar", "weer", "kan", "veel", "mooi", "onze", "jullie",
+      "het",
+      "een",
+      "voor",
+      "met",
+      "van",
+      "dat",
+      "dit",
+      "niet",
+      "maar",
+      "ook",
+      "zijn",
+      "was",
+      "worden",
+      "deze",
+      "naar",
+      "heel",
+      "meer",
+      "mijn",
+      "jouw",
+      "over",
+      "omdat",
+      "waar",
+      "goed",
+      "dank",
+      "vandaag",
+      "mensen",
+      "zoals",
+      "heeft",
+      "hebben",
+      "alles",
+      "nog",
+      "wel",
+      "hier",
+      "daar",
+      "weer",
+      "kan",
+      "veel",
+      "mooi",
+      "onze",
+      "jullie",
     ],
     de: [
-      "und", "der", "die", "das", "ein", "eine", "mit", "für", "nicht", "ist", "sind", "auch", "aber", "wie", "was", "auf", "bei", "noch", "schon", "über", "weil", "wenn", "wird", "werden", "kann", "diese", "dieser", "euch", "wir", "uns", "heute", "danke", "ganz", "mehr", "viele", "gute", "einen", "einer", "meine", "deine", "ihr", "alle", "hier", "dort",
+      "und",
+      "der",
+      "die",
+      "das",
+      "ein",
+      "eine",
+      "mit",
+      "für",
+      "nicht",
+      "ist",
+      "sind",
+      "auch",
+      "aber",
+      "wie",
+      "was",
+      "auf",
+      "bei",
+      "noch",
+      "schon",
+      "über",
+      "weil",
+      "wenn",
+      "wird",
+      "werden",
+      "kann",
+      "diese",
+      "dieser",
+      "euch",
+      "wir",
+      "uns",
+      "heute",
+      "danke",
+      "ganz",
+      "mehr",
+      "viele",
+      "gute",
+      "einen",
+      "einer",
+      "meine",
+      "deine",
+      "ihr",
+      "alle",
+      "hier",
+      "dort",
     ],
   };
 
@@ -245,7 +538,11 @@ function primeTranslatorPair(sourceLanguage: string, targetLanguage: string): vo
   };
   const key = pairKey(pair.sourceLanguage, pair.targetLanguage);
   const cached = pairAvailability.get(key);
-  if ((cached && (cached.status !== "unavailable" || Date.now() - cached.checkedAt < AVAILABILITY_RETRY_MS)) || pairAvailabilityPending.has(key)) return;
+  if (
+    (cached && (cached.status !== "unavailable" || Date.now() - cached.checkedAt < AVAILABILITY_RETRY_MS)) ||
+    pairAvailabilityPending.has(key)
+  )
+    return;
 
   const version = observationVersion;
   const pending = withTimeout(translatorApi.availability(pair), AVAILABILITY_TIMEOUT_MS)
@@ -254,7 +551,8 @@ function primeTranslatorPair(sourceLanguage: string, targetLanguage: string): vo
       return status;
     })
     .catch(() => {
-      if (isActive() && version === observationVersion) pairAvailability.set(key, { status: "unavailable", checkedAt: Date.now() });
+      if (isActive() && version === observationVersion)
+        pairAvailability.set(key, { status: "unavailable", checkedAt: Date.now() });
       return "unavailable";
     })
     .finally(() => pairAvailabilityPending.delete(key));
@@ -269,7 +567,9 @@ async function getDetectorAvailability(): Promise<string> {
     if (lastDetectorAvailability !== undefined && status !== lastDetectorAvailability) detectedTextCache.clear();
     lastDetectorAvailability = status;
     return status;
-  } catch { return "unavailable"; }
+  } catch {
+    return "unavailable";
+  }
 }
 
 async function getDetector(): Promise<DetectorInstance> {
@@ -277,8 +577,13 @@ async function getDetector(): Promise<DetectorInstance> {
   if (!detectorPromise) {
     const controller = new AbortController();
     detectorController = controller;
-    detectorPromise = withTimeout(detectorApi.create({ signal: controller.signal }), MODEL_TIMEOUT_MS, () => controller.abort()).catch((error: unknown) => {
-      if (detectorController === controller) { detectorPromise = undefined; detectorController = undefined; }
+    detectorPromise = withTimeout(detectorApi.create({ signal: controller.signal }), MODEL_TIMEOUT_MS, () =>
+      controller.abort(),
+    ).catch((error: unknown) => {
+      if (detectorController === controller) {
+        detectorPromise = undefined;
+        detectorController = undefined;
+      }
       throw error;
     });
   }
@@ -302,13 +607,20 @@ async function detectText(text: string): Promise<Detection | null> {
       const operation = new AbortController();
       operationControllers.add(operation);
       let results: LanguageResult[];
-      try { results = await withTimeout(detector.detect(clean, { signal: operation.signal }), DETECTION_TIMEOUT_MS, () => operation.abort()); }
-      finally { operationControllers.delete(operation); }
+      try {
+        results = await withTimeout(detector.detect(clean, { signal: operation.signal }), DETECTION_TIMEOUT_MS, () =>
+          operation.abort(),
+        );
+      } finally {
+        operationControllers.delete(operation);
+      }
       const [top] = results;
       if (top?.detectedLanguage && top.detectedLanguage !== "und") {
         result = { language: normalizeLanguage(top.detectedLanguage), confidence: top.confidence, method: "model" };
       }
-    } catch { /* Fall back to the explicitly labelled heuristic. */ }
+    } catch {
+      /* Fall back to the explicitly labelled heuristic. */
+    }
   }
   if (!isActive() || version !== observationVersion) return null;
   if (!result) result = estimatedLanguage(clean);
@@ -355,14 +667,17 @@ async function runDetectorQueue(): Promise<void> {
   }
 }
 
-const observer = new IntersectionObserver((entries) => {
-  if (!isActive()) return;
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    observer.unobserve(entry.target);
-    queueElement(entry.target as HTMLElement);
-  }
-}, { rootMargin: "180px 0px", threshold: 0.01 });
+const observer = new IntersectionObserver(
+  (entries) => {
+    if (!isActive()) return;
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      queueElement(entry.target as HTMLElement);
+    }
+  },
+  { rootMargin: "180px 0px", threshold: 0.01 },
+);
 
 function registerElement(element: HTMLElement): void {
   if (candidateRegistry.has(element) || !element.matches(CANDIDATE_SELECTOR)) return;
@@ -510,7 +825,8 @@ function showNotice(message: string, rect?: DOMRect): void {
   const top = rect ? clamp(rect.bottom + 10, 10, window.innerHeight - 60) : 18;
   notice.style.left = `${left}px`;
   notice.style.top = `${top}px`;
-  window.setTimeout(() => {
+  window.clearTimeout(noticeTimer);
+  noticeTimer = window.setTimeout(() => {
     notice.hidden = true;
   }, 3600);
 }
@@ -534,7 +850,8 @@ let selectionReturnFocus: HTMLElement | undefined;
 function openSelection(text: string, rect: DOMRect, keyboard = false): void {
   if (!isActive()) return;
   const version = ++interactionVersion;
-  if (keyboard && selectionCard.hidden) selectionReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
+  if (keyboard && selectionCard.hidden)
+    selectionReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
   else if (selectionCard.hidden) selectionReturnFocus = undefined;
   activeTarget = undefined;
   activeDetection = undefined;
@@ -560,10 +877,12 @@ function openSelection(text: string, rect: DOMRect, keyboard = false): void {
 
   void getDetectorAvailability().then((status) => {
     if (version !== interactionVersion || !isActive() || selectionCard.hidden) return;
-    prepareDetector.hidden = !detectorApi || Boolean(detectorPromise) || (status !== "downloadable" && status !== "downloading");
+    prepareDetector.hidden =
+      !detectorApi || Boolean(detectorPromise) || (status !== "downloadable" && status !== "downloading");
   });
   void detectText(selectedText).then((detection) => {
-    if (version !== interactionVersion || !isActive() || selectionCard.hidden || activeSelection !== selectedText) return;
+    if (version !== interactionVersion || !isActive() || selectionCard.hidden || activeSelection !== selectedText)
+      return;
     if (!detection) {
       selectionStatus.textContent = "Sprache nicht sicher erkannt oder bereits ausgeschlossen.";
       selectionAction.disabled = true;
@@ -571,9 +890,10 @@ function openSelection(text: string, rect: DOMRect, keyboard = false): void {
     }
     activeDetection = detection;
     primeTranslatorPair(detection.language, getTargetLanguage());
-    selectionStatus.textContent = detection.method === "model"
-      ? `${languageLabel(detection.language)} erkannt (${Math.round(detection.confidence * 100)}% Modellwert)`
-      : `${languageLabel(detection.language)} vermutlich erkannt (Heuristik, kein Wahrscheinlichkeitswert)`;
+    selectionStatus.textContent =
+      detection.method === "model"
+        ? `${languageLabel(detection.language)} erkannt (${Math.round(detection.confidence * 100)}% Modellwert)`
+        : `${languageLabel(detection.language)} vermutlich erkannt (Heuristik, kein Wahrscheinlichkeitswert)`;
     selectionAction.disabled = false;
   });
 }
@@ -582,14 +902,18 @@ selectionSource.addEventListener("change", () => {
   if (!activeSelection || !isActive()) return;
   cloudOffer = undefined;
   const chosen = selectionSource.value;
-  if (chosen === "auto") { openSelection(activeSelection, selectionCard.getBoundingClientRect()); return; }
+  if (chosen === "auto") {
+    openSelection(activeSelection, selectionCard.getBoundingClientRect());
+    return;
+  }
   interactionVersion += 1;
   selectionResult.hidden = true;
   if (isLanguageIgnored(chosen)) {
     activeDetection = undefined;
-    selectionStatus.textContent = normalizeLanguage(chosen) === getTargetLanguage()
-      ? "Ausgangs- und Zielsprache sind gleich."
-      : "Diese Sprache ist in den Einstellungen ausgeschlossen.";
+    selectionStatus.textContent =
+      normalizeLanguage(chosen) === getTargetLanguage()
+        ? "Ausgangs- und Zielsprache sind gleich."
+        : "Diese Sprache ist in den Einstellungen ausgeschlossen.";
     selectionAction.disabled = true;
     return;
   }
@@ -610,20 +934,37 @@ prepareDetector.addEventListener("click", () => {
   try {
     const controller = new AbortController();
     detectorController = controller;
-    detectorPromise = withTimeout(detectorApi.create({ signal: controller.signal, monitor(monitor) {
-      monitor.addEventListener("downloadprogress", (event) => {
-        if (version === interactionVersion && isActive()) selectionStatus.textContent = `Sprachmodell ${Math.round(event.loaded * 100)}%`;
+    detectorPromise = withTimeout(
+      detectorApi.create({
+        signal: controller.signal,
+        monitor(monitor) {
+          monitor.addEventListener("downloadprogress", (event) => {
+            if (version === interactionVersion && isActive())
+              selectionStatus.textContent = `Sprachmodell ${Math.round(event.loaded * 100)}%`;
+          });
+        },
+      }),
+      MODEL_TIMEOUT_MS,
+      () => controller.abort(),
+    );
+    void detectorPromise
+      .then(() => {
+        detectedTextCache.clear();
+        if (version === interactionVersion && isActive() && activeSelection === text && !selectionCard.hidden) {
+          openSelection(text, selectionCard.getBoundingClientRect());
+        }
+      })
+      .catch(() => {
+        if (detectorController === controller) {
+          detectorPromise = undefined;
+          detectorController = undefined;
+        }
+        if (version === interactionVersion && isActive())
+          selectionStatus.textContent = "Sprachmodell nicht verfügbar oder Zeitlimit erreicht. Heuristik bleibt aktiv.";
+      })
+      .finally(() => {
+        prepareDetector.disabled = false;
       });
-    }}), MODEL_TIMEOUT_MS, () => controller.abort());
-    void detectorPromise.then(() => {
-      detectedTextCache.clear();
-      if (version === interactionVersion && isActive() && activeSelection === text && !selectionCard.hidden) {
-        openSelection(text, selectionCard.getBoundingClientRect());
-      }
-    }).catch(() => {
-      if (detectorController === controller) { detectorPromise = undefined; detectorController = undefined; }
-      if (version === interactionVersion && isActive()) selectionStatus.textContent = "Sprachmodell nicht verfügbar oder Zeitlimit erreicht. Heuristik bleibt aktiv.";
-    }).finally(() => { prepareDetector.disabled = false; });
   } catch {
     detectorPromise = undefined;
     prepareDetector.disabled = false;
@@ -700,11 +1041,13 @@ function showTranslationOutput(
     });
 
     outputShadow.host.addEventListener("click", (event) => event.stopPropagation());
-    (output as HTMLElement & { updateText?: (value: string, labelText: string) => void }).updateText =
-      (value, labelText) => {
-        text.textContent = value;
-        label.textContent = labelText;
-      };
+    (output as HTMLElement & { updateText?: (value: string, labelText: string) => void }).updateText = (
+      value,
+      labelText,
+    ) => {
+      text.textContent = value;
+      label.textContent = labelText;
+    };
     outputRegistry.set(target, output);
     target.insertAdjacentElement("afterend", output);
   }
@@ -717,7 +1060,10 @@ function showTranslationOutput(
   );
 
   if (settings.translationMode === "replace" && !originalDisplay.has(target)) {
-    originalDisplay.set(target, { value: target.style.getPropertyValue("display"), priority: target.style.getPropertyPriority("display") });
+    originalDisplay.set(target, {
+      value: target.style.getPropertyValue("display"),
+      priority: target.style.getPropertyPriority("display"),
+    });
     target.style.setProperty("display", "none", "important");
   }
 }
@@ -725,18 +1071,25 @@ function showTranslationOutput(
 function constrainSelectionCard(): void {
   if (selectionCard.hidden) return;
   const rect = selectionCard.getBoundingClientRect();
-  if (rect.bottom > window.innerHeight - 10) selectionCard.style.top = `${Math.max(10, window.innerHeight - rect.height - 10)}px`;
+  if (rect.bottom > window.innerHeight - 10)
+    selectionCard.style.top = `${Math.max(10, window.innerHeight - rect.height - 10)}px`;
 }
 window.addEventListener("resize", constrainSelectionCard);
 
-function showSelectionResult(translated: string, sourceLanguage: string, targetLanguage: string, engine: "Chrome" | "DeepL"): void {
+function showSelectionResult(
+  translated: string,
+  sourceLanguage: string,
+  targetLanguage: string,
+  engine: "Chrome" | "DeepL",
+): void {
   selectionStatus.textContent = `${sourceLanguage.toUpperCase()} → ${targetLanguage.toUpperCase()} · ${engine}`;
   selectionResult.textContent = translated;
   selectionResult.lang = targetLanguage;
   selectionResult.style.color = effectiveTranslationColor();
   selectionResult.style.fontStyle = settings.appearance.italic ? "italic" : "normal";
   selectionResult.style.border = settings.appearance.frame ? `1px solid ${effectiveTranslationColor()}88` : "0";
-  if (!settings.appearance.frame && settings.appearance.divider) selectionResult.style.borderTop = `1px solid ${effectiveTranslationColor()}55`;
+  if (!settings.appearance.frame && settings.appearance.divider)
+    selectionResult.style.borderTop = `1px solid ${effectiveTranslationColor()}55`;
   selectionResult.style.padding = settings.appearance.frame ? "10px" : "10px 0 0";
   selectionResult.hidden = false;
   constrainSelectionCard();
@@ -752,8 +1105,13 @@ async function translateCurrent(): Promise<void> {
   const text = selectionMode ? activeSelection : activeTarget?.innerText.trim();
   const target = activeTarget;
   if (!text || !detection || !isActive()) return;
-  const valid = () => isActive() && version === interactionVersion && getTargetLanguage() === targetLanguage &&
-    (selectionMode ? activeSelection === text && !selectionCard.hidden : Boolean(target?.isConnected && target.innerText.trim() === text));
+  const valid = () =>
+    isActive() &&
+    version === interactionVersion &&
+    getTargetLanguage() === targetLanguage &&
+    (selectionMode
+      ? activeSelection === text && !selectionCard.hidden
+      : Boolean(target?.isConnected && target.innerText.trim() === text));
 
   const sourceLanguage = normalizeLanguage(detection.language);
   const key = `${pairKey(sourceLanguage, targetLanguage)}:${cacheKey(text)}`;
@@ -787,9 +1145,13 @@ async function translateCurrent(): Promise<void> {
 
   const offerCloud = (localError: string): void => {
     if (!valid()) return;
-    if (!settings.cloudFallback) { setFailure(localError); return; }
+    if (!settings.cloudFallback) {
+      setFailure(localError);
+      return;
+    }
     cloudOffer = { version, text };
-    const warning = "Lokale Übersetzung nicht verfügbar. Ein Erweiterungsfenster fragt vor dem DeepL-Versand; Kosten sind möglich.";
+    const warning =
+      "Lokale Übersetzung nicht verfügbar. Ein Erweiterungsfenster fragt vor dem DeepL-Versand; Kosten sind möglich.";
     if (selectionMode) {
       selectionStatus.textContent = warning;
       selectionAction.textContent = "DeepL-Bestätigung öffnen";
@@ -811,24 +1173,43 @@ async function translateCurrent(): Promise<void> {
     if (pendingCloud) window.clearTimeout(pendingCloud.timer);
     const complete = (result?: string, error?: string) => {
       if (!valid()) return;
-      if (error || typeof result !== "string") { setFailure(error || "Ungültige DeepL-Antwort."); return; }
+      if (error || typeof result !== "string") {
+        setFailure(error || "Ungültige DeepL-Antwort.");
+        return;
+      }
       remember(translatedTextCache, key, { text: result, engine: "DeepL" }, 200);
       if (selectionMode) showSelectionResult(result, sourceLanguage, targetLanguage, "DeepL");
-      else if (target) { showTranslationOutput(target, result, sourceLanguage, targetLanguage, "DeepL"); hideBadge(); }
+      else if (target) {
+        showTranslationOutput(target, result, sourceLanguage, targetLanguage, "DeepL");
+        hideBadge();
+      }
     };
     const timer = window.setTimeout(() => {
-      if (pendingCloud?.id === id) { pendingCloud = undefined; complete(undefined, "DeepL-Bestätigung abgelaufen. Bitte erneut versuchen."); }
+      if (pendingCloud?.id === id) {
+        pendingCloud = undefined;
+        complete(undefined, "DeepL-Bestätigung abgelaufen. Bitte erneut versuchen.");
+      }
     }, 150_000);
     pendingCloud = { id, valid, complete, timer };
     try {
-      const response = await chrome.runtime.sendMessage({ type: "DEEPL_PREPARE", id, text, sourceLanguage, targetLanguage }) as { error?: string };
+      const response = (await chrome.runtime.sendMessage({
+        type: "DEEPL_PREPARE",
+        id,
+        text,
+        sourceLanguage,
+        targetLanguage,
+      })) as { error?: string };
       if (response?.error) throw new Error(response.error);
       if (valid()) {
-        if (selectionMode) selectionStatus.textContent = "Bitte den Versand im LingoLens-Erweiterungs-Tab bestätigen oder abbrechen.";
+        if (selectionMode)
+          selectionStatus.textContent = "Bitte den Versand im LingoLens-Erweiterungs-Tab bestätigen oder abbrechen.";
         else showNotice("Bitte den Versand im LingoLens-Erweiterungs-Tab bestätigen oder abbrechen.", rect);
       }
     } catch (error) {
-      if (pendingCloud?.id === id) { window.clearTimeout(pendingCloud.timer); pendingCloud = undefined; }
+      if (pendingCloud?.id === id) {
+        window.clearTimeout(pendingCloud.timer);
+        pendingCloud = undefined;
+      }
       setFailure(error instanceof Error ? error.message : "DeepL-Bestätigung konnte nicht geöffnet werden.");
     }
     return;
@@ -837,7 +1218,10 @@ async function translateCurrent(): Promise<void> {
   const cached = translatedTextCache.get(key);
   if (cached) {
     if (selectionMode) showSelectionResult(cached.text, sourceLanguage, targetLanguage, cached.engine);
-    else if (target) { showTranslationOutput(target, cached.text, sourceLanguage, targetLanguage, cached.engine); hideBadge(); }
+    else if (target) {
+      showTranslationOutput(target, cached.text, sourceLanguage, targetLanguage, cached.engine);
+      hideBadge();
+    }
     return;
   }
 
@@ -864,16 +1248,20 @@ async function translateCurrent(): Promise<void> {
       // Creating the model here keeps Chrome's user-activation requirement tied to this click.
       const controller = new AbortController();
       translatorControllers.set(pairKey(sourceLanguage, targetLanguage), controller);
-      translatorPromise = withTimeout(translatorApi.create({
-        ...pair,
-        signal: controller.signal,
-        monitor(monitor) {
-          monitor.addEventListener("downloadprogress", (event) => {
-            const percent = Math.round(event.loaded * 100);
-            setProgress(`Modell ${percent}%`);
-          });
-        },
-      }), MODEL_TIMEOUT_MS, () => controller.abort());
+      translatorPromise = withTimeout(
+        translatorApi.create({
+          ...pair,
+          signal: controller.signal,
+          monitor(monitor) {
+            monitor.addEventListener("downloadprogress", (event) => {
+              const percent = Math.round(event.loaded * 100);
+              setProgress(`Modell ${percent}%`);
+            });
+          },
+        }),
+        MODEL_TIMEOUT_MS,
+        () => controller.abort(),
+      );
       translatorInstances.set(pairKey(sourceLanguage, targetLanguage), translatorPromise);
     } catch {
       offerCloud("Das Chrome-Modell konnte nicht gestartet werden.");
@@ -887,8 +1275,13 @@ async function translateCurrent(): Promise<void> {
     const operation = new AbortController();
     operationControllers.add(operation);
     let translated: string;
-    try { translated = await withTimeout(translator.translate(text, { signal: operation.signal }), MODEL_TIMEOUT_MS, () => operation.abort()); }
-    finally { operationControllers.delete(operation); }
+    try {
+      translated = await withTimeout(translator.translate(text, { signal: operation.signal }), MODEL_TIMEOUT_MS, () =>
+        operation.abort(),
+      );
+    } finally {
+      operationControllers.delete(operation);
+    }
     if (!valid()) return;
     remember(translatedTextCache, key, { text: translated, engine: "Chrome" }, 200);
     if (selectionMode) showSelectionResult(translated, sourceLanguage, targetLanguage, "Chrome");
@@ -897,7 +1290,10 @@ async function translateCurrent(): Promise<void> {
     badge.disabled = false;
     badge.dataset.loading = "false";
     badgeAction.textContent = "Übersetzt";
-    if (!selectionMode) window.setTimeout(() => { if (version === interactionVersion) hideBadge(); }, 500);
+    if (!selectionMode)
+      window.setTimeout(() => {
+        if (version === interactionVersion) hideBadge();
+      }, 500);
   } catch (error) {
     const pairId = pairKey(sourceLanguage, targetLanguage);
     if (translatorInstances.get(pairId) === translatorPromise) {
@@ -905,9 +1301,11 @@ async function translateCurrent(): Promise<void> {
       translatorControllers.delete(pairId);
       translatorInstances.delete(pairId);
     }
-    offerCloud(error instanceof Error && error.message === "Zeitlimit erreicht"
-      ? "Zeitlimit erreicht. Modell oder Übersetzung benötigte zu lange. Du kannst erneut versuchen."
-      : "Übersetzung fehlgeschlagen. Prüfe deine Chrome-KI-Einstellungen.");
+    offerCloud(
+      error instanceof Error && error.message === "Zeitlimit erreicht"
+        ? "Zeitlimit erreicht. Modell oder Übersetzung benötigte zu lange. Du kannst erneut versuchen."
+        : "Übersetzung fehlgeschlagen. Prüfe deine Chrome-KI-Einstellungen.",
+    );
   }
 }
 
@@ -934,7 +1332,11 @@ function closeSelection(): void {
 }
 shadow.querySelector<HTMLButtonElement>("#close-card")!.addEventListener("click", closeSelection);
 shadow.addEventListener("keydown", (event) => {
-  if (event instanceof KeyboardEvent && event.key === "Escape" && !selectionCard.hidden) { event.preventDefault(); event.stopPropagation(); closeSelection(); }
+  if (event instanceof KeyboardEvent && event.key === "Escape" && !selectionCard.hidden) {
+    event.preventDefault();
+    event.stopPropagation();
+    closeSelection();
+  }
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !selectionCard.hidden && !event.composedPath().includes(host)) closeSelection();
@@ -953,7 +1355,6 @@ document.addEventListener(
     window.clearTimeout(hideTimer);
     if (candidate === activeTarget) return;
     interactionVersion += 1;
-    window.clearTimeout(hideTimer);
     window.clearTimeout(hoverTimer);
     activeTarget = candidate;
     activeSelection = undefined;
@@ -973,10 +1374,8 @@ document.addEventListener(
     if (!candidate || !source || !(candidate === source || candidate.contains(source))) return;
     // Entering a child of the same paragraph is not leaving the paragraph.
     if (related instanceof Node && (candidate.contains(related) || host.contains(related))) return;
-    if (candidate === activeTarget) {
-      window.clearTimeout(hoverTimer);
-      scheduleHide();
-    }
+    window.clearTimeout(hoverTimer);
+    scheduleHide();
   },
   true,
 );
@@ -1008,7 +1407,8 @@ document.addEventListener("mouseup", (event) => {
 function isSafeSelection(range: Range): boolean {
   const node = range.commonAncestorContainer;
   const element = node instanceof Element ? node : node.parentElement;
-  if (!element || element.closest(SKIP_SELECTOR) || (element instanceof HTMLElement && element.isContentEditable)) return false;
+  if (!element || element.closest(SKIP_SELECTOR) || (element instanceof HTMLElement && element.isContentEditable))
+    return false;
   return !range.cloneContents().querySelector(SKIP_SELECTOR);
 }
 
@@ -1022,7 +1422,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       const job = pendingCloud;
       window.clearTimeout(job.timer);
       pendingCloud = undefined;
-      job.complete(typeof message.text === "string" ? message.text : undefined, typeof message.error === "string" ? message.error : undefined);
+      job.complete(
+        typeof message.text === "string" ? message.text : undefined,
+        typeof message.error === "string" ? message.error : undefined,
+      );
     }
     return;
   }
@@ -1035,7 +1438,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     const text = selection?.toString().trim() ?? "";
     const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
     if (!isActive()) return;
-    if (text.length >= 24 && text.length <= 2400 && range && isSafeSelection(range)) openSelection(text, range.getBoundingClientRect(), true);
+    if (text.length >= 24 && text.length <= 2400 && range && isSafeSelection(range))
+      openSelection(text, range.getBoundingClientRect(), true);
     else showNotice("Markiere zuerst einen Text, den du übersetzen möchtest.");
   }
 });
@@ -1050,7 +1454,13 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   if (!isActive()) {
     stopObserving();
   } else {
-    if (previous.translationMode !== settings.translationMode || previous.targetMode !== settings.targetMode || previous.targetLanguage !== settings.targetLanguage || JSON.stringify(previous.excludedLanguages) !== JSON.stringify(settings.excludedLanguages)) clearOutputs();
+    if (
+      previous.translationMode !== settings.translationMode ||
+      previous.targetMode !== settings.targetMode ||
+      previous.targetLanguage !== settings.targetLanguage ||
+      JSON.stringify(previous.excludedLanguages) !== JSON.stringify(settings.excludedLanguages)
+    )
+      clearOutputs();
     for (const output of outputRegistry.values()) {
       const translation = output.shadowRoot?.querySelector<HTMLElement>("#translation");
       if (translation) {
@@ -1072,7 +1482,9 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 if (typeof window.matchMedia === "function") {
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     for (const output of outputRegistry.values()) {
-      output.shadowRoot?.querySelector<HTMLElement>("#translation")?.style.setProperty("--translation-color", effectiveTranslationColor());
+      output.shadowRoot
+        ?.querySelector<HTMLElement>("#translation")
+        ?.style.setProperty("--translation-color", effectiveTranslationColor());
     }
     if (!selectionResult.hidden) selectionResult.style.color = effectiveTranslationColor();
   });
@@ -1091,7 +1503,11 @@ const mutationObserver = new MutationObserver((records) => {
     const element = record.target instanceof Element ? record.target : record.target.parentElement;
     if (element?.closest("#lingolens-overlay, [data-lingolens-ui], [data-lingolens-output]")) continue;
     for (const node of record.addedNodes) {
-      if (node instanceof HTMLElement && (node.id === "lingolens-overlay" || node.dataset.lingolensUi || node.dataset.lingolensOutput)) continue;
+      if (
+        node instanceof HTMLElement &&
+        (node.id === "lingolens-overlay" || node.dataset.lingolensUi || node.dataset.lingolensOutput)
+      )
+        continue;
       if (node instanceof HTMLElement) registerTree(node);
     }
     const parent = element?.closest<HTMLElement>(CANDIDATE_SELECTOR);
@@ -1130,6 +1546,8 @@ function stopObserving(): void {
   detectorQueue.length = 0;
   window.clearTimeout(hoverTimer);
   window.clearTimeout(hideTimer);
+  window.clearTimeout(noticeTimer);
+  notice.hidden = true;
   hideBadge();
   badge.disabled = false;
   badge.hidden = true;

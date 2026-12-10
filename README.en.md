@@ -5,7 +5,7 @@
 LingoLens is a Chrome extension for translating text directly on webpages. It combines a calm, polished interface with Chrome's language models, configurable rules, and an optional DeepL fallback.
 
 **Author & developer:** Henning Rhoden (Henne)  
-**Version:** 1.5.0 · **License:** [GNU GPLv3](License.md) · **Interface language:** German
+**Version:** 1.5.1 · **License:** [GNU GPLv3](License.md) · **Interface language:** German
 
 [Deutsche Dokumentation](README.md) · [About the project](ABOUT.md) · [Privacy details](PRIVACY.md) · [Test results](TEST_RESULTS.md)
 
@@ -13,8 +13,8 @@ LingoLens is a Chrome extension for translating text directly on webpages. It co
 
 ## A closer look
 
-| Popup · light | About · dark |
-|:---:|:---:|
+|                     Popup · light                     |                        About · dark                         |
+| :---------------------------------------------------: | :---------------------------------------------------------: |
 | ![LingoLens popup in light mode](docs/popup-hell.png) | ![LingoLens about page in dark mode](docs/about-dunkel.png) |
 
 More actual browser screenshots: [dark popup](docs/popup-dunkel.png) · [settings](docs/einstellungen.png) · [narrow layout](docs/einstellungen-schmal.png) · [DeepL confirmation](docs/deepl-bestaetigung.png) · [about](docs/about.png). Screenshots use a local test page; `127.0.0.1` is not an external service.
@@ -67,12 +67,19 @@ DeepL is **disabled by default**. To use the optional fallback, enter your own D
 
 ```sh
 npm ci
+npm run lint
+npm run format:check
+npm run check:docs
 npm run typecheck
 npm test
 npm run build
 ```
 
-The build generates `extension/dist`, `LingoLens-Chrome-Extension.zip`, the website download in `public/downloads/`, and the landing page in `dist/`. The website expects hosting at the origin root `/`.
+The build generates `extension/dist`, `LingoLens-Chrome-Extension.zip`, the website download in `public/downloads/`, the landing page in `dist/`, and syncs the deploy snapshot to `website-ready/`. The website expects hosting at the origin root `/`. Running `npm run build:website` alone requires `public/downloads/LingoLens-Chrome-Extension.zip` to exist already; `npm run build` is the full build.
+
+If npm blocks esbuild's postinstall: `npm install-scripts approve esbuild`, or run `node node_modules/esbuild/install.js` once.
+
+CI in `.github/workflows/ci.yml` checks linting, formatting, types, tests, build and local documentation links.
 
 ```sh
 # Set the browser path for your environment
@@ -88,14 +95,20 @@ Browser regressions mock AI and DeepL network calls; they do not prove successfu
 ## Project structure
 
 ```text
-extension/       Chrome extension and its interfaces
-docs/            Browser screenshots
-src/             Landing page
-public/          Website assets and download
-scripts/         Build, browser and screenshot scripts
-tests/           Automated tests
-README.md        German documentation
-License.md       Full license text
+extension/        Chrome extension and its interfaces
+docs/             Browser screenshots
+src/              Landing page
+public/           Website assets and download
+scripts/          Build, browser, screenshot and check scripts
+tests/            Automated tests
+website-ready/    Generated deploy snapshot of the website
+.github/          CI workflow
+README.md         German documentation
+ABOUT.md          Project and feature overview
+PRIVACY.md        Technical privacy information
+CHANGELOG.md      Change history
+TEST_RESULTS.md   Test scope and remaining manual checks
+License.md        Full license text
 ```
 
 ## Author & license

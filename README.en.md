@@ -5,7 +5,7 @@
 LingoLens is a Chrome extension for translating text directly on webpages. It combines a calm, polished interface with Chrome's language models, configurable rules, and an optional DeepL fallback.
 
 **Author & developer:** Henning Rhoden (Henne)  
-**Version:** 1.6.0 · **License:** [GNU GPLv3](License.md) · **Interface languages:** German and English
+**Version:** 1.6.1 · **License:** [GNU GPLv3](License.md) · **Interface languages:** German and English
 
 [Deutsche Dokumentation](README.md) · [About the project](ABOUT.md) · [Privacy details](PRIVACY.md) · [Test results](TEST_RESULTS.md)
 
@@ -17,7 +17,7 @@ LingoLens is a Chrome extension for translating text directly on webpages. It co
 | :---------------------------------------------------: | :---------------------------------------------------------: |
 | ![LingoLens popup in light mode](docs/popup-hell.png) | ![LingoLens about page in dark mode](docs/about-dunkel.png) |
 
-More actual browser screenshots: [dark popup](docs/popup-dunkel.png) · [settings](docs/einstellungen.png) · [narrow layout](docs/einstellungen-schmal.png) · [DeepL confirmation](docs/deepl-bestaetigung.png) · [about](docs/about.png). Screenshots use a local test page; `127.0.0.1` is not an external service.
+More actual browser screenshots: [dark popup](docs/popup-dunkel.png) · [English popup](docs/popup-hell-en.png) · [settings](docs/einstellungen.png) · [English settings](docs/einstellungen-en.png) · [narrow layout](docs/einstellungen-schmal.png) · [DeepL confirmation](docs/deepl-bestaetigung.png) · [about](docs/about.png) · [English about](docs/about-en.png). Screenshots use a local test page; `127.0.0.1` is not an external service.
 
 ## Features
 

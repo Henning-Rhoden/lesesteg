@@ -73,6 +73,7 @@ async function initialize(): Promise<void> {
   locale = await storedInterfaceLanguage();
   applyDocumentLocale(locale);
   document.title = t(locale, "confirmPageTitle");
+  status.textContent = t(locale, "confirmStatusLoading");
   await review();
 }
 void initialize();

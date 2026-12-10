@@ -13,7 +13,22 @@ async function loadModule(entry) {
 
 const extensionI18n = await loadModule("extension/src/shared/i18n.ts");
 const extensionMessages = await loadModule("extension/src/shared/messages.ts");
+const extensionLanguages = await loadModule("extension/src/shared/languages.ts");
 const websiteMessages = await loadModule("src/i18n/messages.ts");
+
+async function sourceText(directory, excluded = []) {
+  const parts = [];
+  for (const file of await readdir(directory, { recursive: true })) {
+    if (!/\.(ts|tsx|html)$/.test(file) || excluded.some((entry) => file.endsWith(entry))) continue;
+    parts.push(await readFile(`${directory}/${file}`, "utf8"));
+  }
+  return parts.join("\n");
+}
+
+function assertNoUnusedKeys(catalog, source, label) {
+  const unused = Object.keys(catalog).filter((key) => !source.includes(key));
+  assert.deepEqual(unused, [], `${label}: unused keys`);
+}
 
 function assertParity(en, de, label) {
   assert.deepEqual(Object.keys(de).sort(), Object.keys(en).sort(), `${label}: key sets differ`);
@@ -54,10 +69,27 @@ test("manifest locale files cover every __MSG__ placeholder", async () => {
   const manifest = await readFile("extension/manifest.json", "utf8");
   const keys = [...manifest.matchAll(/__MSG_([A-Za-z0-9_]+)__/g)].map((match) => match[1]);
   assert.ok(keys.length > 0);
+  const locales = {};
   for (const locale of ["en", "de"]) {
-    const messages = JSON.parse(await readFile(`extension/public/_locales/${locale}/messages.json`, "utf8"));
-    for (const key of keys) assert.ok(messages[key]?.message, `${locale}: missing ${key}`);
+    locales[locale] = JSON.parse(await readFile(`extension/public/_locales/${locale}/messages.json`, "utf8"));
+    for (const key of keys) assert.ok(locales[locale][key]?.message, `${locale}: missing ${key}`);
   }
+  assert.deepEqual(Object.keys(locales.de).sort(), Object.keys(locales.en).sort(), "_locales key sets differ");
+});
+
+test("every offered language has a localized name", () => {
+  for (const code of extensionLanguages.LANGUAGE_CODES) {
+    for (const locale of ["de", "en"]) {
+      const name = extensionLanguages.languageName(code, locale);
+      assert.ok(name, `${locale}: empty name for ${code}`);
+      assert.notEqual(name, code.toUpperCase(), `${locale}: no display name for ${code}`);
+    }
+  }
+});
+
+test("catalogs contain no unused keys", async () => {
+  assertNoUnusedKeys(extensionMessages.en, await sourceText("extension/src", ["messages.ts"]), "extension");
+  assertNoUnusedKeys(websiteMessages.en, await sourceText("src", ["messages.ts"]), "website");
 });
 
 test("all statically referenced UI keys exist in both extension catalogs", async () => {

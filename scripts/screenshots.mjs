@@ -25,11 +25,17 @@ try {
     executablePath,
     headless: true,
     colorScheme: "light",
+    locale: "de-DE",
     viewport: { width: 1180, height: 900 },
     args: ["--no-sandbox", `--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
   });
   const worker = context.serviceWorkers()[0] || (await context.waitForEvent("serviceworker"));
   const id = new URL(worker.url()).host;
+  await worker.evaluate(async () => {
+    const key = "lingolensSettings";
+    const stored = (await chrome.storage.sync.get(key))[key] ?? {};
+    await chrome.storage.sync.set({ [key]: { ...stored, interfaceLanguage: "de" } });
+  });
   const site = await context.newPage();
   await site.goto(`http://127.0.0.1:${server.address().port}/`);
   await site.waitForSelector("#lingolens-overlay");
@@ -113,6 +119,23 @@ try {
   await about.screenshot({ path: join(output, "about.png"), fullPage: true });
   await about.emulateMedia({ colorScheme: "dark" });
   await about.screenshot({ path: join(output, "about-dunkel.png"), fullPage: true });
+  await about.emulateMedia({ colorScheme: "light" });
+  await options.setViewportSize({ width: 1180, height: 900 });
+  await options.locator("#interface-language").selectOption("en");
+  await options.waitForFunction(() => document.querySelector(".options-intro h1")?.textContent === "The way you read.");
+  await options.screenshot({ path: join(output, "einstellungen-en.png"), fullPage: true });
+  await about.reload();
+  await about.getByText("Henning Rhoden", { exact: false }).first().waitFor();
+  await about.screenshot({ path: join(output, "about-en.png"), fullPage: true });
+  const popupEn = await context.newPage();
+  await popupEn.setViewportSize({ width: 410, height: 650 });
+  await popupEn.goto(`chrome-extension://${id}/src/popup.html`);
+  await popupEn.locator("#enabled-toggle").waitFor({ state: "attached" });
+  await popupEn.screenshot({ path: join(output, "popup-hell-en.png"), fullPage: true });
+  await popupEn.locator("#domain-manager summary").click();
+  await popupEn.screenshot({ path: join(output, "popup-domainlisten-en.png"), fullPage: true });
+  await popupEn.close();
+  await options.locator("#interface-language").selectOption("auto");
   for (const page of [options, about])
     for (const width of [320, 390, 1180]) {
       await page.setViewportSize({ width, height: 850 });
@@ -123,7 +146,7 @@ try {
       );
     }
   console.log(
-    "Screenshots saved to docs/: native popup (light/dark), options, about (light/dark); responsive widths tested.",
+    "Screenshots saved to docs/: native popup (light/dark), options, about (light/dark), plus English popup/options/about; responsive widths tested.",
   );
 } finally {
   if (context) await context.close();

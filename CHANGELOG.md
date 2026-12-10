@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.6.1 – Sprach- und Doku-Feinschliff
+
+- Deutsche Formulierung der Übersetzungsaktion korrigiert.
+- Options-Seite: dynamische Statusmeldungen werden beim Sprachwechsel nicht mehr auf Standardtexte zurückgesetzt.
+- About-Seite: Sprachwahl funktioniert auch ohne `localStorage`.
+- DeepL-Aktivierung räumt optionale Berechtigungen bei Fehlern auf; Init-Race behoben.
+- Website-Snapshot prüft den vorhandenen Download; Screenshot-Lauf mit fester Locale und englischen Aufnahmen.
+- Sprachliste erweitert; tote Message-Keys und ungenutzter Code entfernt.
+- Tests für About-Seite, `_locales`-Parität, unbenutzte Keys und Sprachnamen ergänzt.
+
 ## 1.6.0 – Zweisprachige Oberfläche
 
 - Deutsche und englische Oberfläche für Erweiterung und Website; automatisch nach Browsersprache, manueller Override in den Einstellungen.

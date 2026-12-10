@@ -1,4 +1,4 @@
-# LingoLens – Chrome-Erweiterung 1.6.0
+# LingoLens – Chrome-Erweiterung 1.6.1
 
 ## Installation
 

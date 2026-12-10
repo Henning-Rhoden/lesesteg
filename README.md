@@ -5,7 +5,7 @@
 LingoLens ist eine Chrome-Erweiterung für Übersetzungen direkt auf Webseiten. Sie verbindet eine ruhige, aufgeräumte Oberfläche mit Chrome-Sprachmodellen, individuellen Regeln und einem optionalen DeepL-Fallback.
 
 **Autor & Entwickler:** Henning Rhoden (Henne)  
-**Version:** 1.6.0 · **Lizenz:** [GNU GPLv3](License.md) · **Sprachen der Oberfläche:** Deutsch und Englisch
+**Version:** 1.6.1 · **Lizenz:** [GNU GPLv3](License.md) · **Sprachen der Oberfläche:** Deutsch und Englisch
 
 [English documentation](README.en.md) · [Über das Projekt](ABOUT.md) · [Datenschutz](PRIVACY.md) · [Testergebnisse](TEST_RESULTS.md)
 
@@ -17,7 +17,7 @@ LingoLens ist eine Chrome-Erweiterung für Übersetzungen direkt auf Webseiten. 
 | :------------------------------------------------------: | :-----------------------------------------------------: |
 | ![LingoLens-Popup im hellen Design](docs/popup-hell.png) | ![About-Seite im dunklen Design](docs/about-dunkel.png) |
 
-Weitere echte Browser-Aufnahmen: [Popup dunkel](docs/popup-dunkel.png) · [Einstellungen](docs/einstellungen.png) · [schmale Ansicht](docs/einstellungen-schmal.png) · [DeepL-Bestätigung](docs/deepl-bestaetigung.png) · [About](docs/about.png). Die Screenshots wurden mit einer lokalen Testseite erstellt; `127.0.0.1` ist kein externer Dienst.
+Weitere echte Browser-Aufnahmen: [Popup dunkel](docs/popup-dunkel.png) · [Popup englisch](docs/popup-hell-en.png) · [Einstellungen](docs/einstellungen.png) · [Einstellungen englisch](docs/einstellungen-en.png) · [schmale Ansicht](docs/einstellungen-schmal.png) · [DeepL-Bestätigung](docs/deepl-bestaetigung.png) · [About](docs/about.png) · [About englisch](docs/about-en.png). Die Screenshots wurden mit einer lokalen Testseite erstellt; `127.0.0.1` ist kein externer Dienst.
 
 ## Funktionen
 

@@ -24,9 +24,14 @@ const attributeKeys = [
 const selector = ["[data-i18n]", ...attributeKeys.map(([dataAttribute]) => `[${dataAttribute}]`)].join(", ");
 
 export function localizeElement(locale: Locale, root: ParentNode): void {
-  for (const element of root.querySelectorAll<HTMLElement>(selector)) {
+  const elements = [...root.querySelectorAll<HTMLElement>(selector)];
+  if (root instanceof Element && root.matches(selector)) elements.unshift(root as HTMLElement);
+  for (const element of elements) {
     const textKey = element.dataset.i18n;
-    if (textKey && isMessageKey(textKey)) element.textContent = t(locale, textKey);
+    if (textKey && isMessageKey(textKey)) {
+      if (element.childElementCount === 0) element.textContent = t(locale, textKey);
+      else console.warn(`LingoLens i18n: text key "${textKey}" is on an element with child elements; skipped.`);
+    }
     for (const [dataAttribute, attribute] of attributeKeys) {
       const key = element.getAttribute(dataAttribute);
       if (key && isMessageKey(key)) element.setAttribute(attribute, t(locale, key));
@@ -37,11 +42,4 @@ export function localizeElement(locale: Locale, root: ParentNode): void {
 export function applyDocumentLocale(locale: Locale): void {
   document.documentElement.lang = locale;
   localizeElement(locale, document);
-}
-
-export function escapeHtml(value: string): string {
-  return value.replace(
-    /[&<>"']/g,
-    (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] ?? character,
-  );
 }

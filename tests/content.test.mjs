@@ -131,6 +131,9 @@ test("settings normalize values, subdomains and block precedence", () => {
   assert.equal(isDomainAllowed(s, "a.example.com"), false);
   assert.equal(isDomainAllowed(s, "other.com"), false);
   assert.equal(s.confidenceThreshold, DEFAULT_SETTINGS.confidenceThreshold);
+  assert.equal(normalizeSettings({}).interfaceLanguage, "auto");
+  assert.equal(normalizeSettings({ interfaceLanguage: "en" }).interfaceLanguage, "en");
+  assert.equal(normalizeSettings({ interfaceLanguage: "fr" }).interfaceLanguage, "auto");
 });
 test("exact text cache preserves URLs and later characters", async () => {
   let translated = [];

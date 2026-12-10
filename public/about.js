@@ -76,8 +76,10 @@
     return /^de(?:[-_]|$)/i.test(navigator.language) ? "de" : "en";
   }
 
+  let currentSetting = readSetting();
+
   function apply() {
-    const setting = readSetting();
+    const setting = currentSetting;
     const locale = setting === "de" || setting === "en" ? setting : browserLocale();
     const t = (key) => messages[locale][key] ?? messages.en[key] ?? key;
     document.documentElement.lang = locale;
@@ -93,11 +95,18 @@
   }
 
   document.querySelector("#language-select")?.addEventListener("change", (event) => {
+    currentSetting = event.target.value;
     try {
-      localStorage.setItem(STORAGE_KEY, event.target.value);
+      localStorage.setItem(STORAGE_KEY, currentSetting);
     } catch {
       /* In-memory application still works. */
     }
+    apply();
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    currentSetting = readSetting();
     apply();
   });
 

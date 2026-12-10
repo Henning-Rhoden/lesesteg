@@ -1,6 +1,6 @@
 # Testergebnisse
 
-Stand: 2026-12-10 · Version 1.6.0
+Stand: 2026-12-10 · Version 1.6.1
 
 Dieser Prüfstand belegt, was automatisiert geprüft wurde. Er belegt **keine** erfolgreiche echte Chrome-KI-Übersetzung und **keinen** echten DeepL-Versand.
 
@@ -18,11 +18,13 @@ Dieser Prüfstand belegt, was automatisiert geprüft wurde. Er belegt **keine** 
 | `npm run format:check` | pass                                                |
 | `npm run check:docs`   | pass, alle lokalen Doku-Links vorhanden             |
 | `npm run typecheck`    | pass, beide TypeScript-Projekte                     |
-| `npm test`             | 40 Tests, 40 pass, 0 fail                           |
+| `npm test`             | 44 Tests, 44 pass, 0 fail                           |
 | `npm run build`        | pass: Extension, ZIP, Website, `website-ready`-Sync |
 | `npm audit --omit=dev` | 0 Schwachstellen                                    |
 
-Testverteilung: `content.test.mjs` 24, `background.test.mjs` 7, `i18n.test.mjs` 5, `async.test.mjs` 2, `consistency.test.mjs` 2.
+Testverteilung: `content.test.mjs` 24, `background.test.mjs` 7, `i18n.test.mjs` 7, `about-page.test.mjs` 2, `async.test.mjs` 2, `consistency.test.mjs` 2.
+
+Zusätzlich abgedeckt: About-Seite ohne `localStorage`, `_locales`-Parität, unbenutzte Message-Keys, Sprachnamen aller angebotenen Codes und Versionsgleichheit.
 
 ## Browser-Prüfungen
 
@@ -32,6 +34,8 @@ Testverteilung: `content.test.mjs` 24, `background.test.mjs` 7, `i18n.test.mjs` 
 | `CHROME_PATH=/usr/bin/brave-browser npm run test:browser:gui`        | pass: Kontraste, Responsive, Feldvalidierung, Tastaturfokus, Escape, Forced Colors; Popup und Options wechseln die Oberflächensprache                                                                                               |
 | `CHROME_PATH=/usr/bin/brave-browser npm run test:browser:regression` | nicht ausführbar: Brave stellt `Translator`/`LanguageDetector` nicht bereit                                                                                                                                                         |
 | `CHROME_PATH=/usr/bin/brave-browser npm run test:browser:audit`      | nicht ausgeführt: gleiche Voraussetzung wie Regression                                                                                                                                                                              |
+
+Screenshots: `CHROME_PATH=/usr/bin/brave-browser npm run screenshots` pass. Deutsche und englische Aufnahmen für Popup, Einstellungen und About erzeugt; responsive Breiten 320/390/1180 geprüft.
 
 Die Browser-Regressionen mocken KI- und DeepL-Aufrufe. Sie belegen keine echte Modell- oder DeepL-Übersetzung.
 

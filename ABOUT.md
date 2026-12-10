@@ -3,7 +3,7 @@
 LingoLens ist eine Chrome-Erweiterung für Übersetzungen im Lesefluss und umfasst eine eigenständige Produktseite. Die Erweiterung nutzt standardmäßig Chrome-Modelle, soweit sie verfügbar sind; ein optionaler DeepL-Fallback erfordert einen eigenen Schlüssel und eine Bestätigung je Versand.
 
 **Autor und Entwickler:** Henning Rhoden (Henne)  
-**Version:** 1.6.0  
+**Version:** 1.6.1  
 **Lizenz:** GNU General Public License, Version 3 (GPL-3.0-only) – [vollständiger Lizenztext](License.md)
 
 ## Funktionen

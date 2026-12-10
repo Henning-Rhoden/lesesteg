@@ -1,7 +1,39 @@
 import { t, type Locale } from "./i18n";
 import { normalizeLanguage } from "./settings";
 
-export const LANGUAGE_CODES = ["de", "en", "es", "fr", "it", "pt", "nl", "ru", "ja", "zh", "ar"] as const;
+// DeepL-supported language codes; Chrome's supported pairs remain device-dependent.
+export const LANGUAGE_CODES = [
+  "ar",
+  "bg",
+  "cs",
+  "da",
+  "de",
+  "el",
+  "en",
+  "es",
+  "et",
+  "fi",
+  "fr",
+  "hu",
+  "id",
+  "it",
+  "ja",
+  "ko",
+  "lt",
+  "lv",
+  "nb",
+  "nl",
+  "pl",
+  "pt",
+  "ro",
+  "ru",
+  "sk",
+  "sl",
+  "sv",
+  "tr",
+  "uk",
+  "zh",
+] as const;
 
 export function languageName(code: string, locale: Locale): string {
   const normalized = normalizeLanguage(code);

@@ -1,0 +1,77 @@
+// Real Chromium DOM / extension tests, with mocked local AI APIs (not real translations).
+// CHROME_PATH=/path/to/chrome npm run test:browser:regression
+import { chromium } from 'playwright-core';
+import { createServer } from 'node:http';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import assert from 'node:assert/strict';
+const exe = process.env.CHROME_PATH;
+if (!exe) throw new Error('Set CHROME_PATH to a recent Chrome/Chromium executable.');
+const html = `<!doctype html><meta charset="utf-8"><style>body{font:20px Arial;margin:20px}p{width:700px;margin:35px;padding:20px;background:#eee}span{display:inline-block;background:#def}</style>
+<p id="sample" style="display:block!important">The people and their friends are with us <span id="nested">and they know this is the best way to enjoy the world</span> together with everyone.</p>`;
+const server = createServer((_req, res) => { res.setHeader('Content-Type', 'text/html'); res.end(html); });
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const profile = await mkdtemp(join(tmpdir(), 'll-regression-'));
+let context;
+try {
+  const ext = resolve(process.env.EXTENSION_PATH || 'extension/dist');
+  context = await chromium.launchPersistentContext(profile, { executablePath: exe, headless: true, args: ['--no-sandbox', `--disable-extensions-except=${ext}`, `--load-extension=${ext}`] });
+  const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
+  const id = new URL(worker.url()).host;
+  const options = await context.newPage(); await options.goto(`chrome-extension://${id}/src/options.html`);
+  await options.locator('#target-mode').selectOption('de');
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page); const contexts = [];
+  cdp.on('Runtime.executionContextCreated', (e) => contexts.push(e.context)); await cdp.send('Runtime.enable');
+  await page.goto(`http://127.0.0.1:${server.address().port}/`); await page.waitForSelector('#lingolens-overlay');
+  const world = contexts.find((x) => x.origin === `chrome-extension://${id}`); assert.ok(world);
+  // Override static methods on the already-captured native API classes in the extension isolated world.
+  const result = await cdp.send('Runtime.evaluate', { contextId: world.id, returnByValue: true, expression: `(() => {
+    let count=0; window.__translationCount=()=>count;
+    Translator.availability=async()=> 'available'; Translator.create=async()=>({translate:async(t)=>{count++;return 'MOCK: '+t}});
+    LanguageDetector.availability=async()=> 'available'; LanguageDetector.create=async()=>({detect:async()=>[{detectedLanguage:'fr',confidence:.99}]});
+    return true;
+  })()` });
+  assert.equal(result.result.value, true);
+  await options.evaluate(() => chrome.runtime.sendMessage({ type: 'PATCH_SETTINGS', patch: { confidenceThreshold: .65 } }));
+  await page.waitForTimeout(200);
+  const paragraph = page.locator('#sample'), span = page.locator('#nested'), badge = page.locator('#lingolens-overlay >> #translate-badge');
+  const waitBadge = () => page.waitForFunction(() => { const e = document.querySelector('#lingolens-overlay')?.shadowRoot?.querySelector('#translate-badge'); return e && !e.hidden && e.dataset.visible === 'true'; }, null, { timeout: 3000 });
+  const a = await paragraph.boundingBox(), b = await span.boundingBox();
+  await page.mouse.move(a.x + 5, a.y + 5); await page.waitForTimeout(80);
+  await page.mouse.move(b.x + 5, b.y + 5); await waitBadge();
+  await badge.click(); await page.waitForSelector('[data-lingolens-output]');
+  assert.match(await page.locator('[data-lingolens-output] >> #text').textContent(), /^MOCK:/);
+  await page.locator('[data-lingolens-output] >> #restore').click();
+  await paragraph.hover(); await waitBadge(); await badge.click();
+  await page.waitForSelector('[data-lingolens-output]');
+  assert.equal((await cdp.send('Runtime.evaluate', { contextId: world.id, expression: 'window.__translationCount()', returnByValue: true })).result.value, 1);
+  await options.evaluate(() => chrome.runtime.sendMessage({ type: 'PATCH_SETTINGS', patch: { translationMode: 'replace', appearance: { frame: true } } }));
+  await page.waitForTimeout(200); await page.mouse.move(0, 0); await paragraph.hover(); await waitBadge(); await badge.click();
+  await page.waitForSelector('[data-lingolens-output]');
+  assert.deepEqual(await paragraph.evaluate((e) => [e.style.getPropertyValue('display'), e.style.getPropertyPriority('display')]), ['none', 'important']);
+  assert.equal(await page.locator('[data-lingolens-output] >> #translation').getAttribute('data-frame'), 'true');
+  await page.locator('[data-lingolens-output] >> #restore').click();
+  assert.deepEqual(await paragraph.evaluate((e) => [e.style.getPropertyValue('display'), e.style.getPropertyPriority('display')]), ['block', 'important']);
+  await options.evaluate(() => chrome.runtime.sendMessage({ type: 'PATCH_SETTINGS', patch: { excludedLanguages: ['en'] } }));
+  await page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#sample')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); });
+  await page.locator('#lingolens-overlay >> #selection-card').waitFor({ state: 'visible' });
+  await page.locator('#lingolens-overlay >> #selection-source').selectOption('en');
+  assert.equal(await page.locator('#lingolens-overlay >> #selection-action').isDisabled(), true);
+  assert.match(await page.locator('#lingolens-overlay >> #selection-status').textContent(), /ausgeschlossen/);
+  const toggled = await options.evaluate(async () => {
+    await chrome.runtime.sendMessage({ type: 'PATCH_SETTINGS', patch: { blockedDomains: ['example.com'], domainExceptions: [], siteMode: 'all' } });
+    return (await chrome.runtime.sendMessage({ type: 'TOGGLE_SITE', hostname: 'a.example.com' })).settings;
+  });
+  assert.deepEqual(toggled.blockedDomains, ['example.com']); assert.deepEqual(toggled.domainExceptions, ['a.example.com']);
+  const popup = await context.newPage(); await popup.goto(`chrome-extension://${id}/src/popup.html`);
+  await popup.locator('#domain-manager summary').click();
+  await popup.locator('#popup-blocked-domains').fill('example.org');
+  await popup.locator('#save-domain-rules').click();
+  await popup.waitForFunction(async () => (await chrome.storage.sync.get('lingolensSettings')).lingolensSettings.blockedDomains.includes('example.org'));
+  console.log('Browser regression: nested hover, mocked inline/replace/cache/restore/frame, excluded manual language, subdomain safety and popup lists passed.');
+  console.log('The AI APIs were mocked; this does not prove a real Chrome model or DeepL request works.');
+} finally {
+  if (context) await context.close(); server.close(); await rm(profile, { recursive: true, force: true });
+}

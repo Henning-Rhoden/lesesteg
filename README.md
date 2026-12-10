@@ -1,0 +1,103 @@
+# LingoLens
+
+### Versteh mehr. Bleib im Lesefluss.
+
+LingoLens ist eine Chrome-Erweiterung für Übersetzungen direkt auf Webseiten. Sie verbindet eine ruhige, aufgeräumte Oberfläche mit Chrome-Sprachmodellen, individuellen Regeln und einem optionalen DeepL-Fallback.
+
+**Autor & Entwickler:** Henning Rhoden (Henne)  
+**Version:** 1.5.0 · **Lizenz:** [GNU GPLv3](License.md) · **Sprache der Oberfläche:** Deutsch
+
+[English documentation](README.en.md) · [Über das Projekt](ABOUT.md) · [Datenschutz](PRIVACY.md) · [Testergebnisse](TEST_RESULTS.md)
+
+---
+
+## Ein Blick auf LingoLens
+
+| Popup · helle Ansicht | About · dunkle Ansicht |
+|:---:|:---:|
+| ![LingoLens-Popup im hellen Design](docs/popup-hell.png) | ![About-Seite im dunklen Design](docs/about-dunkel.png) |
+
+Weitere echte Browser-Aufnahmen: [Popup dunkel](docs/popup-dunkel.png) · [Einstellungen](docs/einstellungen.png) · [schmale Ansicht](docs/einstellungen-schmal.png) · [DeepL-Bestätigung](docs/deepl-bestaetigung.png) · [About](docs/about.png). Die Screenshots wurden mit einer lokalen Testseite erstellt; `127.0.0.1` ist kein externer Dienst.
+
+## Funktionen
+
+- **Im Kontext übersetzen:** Hover-Badge, Ausgabe unter dem Original oder Ersetzen-Modus mit Wiederherstellung.
+- **Markierte Texte:** Auswahl-Popover ab 24 Zeichen, automatische oder manuelle Ausgangssprache; `Alt+T` ist als anpassbares Kürzel vorgesehen. Beim Aufruf per Kürzel wird die Sprachwahl fokussiert; `Escape` schließt die Auswahlkarte.
+- **Lokal zuerst:** Chrome-Spracherkennung und Translator, soweit Browser, Gerät und Sprachpaar sie unterstützen. Eine einfache Heuristik kann bei der Erkennung helfen.
+- **Deine Regeln:** System- oder feste Zielsprache, Sprachausschlüsse, Block- und Freigabelisten sowie spezifische Domain-Ausnahmen.
+- **Dein Stil:** Farbe, Kursiv, Trennlinie und Rahmen; helle und dunkle Systemdarstellung.
+- **Optional DeepL:** eigener API-Schlüssel und ausdrückliche Bestätigung jedes Versands in einem eigenen Erweiterungs-Tab. Kosten können entstehen.
+- **Über LingoLens:** Autor, Lizenz und Funktionsübersicht direkt aus Popup und Einstellungen erreichbar.
+
+> Die Website-Demo ist ein festes Beispiel und keine Live-Übersetzung. Die Erweiterung garantiert nicht die Unterstützung aller Websites, Frames und Sprachpaare.
+
+## Installation
+
+1. Das Erweiterungs-ZIP `LingoLens-Chrome-Extension.zip` entpacken. `manifest.json` muss direkt im gewählten Ordner liegen.
+2. In Chrome Desktop `chrome://extensions` öffnen und den **Entwicklermodus** aktivieren.
+3. **Entpackte Erweiterung laden** wählen und den entpackten Ordner auswählen.
+4. Bereits geöffnete Webseiten neu laden. Im Popup Zielsprache und Anzeige wählen; über das Zahnrad die Einstellungen öffnen.
+5. Auf einen längeren fremdsprachigen Absatz zeigen und das Badge anklicken – oder Text markieren. Das vorgesehene Tastenkürzel kann unter `chrome://extensions/shortcuts` angepasst werden.
+
+Die integrierte Translator-API setzt ein geeignetes Chrome Desktop ab Version 138 voraus. Version, Gerät, Speicherplatz, Netzverbindung für Modelldownloads, Website-Policies und Sprachpaar beeinflussen die Verfügbarkeit. Das native Tastenkürzel sollte im eigenen Browserprofil geprüft werden.
+
+## Einstellungen speichern
+
+Änderungen in den Einstellungen werden automatisch bei Änderung gespeichert; Textfelder beim Verlassen. „Aktuelles Feld speichern“ übernimmt ein gerade bearbeitetes Feld. Die Domainlisten im Popup werden dagegen über „Domainlisten speichern“ gesichert. Fehler und Konflikte erscheinen beim betroffenen Feld und als Statusmeldung.
+
+## Domainregeln
+
+Blocklisten und spezifischere Ausnahmen wirken auch auf Subdomains; gleich spezifische Sperren gewinnen. Im Freigabelisten-Modus muss zusätzlich eine Freigabe zutreffen. Beispiel: `example.com` sperren und `news.example.com` als Ausnahme eintragen. `www.example.com` und `example.com` sind unterschiedliche Hostnamen; eine Regel für `example.com` umfasst allerdings weiterhin seine Subdomains. Ungültige Eingaben und gleichzeitige Änderungen derselben Liste werden gemeldet.
+
+**Update von 1.2:** Frühere Versionen entfernten beim Speichern `www.`. Diese Information ist nicht rekonstruierbar; bitte gespeicherte Domainlisten und Ausnahmen prüfen.
+
+## DeepL & Datenschutz
+
+DeepL ist **standardmäßig ausgeschaltet**. Wer den optionalen Fallback nutzen möchte, trägt in den Einstellungen einen eigenen DeepL-API-Schlüssel ein und wählt Free oder Pro. Chrome fragt die optionale Endpunktberechtigung an. Bei lokalem Fehlschlag öffnet „DeepL-Bestätigung“ einen separaten Erweiterungs-Tab mit Website, Sprachpaar und vollständigem Text. Erst die Bestätigung dort sendet den Text an DeepL. Ein Auftrag ist einmalig und maximal 120 Sekunden gültig. Je nach Vertrag können Kosten entstehen; ein LLM-Fallback ist nicht enthalten.
+
+- Der Schlüssel liegt in `chrome.storage.local`, nicht in Chrome Sync, und ist **nicht zusätzlich verschlüsselt**. Profilzugriff entsprechend schützen.
+- Ein ausstehender Cloud-Auftrag liegt vorübergehend in `chrome.storage.session`; bei Bestätigung, Abbruch oder Tab-Schließung wird er entfernt. Ablauf verhindert die weitere Nutzung; Bereinigung bei schlafendem Service Worker ist nicht sekundengenau garantiert.
+- Einstellungen inklusive Domainlisten können über `chrome.storage.sync` synchronisiert werden. Der Zugriff auf unterstützte Websites ist weitreichend; Domainregeln steuern die Ausführung, widerrufen aber keine Chrome-Berechtigungen.
+- Chrome kann Modelle herunterladen. Übersetzungen liegen während der Seitensitzung im Speicher und eingefügte Ausgaben können von der Website wahrgenommen werden. Shadow DOM ist keine Sicherheitsgrenze.
+- Eine bereits gesendete DeepL-Anfrage kann nicht zurückgerufen werden. Einzelheiten stehen in [PRIVACY.md](PRIVACY.md).
+
+## Entwickeln & testen
+
+**Voraussetzungen:** Node.js 20.19+ oder 22.12+, npm und für Browserprüfungen ein aktuelles Chrome/Chromium.
+
+```sh
+npm ci
+npm run typecheck
+npm test
+npm run build
+```
+
+Der Build erstellt `extension/dist`, `LingoLens-Chrome-Extension.zip`, den Website-Download unter `public/downloads/` und die Landingpage in `dist/`. Die Website ist für Hosting am Ursprungspfad `/` vorgesehen.
+
+```sh
+# Browserpfad für die eigene Umgebung setzen
+CHROME_PATH=/pfad/zu/chrome npm run test:browser
+CHROME_PATH=/pfad/zu/chrome npm run test:browser:regression
+CHROME_PATH=/pfad/zu/chrome npm run test:browser:audit
+CHROME_PATH=/pfad/zu/chrome npm run test:browser:gui
+CHROME_PATH=/pfad/zu/chrome npm run screenshots
+```
+
+Die Browser-Regressionen simulieren KI- und DeepL-Netzwerkaufrufe; sie belegen keine erfolgreiche echte Modell- oder DeepL-Übersetzung. Screenshot-Dateien werden nach `docs/` geschrieben. Der genaue Prüfstand und offene manuelle Tests stehen in [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Projektstruktur
+
+```text
+extension/       Chrome-Erweiterung und ihre Oberflächen
+docs/            Browser-Screenshots
+src/             Landingpage
+public/          Website-Assets und Download
+scripts/         Build-, Browser- und Screenshot-Skripte
+tests/           Automatisierte Tests
+README.en.md     Englische Dokumentation
+License.md       Vollständiger Lizenztext
+```
+
+## Autor & Lizenz
+
+Entwickelt von **Henning Rhoden (Henne)**. LingoLens steht unter der **GNU General Public License, Version 3 (GPL-3.0-only)**; der vollständige Text steht in [License.md](License.md). Für Fremdkomponenten und Bildmaterial können eigene Rechte gelten. Die Herkunft und Lizenz des Hero-Bildes sind noch nicht nachgewiesen und müssen vor einer öffentlichen Veröffentlichung geklärt werden. Betreiberangaben und eine vollständige rechtliche Datenschutzerklärung sind ebenfalls vor Veröffentlichung zu prüfen.

@@ -1,0 +1,87 @@
+// Optional real Chromium smoke test. First run npm run build.
+// Set CHROME_PATH to a recent Chrome/Chromium executable.
+import { chromium } from 'playwright-core';
+import { createServer } from 'node:http';
+import { readFile, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import assert from 'node:assert/strict';
+const executablePath = process.env.CHROME_PATH;
+if (!executablePath) throw new Error('Set CHROME_PATH to a recent Chrome/Chromium executable.');
+const fixture = '<!doctype html><html><body><p id="fixture">The quick brown fox is walking around the beautiful garden with a very friendly dog today.</p></body></html>';
+const server = createServer(async (req, res) => {
+  try {
+    if (req.url === '/fixture') { res.setHeader('Content-Type','text/html'); res.end(fixture); return; }
+    const path = req.url === '/' ? 'index.html' : decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '');
+    if (path.includes('..')) throw new Error('invalid path');
+    const data = await readFile(join('dist', path));
+    res.setHeader('Content-Type', path.endsWith('.html') ? 'text/html' : path.endsWith('.zip') ? 'application/zip' : 'application/octet-stream'); res.end(data);
+  } catch { res.writeHead(404); res.end('Not found'); }
+});
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const port = server.address().port;
+const profile = await mkdtemp(join(tmpdir(), 'lingolens-smoke-'));
+let context;
+try {
+  const ext = resolve(process.env.EXTENSION_PATH || 'extension/dist');
+  context = await chromium.launchPersistentContext(profile, { executablePath, headless: true, args: ['--no-sandbox', `--disable-extensions-except=${ext}`, `--load-extension=${ext}`] });
+  let [worker] = context.serviceWorkers();
+  if (!worker) worker = await context.waitForEvent('serviceworker', { timeout: 15000 });
+  const id = new URL(worker.url()).host;
+  assert.ok(id);
+  assert.equal(await worker.evaluate(() => chrome.permissions.contains({ origins: ['https://api-free.deepl.com/*'] })), false, 'DeepL host must not be granted by default');
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${id}/src/options.html`);
+  await options.locator('#target-mode').waitFor({ state: 'visible' });
+  // No optional origin was ever granted: disabling must still succeed and remove the key.
+  await options.evaluate(() => chrome.storage.local.set({ deeplApiKey: 'not-a-real-key', deeplPlan: 'free' }));
+  await options.locator('#disable-deepl').click();
+  await options.getByText(/DeepL deaktiviert, Schlüssel gelöscht/).waitFor();
+  assert.equal(await options.evaluate(async () => (await chrome.storage.local.get('deeplApiKey')).deeplApiKey), undefined);
+  assert.equal(await options.evaluate(() => chrome.permissions.contains({ origins: ['https://api-free.deepl.com/*'] })), false);
+  await options.locator('#target-mode').selectOption('fr');
+  await options.getByText('Einstellungen gespeichert.').waitFor();
+  const saved = await options.evaluate(async () => (await chrome.storage.sync.get('lingolensSettings')).lingolensSettings);
+  assert.equal(saved.targetLanguage, 'fr');
+  await options.locator('#threshold').evaluate((el) => { el.value = '75'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await options.waitForFunction(async () => (await chrome.storage.sync.get('lingolensSettings')).lingolensSettings.confidenceThreshold === .75);
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${id}/src/popup.html`);
+  const [about] = await Promise.all([context.waitForEvent('page'), popup.locator('a.about-button').click()]);
+  await about.waitForLoadState();
+  await about.getByRole('heading', { name: /Henning Rhoden/ }).waitFor();
+  await about.getByRole('heading', { name: /GNU GPLv3/ }).waitFor();
+  const license = await about.evaluate(async () => (await fetch(chrome.runtime.getURL('License.md'))).text());
+  assert.match(license, /GNU GENERAL PUBLIC LICENSE/);
+  await about.close(); await popup.close();
+  const page = await context.newPage();
+  await page.goto(`http://127.0.0.1:${port}/fixture`);
+  await page.waitForSelector('#lingolens-overlay');
+  const host = await worker.evaluate(async () => { const [tab] = await chrome.tabs.query({ active: true, currentWindow: true }); return chrome.tabs.sendMessage(tab.id, { type: 'GET_HOST' }); });
+  assert.equal(host.hostname, '127.0.0.1');
+  await page.evaluate(() => { const p = document.querySelector('#fixture'); const range = document.createRange(); range.selectNodeContents(p); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); });
+  await page.locator('#lingolens-overlay >> #selection-card').waitFor({ state: 'visible' });
+  await page.locator('#lingolens-overlay >> #selection-source').selectOption('en');
+  assert.equal(await page.locator('#lingolens-overlay >> #selection-action').isDisabled(), false);
+  const website = await context.newPage();
+  await website.goto(`http://127.0.0.1:${port}/`);
+  await website.getByText('Versteh jeden Feed.').waitFor();
+  const demo = website.locator('.demo-badge');
+  await demo.click();
+  await website.getByText('Es stimmt wirklich: Reisen verändert die Art, wie du die Welt siehst. Jeder Ort hat etwas Neues zu erzählen.').waitFor();
+  for (const width of [320, 390, 1440]) {
+    await website.setViewportSize({ width, height: 850 });
+    const overflow = await website.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(overflow, false, `Website overflows at ${width}px`);
+  }
+  assert.equal((await website.request.get(`http://127.0.0.1:${port}/about.html`)).status(), 200);
+  const download = await website.request.get(`http://127.0.0.1:${port}/downloads/LingoLens-Chrome-Extension.zip`);
+  assert.equal(download.status(), 200);
+  assert.equal((await download.body()).subarray(0, 2).toString(), 'PK');
+  console.log('Browser smoke: Extension loaded, settings/slider saved, selection opened, website and ZIP served.');
+  console.log('Not tested: real Chrome AI model download/translation, DeepL credentials or real-world sites.');
+} finally {
+  if (context) await context.close();
+  server.close();
+  await rm(profile, { recursive: true, force: true });
+}

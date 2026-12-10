@@ -1,0 +1,6 @@
+node_modules/
+dist/
+extension/dist/
+LingoLens-Chrome-Extension.zip
+public/downloads/
+*.log

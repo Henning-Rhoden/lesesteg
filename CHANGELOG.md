@@ -1,0 +1,48 @@
+# Änderungen
+
+## 1.5.0 – Lesbarkeit & Bedienbarkeit
+
+- Relevante Hilfstexte und Statusanzeigen vergrößert und Hell-/Dunkelkontraste verbessert; gemeinsame visuelle Grundwerte ergänzt.
+- Native Popup-Breite erhalten, Popup als Tab für schmale Ansichten angepasst; lange Hostnamen umbrechen statt abschneiden.
+- Speicherhinweise präzisiert und Domainfehler sowie Konflikte mit betroffenen Feldern verknüpft; bestehende Speicherlogik bleibt erhalten.
+- Auswahlkarte mit Escape schließbar, Tastaturkürzel fokussiert Sprachwahl; Fokus bei Schließen zurück zum Ausgangselement, soweit möglich.
+- DeepL-Prüfansicht, Tastaturfokus, Forced-Colors-Unterstützung und Ansichten auf schmalen Bildschirmen verbessert. Datenschutz- und Bestätigungsschutz bleiben unverändert.
+- Deutsche und englische Readmes, About, GUI-Regressionen und dokumentierte Screenshots aktualisiert.
+
+## 1.4.0 – Oberfläche & Dokumentation
+
+- Popup, Einstellungen und DeepL-Bestätigung visuell modernisiert; helle und dunkle Darstellung überarbeitet.
+- About-Button im Popup und in den Einstellungen mit Autor, Lizenz und Funktionsübersicht ergänzt.
+- Deutsche und englische README, vollständigen GPLv3-Lizenztext sowie echte Chromium-Screenshots unter `docs/` ergänzt.
+- Autor und Entwickler: Henning Rhoden (Henne).
+
+## 1.3.0 – Fehlerkorrekturen, keine neuen Features
+
+- DeepL: Bestätigung in eigenem Erweiterungs-Tab statt im von Webseiten manipulierbaren DOM; synthetische Klicks blockiert, einmalige Aufträge und Prüfung von Ursprung, Tab, Einstellungen und Textkontext.
+- Domainregeln für IDN, IPv6, abschließende Punkte und `www` korrigiert; ungültige Eingaben werden gemeldet. Bereits in 1.2 entfernte `www`-Präfixe müssen manuell überprüft werden.
+- Konkurrierende Änderungen verschiedener Einstellungsoberflächen werden feldweise übernommen; bearbeitete Listen gezielt gespeichert.
+- Entfernte Ersetzen-Ausgabe stellt Original wieder her; editierbare Bereiche bei Auswahl umfassender ausgeschlossen.
+- Zeitlimit für hängende Spracherkennung und scrollbare, viewport-begrenzte Auswahlkarte ergänzt.
+- Website-Buildquellen eingeschränkt, Dummy-Menü entfernt und ungenaue Produkttexte angepasst; Tests und Dokumentation aktualisiert.
+
+## 1.2.0
+
+- Hover über verschachtelte Elemente und unmittelbares Wiederanzeigen nach Wiederherstellen korrigiert.
+- Sprach-Ausschlüsse gelten auch bei manueller Auswahl.
+- Subdomain-Ausnahmen verhindern das unbeabsichtigte Entfernen übergeordneter Sperren. Domainlisten und Ausnahmen sind im Popup bearbeitbar.
+- Entfernte übersetzte Knoten bereinigt, Verfügbarkeitsabfragen erneut versuchbar und Zeitlimits mit Abbruch für Chrome-KI-Operationen ergänzt.
+- DeepL-Deaktivierung ohne zuvor erteilte Berechtigung repariert; ein fehlgeschlagener Berechtigungsentzug wird ausdrücklich gemeldet.
+- Darstellbaren Rahmen und Anpassung der Standardfarbe an die Systemdarstellung ergänzt.
+- Regressionstests für die gefundenen Fälle ergänzt. Native Chrome-/DeepL-Übersetzung und Shortcut bleiben gesondert manuell zu prüfen.
+
+## 1.1.0
+
+- Pausieren, Queue-Begrenzung, Observer-Lebenszyklus und Wiederherstellung inklusive CSS-Priorität überarbeitet.
+- Exakten Übersetzungscache, begrenzten Erkennungscache und Auftragszuordnung gegen veraltete asynchrone Ergebnisse ergänzt.
+- Modellverfügbarkeit neu prüfen, Sprachmodell per Nutzerinteraktion vorbereiten und manuelle Ausgangssprache wählen.
+- DeepL als standardmäßig deaktivierten, ausdrücklich bestätigten optionalen Fallback ergänzt.
+- Synchronisierte Einstellungen über den Service Worker seriell und feldweise aktualisieren; Fehlermeldungen, Sprachliste und Slider-Speichern verbessert.
+- Übersetzungssprache und Anbieter kennzeichnen, Dark Mode ergänzen und Hinweise zu Datenschutz und Einschränkungen präzisieren.
+- Installierbares ZIP beim Build erzeugen, fehlenden Website-Download schließen, Dokumentation und Tests ergänzen.
+
+Echte Chrome-KI-Modellübersetzungen und ein echter DeepL-Zugang sind zusätzlich manuell zu testen.

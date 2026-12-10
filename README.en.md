@@ -1,0 +1,103 @@
+# LingoLens
+
+### Understand more. Stay in your reading flow.
+
+LingoLens is a Chrome extension for translating text directly on webpages. It combines a calm, polished interface with Chrome's language models, configurable rules, and an optional DeepL fallback.
+
+**Author & developer:** Henning Rhoden (Henne)  
+**Version:** 1.5.0 · **License:** [GNU GPLv3](License.md) · **Interface language:** German
+
+[Deutsche Dokumentation](README.md) · [About the project](ABOUT.md) · [Privacy details](PRIVACY.md) · [Test results](TEST_RESULTS.md)
+
+---
+
+## A closer look
+
+| Popup · light | About · dark |
+|:---:|:---:|
+| ![LingoLens popup in light mode](docs/popup-hell.png) | ![LingoLens about page in dark mode](docs/about-dunkel.png) |
+
+More actual browser screenshots: [dark popup](docs/popup-dunkel.png) · [settings](docs/einstellungen.png) · [narrow layout](docs/einstellungen-schmal.png) · [DeepL confirmation](docs/deepl-bestaetigung.png) · [about](docs/about.png). Screenshots use a local test page; `127.0.0.1` is not an external service.
+
+## Features
+
+- **Translate in context:** hover badge, translation below the original, or replace mode with restoration.
+- **Selected text:** selection popover for texts of at least 24 characters, automatic or manual source language; `Alt+T` is the suggested customizable shortcut. When opened through the shortcut, the language selector receives focus; `Escape` closes the selection card.
+- **Local first:** Chrome language detection and Translator where supported by the browser, device and language pair. A simple heuristic can assist detection.
+- **Your rules:** system or fixed target language, excluded languages, block and allow lists, and more-specific domain exceptions.
+- **Your style:** text color, italics, divider and frame, with light and dark system appearance.
+- **Optional DeepL:** bring your own API key and confirm each transfer in a separate extension tab. Charges may apply.
+- **About LingoLens:** author, license and feature overview available from the popup and settings.
+
+> The website demo uses a fixed example; it is not a live translation. The extension cannot guarantee support for all websites, frames or language pairs.
+
+## Installation
+
+1. Extract `LingoLens-Chrome-Extension.zip`. The chosen directory must contain `manifest.json` at its root.
+2. Open `chrome://extensions` in desktop Chrome and enable **Developer mode**.
+3. Choose **Load unpacked** and select the extracted directory.
+4. Reload already-open webpages. Select the target language and display mode in the popup; open settings via the gear icon.
+5. Hover over a longer foreign-language paragraph and click the badge, or select text. The suggested shortcut can be changed at `chrome://extensions/shortcuts`.
+
+The built-in Translator API requires a suitable desktop Chrome version 138 or later. Availability still depends on version, device, storage, network access for model downloads, website policies and language pair. Test the native shortcut in your own browser profile.
+
+## Saving settings
+
+Settings are saved automatically on change; text fields are saved when they lose focus. The “Aktuelles Feld speichern” button applies a field being edited. Domain lists in the popup are saved separately using “Domainlisten speichern”. Errors and conflicts are shown beside the affected field and in the status message.
+
+## Domain rules
+
+Block rules and more-specific exceptions include subdomains; equally specific blocks take precedence. Allowlist mode also requires a matching allow rule. For example, block `example.com` and add an exception for `news.example.com`. `www.example.com` and `example.com` are distinct hosts, although a rule for `example.com` still covers its subdomains. Invalid entries and conflicting edits to the same list are reported.
+
+**Upgrading from 1.2:** Older versions removed `www.` when saving. That information cannot be reconstructed automatically, so review existing domain lists and exceptions.
+
+## DeepL & privacy
+
+DeepL is **disabled by default**. To use the optional fallback, enter your own DeepL API key in settings and choose Free or Pro. Chrome requests optional access to the selected endpoint. If local translation fails, the DeepL confirmation action opens a separate extension tab showing the website, language pair and full text. Only confirmation there sends the text to DeepL. Each request is single-use and valid for up to 120 seconds. Charges may apply under your plan; there is no LLM fallback.
+
+- The key is stored in `chrome.storage.local`, not Chrome Sync, and is **not additionally encrypted**. Protect access to the browser profile.
+- Pending cloud requests are temporarily stored in trusted `chrome.storage.session`; they are removed on confirmation, cancellation or tab closure. Expired requests cannot be used; exact-timing cleanup is not guaranteed while the service worker sleeps.
+- Settings, including domain lists, may sync via `chrome.storage.sync`. The extension requires broad access to supported websites; domain rules control execution but do not revoke Chrome permissions.
+- Chrome may download models. Translations are cached for the page session, and injected output may be visible to the website. Shadow DOM is not a security boundary.
+- A DeepL request that has already been sent cannot be recalled. See [PRIVACY.md](PRIVACY.md) for technical details in German.
+
+## Development & tests
+
+**Requirements:** Node.js 20.19+ or 22.12+, npm, and recent Chrome/Chromium for browser tests.
+
+```sh
+npm ci
+npm run typecheck
+npm test
+npm run build
+```
+
+The build generates `extension/dist`, `LingoLens-Chrome-Extension.zip`, the website download in `public/downloads/`, and the landing page in `dist/`. The website expects hosting at the origin root `/`.
+
+```sh
+# Set the browser path for your environment
+CHROME_PATH=/path/to/chrome npm run test:browser
+CHROME_PATH=/path/to/chrome npm run test:browser:regression
+CHROME_PATH=/path/to/chrome npm run test:browser:audit
+CHROME_PATH=/path/to/chrome npm run test:browser:gui
+CHROME_PATH=/path/to/chrome npm run screenshots
+```
+
+Browser regressions mock AI and DeepL network calls; they do not prove successful real model or DeepL translations. Screenshots are written to `docs/`. See [TEST_RESULTS.md](TEST_RESULTS.md) for the exact test scope and remaining manual checks.
+
+## Project structure
+
+```text
+extension/       Chrome extension and its interfaces
+docs/            Browser screenshots
+src/             Landing page
+public/          Website assets and download
+scripts/         Build, browser and screenshot scripts
+tests/           Automated tests
+README.md        German documentation
+License.md       Full license text
+```
+
+## Author & license
+
+Developed by **Henning Rhoden (Henne)**. LingoLens is released under the **GNU General Public License, version 3 (GPL-3.0-only)**; see [License.md](License.md) for the full text. Third-party components and image assets may carry their own rights. The hero image's origin and license have not yet been verified and must be clarified before public release. Operator details and a complete legal privacy notice also require review before publication.

@@ -124,6 +124,70 @@ try {
     const overflow = await website.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflow, false, `Website overflows at ${width}px`);
   }
+  assert.equal(
+    await website.locator(".hero-image").evaluate((image) => image.complete && image.naturalWidth > 0),
+    true,
+    "Hero image must load",
+  );
+  async function contrast(selector) {
+    return website
+      .locator(selector)
+      .first()
+      .evaluate((element) => {
+        const rgb = (value) =>
+          value
+            .match(/[\d.]+/g)
+            .slice(0, 3)
+            .map(Number);
+        let node = element;
+        let background;
+        while (node) {
+          const color = getComputedStyle(node).backgroundColor;
+          if (!color.startsWith("rgba(") || Number(color.match(/[\d.]+/g)[3]) > 0.99) {
+            background = rgb(color);
+            break;
+          }
+          node = node.parentElement;
+        }
+        if (!background) background = [255, 255, 255];
+        const luminance = (color) =>
+          color
+            .map((channel) => channel / 255)
+            .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
+            .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+        const [darker, lighter] = [luminance(rgb(getComputedStyle(element).color)), luminance(background)].sort(
+          (a, b) => a - b,
+        );
+        return (lighter + 0.05) / (darker + 0.05);
+      });
+  }
+  for (const selector of [
+    ".section-intro > p:last-child",
+    ".eyebrow",
+    ".detail-item p",
+    ".detail-index",
+    ".detail-state",
+    ".install-step p",
+    ".install-note",
+    ".site-footer > p",
+    ".footer-top",
+    ".translation-label",
+    ".post-handle",
+    ".feed-side-note > span",
+    ".side-note-number",
+  ]) {
+    const ratio = await contrast(selector);
+    assert.ok(ratio >= 4.5, `${selector} contrast ${ratio.toFixed(2)} below 4.5`);
+  }
+  const filePage = await context.newPage();
+  await filePage.goto(`file://${resolve("dist/index.html")}`);
+  await filePage.getByText("Versteh jeden Feed.").waitFor();
+  assert.equal(
+    await filePage.locator(".hero-image").evaluate((image) => image.complete && image.naturalWidth > 0),
+    true,
+    "Hero image must also load from file://",
+  );
+  await filePage.close();
   assert.equal((await website.request.get(`http://127.0.0.1:${port}/about.html`)).status(), 200);
   const download = await website.request.get(`http://127.0.0.1:${port}/downloads/LingoLens-Chrome-Extension.zip`);
   assert.equal(download.status(), 200);

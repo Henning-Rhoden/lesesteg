@@ -2,7 +2,7 @@ import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, ChevronDown, Globe2, Languages, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
-const downloadPath = "/downloads/LingoLens-Chrome-Extension.zip";
+const downloadPath = "./downloads/LingoLens-Chrome-Extension.zip";
 
 function LensMark({ className = "" }: { className?: string }) {
   return (
@@ -23,7 +23,7 @@ function App() {
         <section className="hero" id="start">
           <motion.img
             className="hero-image"
-            src="/images/lingolens-reading-context.jpg"
+            src="./images/lingolens-reading-context.jpg"
             alt="Ein Laptop mit einem mehrsprachigen Feed auf einem ruhigen Schreibtisch"
             initial={{ scale: 1.045 }}
             animate={{ scale: 1 }}
@@ -308,7 +308,7 @@ function App() {
           </a>
           <p>© 2026 Henning Rhoden (Henne) · GPLv3</p>
           <div className="footer-links">
-            <a href="/about.html">Über & Datenschutz</a>
+            <a href="./about.html">Über & Datenschutz</a>
             <a className="footer-top" href="#start">
               Nach oben <ArrowUpRight size={14} />
             </a>

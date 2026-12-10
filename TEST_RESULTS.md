@@ -26,12 +26,12 @@ Testverteilung: `content.test.mjs` 23, `background.test.mjs` 7, `async.test.mjs`
 
 ## Browser-Prüfungen
 
-| Befehl                                                               | Ergebnis                                                                                                      |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `CHROME_PATH=/usr/bin/brave-browser npm run test:browser`            | pass: Extension lädt, Einstellungen und Slider speichern, Auswahl öffnet, Website und ZIP werden ausgeliefert |
-| `CHROME_PATH=/usr/bin/brave-browser npm run test:browser:gui`        | pass: Kontraste, Responsive, Feldvalidierung, Tastaturfokus, Escape, Forced Colors                            |
-| `CHROME_PATH=/usr/bin/brave-browser npm run test:browser:regression` | nicht ausführbar: Brave stellt `Translator`/`LanguageDetector` nicht bereit                                   |
-| `CHROME_PATH=/usr/bin/brave-browser npm run test:browser:audit`      | nicht ausgeführt: gleiche Voraussetzung wie Regression                                                        |
+| Befehl                                                               | Ergebnis                                                                                                                                                                         |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CHROME_PATH=/usr/bin/brave-browser npm run test:browser`            | pass: Extension lädt, Einstellungen und Slider speichern, Auswahl öffnet, Website und ZIP werden ausgeliefert; Website-Kontraste ≥ 4,5:1; Hero-Bild lädt über HTTP und `file://` |
+| `CHROME_PATH=/usr/bin/brave-browser npm run test:browser:gui`        | pass: Kontraste, Responsive, Feldvalidierung, Tastaturfokus, Escape, Forced Colors                                                                                               |
+| `CHROME_PATH=/usr/bin/brave-browser npm run test:browser:regression` | nicht ausführbar: Brave stellt `Translator`/`LanguageDetector` nicht bereit                                                                                                      |
+| `CHROME_PATH=/usr/bin/brave-browser npm run test:browser:audit`      | nicht ausgeführt: gleiche Voraussetzung wie Regression                                                                                                                           |
 
 Die Browser-Regressionen mocken KI- und DeepL-Aufrufe. Sie belegen keine echte Modell- oder DeepL-Übersetzung.
 

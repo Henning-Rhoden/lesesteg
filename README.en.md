@@ -75,7 +75,7 @@ npm test
 npm run build
 ```
 
-The build generates `extension/dist`, `LingoLens-Chrome-Extension.zip`, the website download in `public/downloads/`, the landing page in `dist/`, and syncs the deploy snapshot to `website-ready/`. The website expects hosting at the origin root `/`. Running `npm run build:website` alone requires `public/downloads/LingoLens-Chrome-Extension.zip` to exist already; `npm run build` is the full build.
+The build generates `extension/dist`, `LingoLens-Chrome-Extension.zip`, the website download in `public/downloads/`, the landing page in `dist/`, and syncs the deploy snapshot to `website-ready/`. The website uses relative paths and works at the origin root, in a subdirectory, or directly from `dist/index.html`. Running `npm run build:website` alone requires `public/downloads/LingoLens-Chrome-Extension.zip` to exist already; `npm run build` is the full build.
 
 If npm blocks esbuild's postinstall: `npm install-scripts approve esbuild`, or run `node node_modules/esbuild/install.js` once.
 

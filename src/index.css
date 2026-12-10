@@ -18,7 +18,12 @@
   --forest: #25382d;
   --forest-deep: #1d3025;
   --moss: #a2b496;
-  --muted: #858f83;
+  --muted: #5b685b;
+  --ink-soft: #566356;
+  --ink-meta: #5b685b;
+  --demo-soft: #5c6a5c;
+  --install-soft: #536352;
+  --accent-muted: #4f6752;
   --serif: "Avenir Next", "Segoe UI", sans-serif;
 }
 
@@ -137,7 +142,7 @@ a {
 
 .main-nav a {
   color: rgba(243, 244, 232, 0.79);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   text-decoration: none;
   transition: color 160ms ease;
@@ -155,7 +160,7 @@ a {
   color: #f5f4ea;
   border: 1px solid rgba(245, 246, 236, 0.38);
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-decoration: none;
   transition:
@@ -235,7 +240,7 @@ a {
   background: #e6e9d8;
   border: 1px solid #e6e9d8;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-decoration: none;
   transition:
@@ -266,7 +271,7 @@ a {
   align-items: center;
   gap: 10px;
   color: rgba(243, 244, 232, 0.83);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-decoration: none;
   transition: color 160ms ease;
@@ -292,7 +297,7 @@ a {
   align-items: center;
   gap: 10px;
   color: rgba(244, 245, 234, 0.7);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-decoration: none;
@@ -330,8 +335,8 @@ a {
 
 .eyebrow {
   margin: 0;
-  color: #728071;
-  font-size: 11px;
+  color: var(--ink-meta);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
 }
@@ -352,8 +357,8 @@ a {
 .details-intro > p:last-child {
   max-width: 465px;
   margin: 14px 0 0;
-  color: #7c887c;
-  font-size: 13px;
+  color: var(--ink-soft);
+  font-size: 14px;
   line-height: 1.75;
 }
 
@@ -400,7 +405,7 @@ a {
   color: #b8c1b4;
   background: rgba(246, 247, 238, 0.1);
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .lock-dot {
@@ -413,7 +418,7 @@ a {
 .demo-window-label {
   justify-self: end;
   color: #aebbab;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.13em;
 }
@@ -492,7 +497,7 @@ a {
 
 .post-name {
   color: #334236;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -505,19 +510,19 @@ a {
   color: #fbfbf6;
   background: #70836f;
   border-radius: 50%;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .post-handle {
   margin-top: 3px;
-  color: #97a094;
-  font-size: 11px;
+  color: var(--demo-soft);
+  font-size: 12px;
 }
 
 .post-menu {
   margin-left: auto;
   padding: 0 4px 5px;
-  color: #7f8b80;
+  color: var(--demo-soft);
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -552,13 +557,13 @@ a {
 .translation-line p {
   margin: 0;
   color: #57745d;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
 .translation-label {
-  color: #8c9a89;
-  font-size: 11px;
+  color: var(--demo-soft);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.11em;
 }
@@ -600,7 +605,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.05em;
 }
@@ -617,7 +622,7 @@ a {
 .badge-action {
   padding-left: 9px;
   border-left: 1px solid currentColor;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   opacity: 0.8;
 }
@@ -628,7 +633,7 @@ a {
   max-width: 500px;
   margin-top: 23px;
   color: #8b9688;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .post-actions span {
@@ -696,15 +701,15 @@ a {
 
 .side-note-number {
   margin: 0 0 17px;
-  color: #a4af9f;
-  font-size: 11px;
+  color: var(--demo-soft);
+  font-size: 12px;
   letter-spacing: 0.1em;
 }
 
 .feed-side-note p:not(.side-note-number) {
   margin: 0 0 5px;
-  color: #879386;
-  font-size: 11px;
+  color: var(--demo-soft);
+  font-size: 12px;
 }
 
 .feed-side-note strong {
@@ -719,8 +724,8 @@ a {
   display: block;
   max-width: 140px;
   margin-top: 10px;
-  color: #9ba499;
-  font-size: 11px;
+  color: var(--demo-soft);
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -775,7 +780,7 @@ a {
   max-width: 535px;
   margin: 14px 0 0;
   color: rgba(239, 243, 230, 0.72);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.75;
 }
 
@@ -820,8 +825,8 @@ a {
 
 .detail-index {
   padding-top: 4px;
-  color: #9aa598;
-  font-size: 11px;
+  color: var(--ink-meta);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
 }
@@ -837,7 +842,7 @@ a {
 }
 
 .detail-shortcut {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -853,16 +858,16 @@ a {
 .detail-item p {
   max-width: 425px;
   margin: 7px 0 0;
-  color: #7f8a7e;
-  font-size: 11px;
+  color: var(--ink-soft);
+  font-size: 13px;
   line-height: 1.7;
 }
 
 .detail-state {
   justify-self: end;
   padding-top: 5px;
-  color: #94a08f;
-  font-size: 11px;
+  color: var(--ink-meta);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.11em;
   text-align: right;
@@ -884,7 +889,7 @@ a {
 }
 
 .install-heading .eyebrow {
-  color: #71816f;
+  color: var(--install-soft);
 }
 
 .install-heading h2 {
@@ -905,8 +910,8 @@ a {
 }
 
 .install-step > span {
-  color: #6e866f;
-  font-size: 11px;
+  color: var(--install-soft);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
 }
@@ -915,7 +920,7 @@ a {
   max-width: 285px;
   margin: 10px 0 0;
   color: #536455;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.75;
 }
 
@@ -924,7 +929,7 @@ a {
   color: #465c49;
   background: #d8ded3;
   border-radius: 2px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .install-cta {
@@ -941,8 +946,8 @@ a {
 
 .install-note {
   margin: 14px 0 0;
-  color: #7e897e;
-  font-size: 11px;
+  color: var(--install-soft);
+  font-size: 12px;
 }
 
 .site-footer {
@@ -974,16 +979,16 @@ a {
 
 .site-footer > p {
   margin: 0;
-  color: #8b9689;
-  font-size: 11px;
+  color: var(--ink-meta);
+  font-size: 12px;
 }
 
 .footer-top {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #69806b;
-  font-size: 11px;
+  color: var(--accent-muted);
+  font-size: 12px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -1083,7 +1088,7 @@ a {
   .nav-download {
     gap: 8px;
     padding: 9px 10px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .hero-content {
@@ -1111,7 +1116,7 @@ a {
   .hero-description {
     max-width: 340px;
     margin-top: 12px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .hero-actions {
@@ -1172,7 +1177,7 @@ a {
   }
 
   .demo-window-label {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.06em;
   }
 
@@ -1222,7 +1227,7 @@ a {
   }
 
   .translation-line p {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .demo-badge {
@@ -1260,7 +1265,7 @@ a {
   }
 
   .privacy-copy > p:last-child {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .privacy-wordmark {

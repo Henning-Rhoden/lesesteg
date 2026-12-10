@@ -6,7 +6,7 @@
 - Popup und Einstellungen: unbekannte Zielsprache bleibt sichtbar; Domainlisten sind bis zum Laden gesperrt; DeepL-Schlüssel wird bei fehlgeschlagener Aktivierung zurückgerollt.
 - Auswahlhinweis: ein neuer Hinweis wird nicht mehr vom alten Timer ausgeblendet; Bestätigungsseite schließt nach verbrauchtem Auftrag sauber.
 - Abgelaufene Cloud-Aufträge werden zusätzlich bei Browserstart und Update bereinigt.
-- Website: Favicon und Social-Meta ergänzt, doppelte beziehungsweise ungenutzte CSS-Regeln entfernt.
+- Website: relative Pfade für Bild, Download und Unterseiten; Favicon und Social-Meta ergänzt; Textkontraste und Mindestschriftgrößen verbessert; doppelte beziehungsweise ungenutzte CSS-Regeln entfernt.
 - Version und Dokumentation auf 1.5.1 aktualisiert. Keine echte KI- oder DeepL-Übersetzung wird durch Tests behauptet.
 
 ## 1.5.0 – Lesbarkeit & Bedienbarkeit

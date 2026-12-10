@@ -27,6 +27,26 @@ const mod = { exports: {} };
 Function("module", "exports", settingsSource)(mod, mod.exports);
 const { DEFAULT_SETTINGS, normalizeSettings, domainMatches, isDomainAllowed } = mod.exports;
 const wait = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
+function colorChannels(value) {
+  const hex = /^#([0-9a-f]{6})$/i.exec(value);
+  if (hex) {
+    const number = Number.parseInt(hex[1], 16);
+    return [(number >> 16) & 255, (number >> 8) & 255, number & 255];
+  }
+  return (value.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+}
+function contrastRatio(first, second) {
+  const luminance = (value) => {
+    const [red, green, blue] = colorChannels(value).map((channel) => {
+      const normalized = channel / 255;
+      return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const firstLuminance = luminance(first);
+  const secondLuminance = luminance(second);
+  return (Math.max(firstLuminance, secondLuminance) + 0.05) / (Math.min(firstLuminance, secondLuminance) + 0.05);
+}
 function deferred() {
   let resolve;
   const promise = new Promise((r) => {
@@ -338,11 +358,70 @@ test("moving between children of one paragraph keeps its hover timer", async () 
   x.dom.window.close();
 });
 
-test("manual language selection cannot bypass exclusions", async () => {
+test("automatic detection of the target language does not offer a translation", async () => {
+  const x = await setup({
+    detector: {
+      availability: async () => "available",
+      create: async () => ({ detect: async () => [{ detectedLanguage: "de", confidence: 0.99 }] }),
+    },
+  });
+  const p = x.w.document.querySelector("#a");
+  p.dispatchEvent(new x.w.MouseEvent("pointerover", { bubbles: true }));
+  await wait(350);
+  assert.equal(x.ui("#translate-badge").hidden, true);
+  x.select(p);
+  await wait();
+  assert.equal(x.ui("#selection-card").hidden, true);
+  x.setSettings({ enabled: false });
+  await wait();
+  x.dom.window.close();
+});
+
+test("automatic detection of an excluded language does not offer a translation", async () => {
   const x = await setup();
+  x.setSettings({ excludedLanguages: ["en"] });
+  const p = x.w.document.querySelector("#a");
+  x.select(p);
+  await wait();
+  assert.equal(x.ui("#selection-card").hidden, true);
+  x.setSettings({ enabled: false });
+  await wait();
+  x.dom.window.close();
+});
+
+test("uncertain detection keeps the selection card open for a manual choice", async () => {
+  const x = await setup({
+    detector: {
+      availability: async () => "available",
+      create: async () => ({ detect: async () => [{ detectedLanguage: "en", confidence: 0.1 }] }),
+    },
+  });
+  const p = x.w.document.querySelector("#a");
+  x.select(p);
+  await wait();
+  assert.equal(x.ui("#selection-card").hidden, false);
+  assert.equal(x.ui("#selection-action").hidden, true);
+  assert.match(x.ui("#selection-status").textContent, /nicht sicher erkannt/);
+  x.ui("#selection-source").value = "fr";
+  x.ui("#selection-source").dispatchEvent(new x.w.Event("change"));
+  assert.equal(x.ui("#selection-action").hidden, false);
+  assert.equal(x.ui("#selection-action").disabled, false);
+  x.setSettings({ enabled: false });
+  await wait();
+  x.dom.window.close();
+});
+
+test("manual language selection cannot bypass exclusions", async () => {
+  const x = await setup({
+    detector: {
+      availability: async () => "available",
+      create: async () => ({ detect: async () => [{ detectedLanguage: "fr", confidence: 0.99 }] }),
+    },
+  });
   x.setSettings({ excludedLanguages: ["en"] });
   x.select(x.w.document.querySelector("#a"));
   await wait();
+  assert.equal(x.ui("#selection-card").hidden, false);
   x.ui("#selection-source").value = "en";
   x.ui("#selection-source").dispatchEvent(new x.w.Event("change"));
   assert.equal(x.ui("#selection-action").disabled, true);
@@ -428,6 +507,25 @@ test("translation frame setting is applied to generated output", async () => {
     x.w.document.querySelector("[data-lingolens-output]").shadowRoot.querySelector("#translation").dataset.frame,
     "true",
   );
+  x.setSettings({ enabled: false });
+  await wait();
+  x.dom.window.close();
+});
+
+test("translation color keeps contrast on light and dark page backgrounds", async () => {
+  const x = await setup();
+  x.w.document.body.style.backgroundColor = "#ffffff";
+  const p = x.w.document.querySelector("#a");
+  p.dispatchEvent(new x.w.MouseEvent("pointerover", { bubbles: true }));
+  await wait(350);
+  x.ui("#translate-badge").click();
+  await wait();
+  const translation = x.w.document.querySelector("[data-lingolens-output]").shadowRoot.querySelector("#translation");
+  assert.ok(contrastRatio(translation.style.getPropertyValue("--translation-color"), "#ffffff") >= 4.5);
+  x.w.document.body.style.backgroundColor = "#111111";
+  x.setSettings({ appearance: { ...DEFAULT_SETTINGS.appearance, italic: true } });
+  await wait();
+  assert.ok(contrastRatio(translation.style.getPropertyValue("--translation-color"), "#111111") >= 4.5);
   x.setSettings({ enabled: false });
   await wait();
   x.dom.window.close();

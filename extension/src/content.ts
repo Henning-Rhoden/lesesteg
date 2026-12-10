@@ -152,10 +152,96 @@ function remember<K, V>(cache: Map<K, V>, key: K, value: V, max: number): void {
   while (cache.size > max) cache.delete(cache.keys().next().value!);
 }
 
-function effectiveTranslationColor(): string {
-  const color = settings.appearance.color;
-  const dark = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  return dark && color.toLowerCase() === DEFAULT_SETTINGS.appearance.color.toLowerCase() ? "#b1d1b5" : color;
+type RgbColor = [number, number, number];
+
+function parseCssColor(value: string): [number, number, number, number] | null {
+  const match = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i.exec(value);
+  if (!match) return null;
+  const alphaText = match[4];
+  const alpha = alphaText?.endsWith("%") ? Number.parseFloat(alphaText) / 100 : Number.parseFloat(alphaText ?? "1");
+  return [Number(match[1]), Number(match[2]), Number(match[3]), Math.min(1, Math.max(0, alpha))];
+}
+
+function hexToRgb(value: string): RgbColor {
+  const match = /^#([0-9a-f]{6})$/i.exec(value);
+  if (!match) return [82, 116, 95];
+  const number = Number.parseInt(match[1], 16);
+  return [(number >> 16) & 255, (number >> 8) & 255, number & 255];
+}
+
+function rgbToHex(color: RgbColor): string {
+  return `#${color.map((channel) => Math.round(channel).toString(16).padStart(2, "0")).join("")}`;
+}
+
+function linearChannel(value: number): number {
+  const channel = value / 255;
+  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+}
+
+function relativeLuminance([red, green, blue]: RgbColor): number {
+  return 0.2126 * linearChannel(red) + 0.7152 * linearChannel(green) + 0.0722 * linearChannel(blue);
+}
+
+function contrastRatio(first: RgbColor, second: RgbColor): number {
+  const firstLuminance = relativeLuminance(first);
+  const secondLuminance = relativeLuminance(second);
+  return (Math.max(firstLuminance, secondLuminance) + 0.05) / (Math.min(firstLuminance, secondLuminance) + 0.05);
+}
+
+// Translation output is inserted next to the target, so the target's parent is its backdrop.
+function backdropColor(element: Element): RgbColor {
+  const layers: Array<[number, number, number, number]> = [];
+  let node: Element | null = element;
+  while (node) {
+    const parsed = parseCssColor(getComputedStyle(node).backgroundColor);
+    if (parsed && parsed[3] > 0) {
+      layers.push(parsed);
+      if (parsed[3] >= 0.999) break;
+    }
+    node = node.parentElement;
+  }
+  let color: RgbColor = [255, 255, 255];
+  for (const [red, green, blue, alpha] of layers.reverse()) {
+    color = [
+      red * alpha + color[0] * (1 - alpha),
+      green * alpha + color[1] * (1 - alpha),
+      blue * alpha + color[2] * (1 - alpha),
+    ];
+  }
+  return color;
+}
+
+const MIN_TRANSLATION_CONTRAST = 4.5;
+
+function readableTranslationColor(preferred: string, backdrop: RgbColor): string {
+  const base = hexToRgb(preferred);
+  if (contrastRatio(base, backdrop) >= MIN_TRANSLATION_CONTRAST) return preferred;
+  const black: RgbColor = [0, 0, 0];
+  const white: RgbColor = [255, 255, 255];
+  const goal = contrastRatio(black, backdrop) >= contrastRatio(white, backdrop) ? black : white;
+  let low = 0;
+  let high = 1;
+  for (let step = 0; step < 16; step++) {
+    const mix = (low + high) / 2;
+    const candidate: RgbColor = [
+      base[0] + (goal[0] - base[0]) * mix,
+      base[1] + (goal[1] - base[1]) * mix,
+      base[2] + (goal[2] - base[2]) * mix,
+    ];
+    if (contrastRatio(candidate, backdrop) >= MIN_TRANSLATION_CONTRAST) high = mix;
+    else low = mix;
+  }
+  return rgbToHex([
+    base[0] + (goal[0] - base[0]) * high,
+    base[1] + (goal[1] - base[1]) * high,
+    base[2] + (goal[2] - base[2]) * high,
+  ]);
+}
+
+function effectiveTranslationColor(anchor?: Element | null): string {
+  const preferred = settings.appearance.color;
+  const element = anchor?.isConnected ? anchor : (document.body ?? document.documentElement);
+  return readableTranslationColor(preferred, backdropColor(element));
 }
 
 function isActive(): boolean {
@@ -627,9 +713,9 @@ async function detectText(text: string): Promise<Detection | null> {
   }
   if (!isActive() || version !== observationVersion) return null;
   if (!result) result = estimatedLanguage(clean);
-  if (!result || result.confidence < settings.confidenceThreshold || isLanguageIgnored(result.language)) result = null;
+  if (!result || result.confidence < settings.confidenceThreshold) result = null;
   remember(detectedTextCache, key, result, 300);
-  if (result) primeTranslatorPair(result.language, getTargetLanguage());
+  if (result && !isLanguageIgnored(result.language)) primeTranslatorPair(result.language, getTargetLanguage());
   return result;
 }
 
@@ -727,7 +813,8 @@ shadow.innerHTML = `
     .selection-result { padding-top: 10px; color: #355c40; border-top: 1px solid #e1e5dc; font-size: 12px; line-height: 1.6; }
     .selection-action { min-height: 35px; padding: 0 11px; color: #f6f5ec; background: #294d33; border: 0; border-radius: 9px; cursor: pointer; font-size: 12px; font-weight: 700; }
     .selection-action:disabled { opacity: .55; cursor: wait; }
-    #selection-source { width: 100%; padding: 6px; font: inherit; color: inherit; background: transparent; border: 1px solid #b7c9b8; border-radius: 8px; }
+    #selection-source { width: 100%; padding: 6px; font: inherit; color: #25342b; background: #ffffff; border: 1px solid #b7c9b8; border-radius: 8px; color-scheme: light; }
+    #selection-source option { color: #25342b; background: #ffffff; }
     button:focus-visible, select:focus-visible { outline: 2px solid #86b78d; outline-offset: 3px; }
     [hidden] { display: none !important; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
@@ -737,6 +824,8 @@ shadow.innerHTML = `
       .selection-head { color: #edf1e8; }
       .selection-original, .selection-status { color: #adb9ad; }
       .selection-result { color: #b1d1b5; border-color: #3b493f; }
+      #selection-source { color: #e9eee8; background: #202a23; border-color: #3b493f; color-scheme: dark; }
+      #selection-source option { color: #e9eee8; background: #202a23; }
       .close { color: #c0cbbf; }
       .close:hover { color: #fff; background: #35443a; }
     }
@@ -803,6 +892,7 @@ function placeBadge(rect: DOMRect): void {
 
 function showBadge(rect: DOMRect, detection: Detection, selection = false): void {
   if (!settings.enabled || !isDomainAllowed(settings, location.hostname)) return;
+  if (isLanguageIgnored(detection.language)) return;
   const target = getTargetLanguage();
   sourceLanguageText.textContent = normalizeLanguage(detection.language).toUpperCase();
   targetLanguageText.textContent = target.toUpperCase();
@@ -860,13 +950,13 @@ async function handleHover(element: HTMLElement): Promise<void> {
   if (!settings.enabled || !isDomainAllowed(settings, location.hostname)) return;
   const text = element.innerText.trim();
   const detection = await detectText(text);
-  if (!detection || activeTarget !== element) return;
+  if (!detection || isLanguageIgnored(detection.language) || activeTarget !== element) return;
   activeDetection = detection;
   showBadge(element.getBoundingClientRect(), detection);
 }
 
 let selectionReturnFocus: HTMLElement | undefined;
-function openSelection(text: string, rect: DOMRect, keyboard = false): void {
+function openSelection(text: string, rect: DOMRect, keyboard = false, keepVisible = false): void {
   if (!isActive()) return;
   const version = ++interactionVersion;
   if (keyboard && selectionCard.hidden)
@@ -887,26 +977,54 @@ function openSelection(text: string, rect: DOMRect, keyboard = false): void {
     language: languageName(getTargetLanguage(), interfaceLanguage),
   });
   selectionAction.disabled = true;
+  selectionAction.hidden = false;
   prepareDetector.hidden = true;
-  selectionCard.hidden = false;
-  const width = Math.min(330, window.innerWidth - 20);
-  selectionCard.style.left = `${clamp(rect.left, 10, window.innerWidth - width - 10)}px`;
-  selectionCard.style.top = `${clamp(rect.bottom + 12, 10, Math.max(10, window.innerHeight - 320))}px`;
+  selectionCard.hidden = !keepVisible;
   badge.hidden = true;
-  constrainSelectionCard();
-  if (keyboard) selectionSource.focus();
 
-  void getDetectorAvailability().then((status) => {
-    if (version !== interactionVersion || !isActive() || selectionCard.hidden) return;
-    prepareDetector.hidden =
-      !detectorApi || Boolean(detectorPromise) || (status !== "downloadable" && status !== "downloading");
-  });
+  const showCard = (): void => {
+    if (version !== interactionVersion || !isActive() || activeSelection !== selectedText) return;
+    const width = Math.min(330, window.innerWidth - 20);
+    selectionCard.style.left = `${clamp(rect.left, 10, window.innerWidth - width - 10)}px`;
+    selectionCard.style.top = `${clamp(rect.bottom + 12, 10, Math.max(10, window.innerHeight - 320))}px`;
+    selectionCard.hidden = false;
+    constrainSelectionCard();
+    if (keyboard) selectionSource.focus();
+    void getDetectorAvailability().then((status) => {
+      if (version !== interactionVersion || !isActive() || selectionCard.hidden) return;
+      prepareDetector.hidden =
+        !detectorApi || Boolean(detectorPromise) || (status !== "downloadable" && status !== "downloading");
+    });
+  };
+
+  if (keepVisible) showCard();
+
   void detectText(selectedText).then((detection) => {
-    if (version !== interactionVersion || !isActive() || selectionCard.hidden || activeSelection !== selectedText)
+    if (version !== interactionVersion || !isActive() || activeSelection !== selectedText) return;
+    if (detection && isLanguageIgnored(detection.language)) {
+      activeDetection = undefined;
+      if (!keepVisible) {
+        selectionCard.hidden = true;
+        activeSelection = undefined;
+        isSelectionMode = false;
+        const restore = selectionReturnFocus;
+        selectionReturnFocus = undefined;
+        if (keyboard && restore?.isConnected && restore !== document.body) restore.focus({ preventScroll: true });
+        return;
+      }
+      selectionStatus.textContent =
+        normalizeLanguage(detection.language) === getTargetLanguage()
+          ? t(interfaceLanguage, "selectionSameLanguage")
+          : t(interfaceLanguage, "selectionExcluded");
+      selectionAction.disabled = true;
+      selectionAction.hidden = true;
       return;
+    }
     if (!detection) {
       selectionStatus.textContent = t(interfaceLanguage, "selectionNotDetected");
       selectionAction.disabled = true;
+      selectionAction.hidden = true;
+      if (selectionCard.hidden) showCard();
       return;
     }
     activeDetection = detection;
@@ -921,6 +1039,8 @@ function openSelection(text: string, rect: DOMRect, keyboard = false): void {
             language: languageName(detection.language, interfaceLanguage),
           });
     selectionAction.disabled = false;
+    selectionAction.hidden = false;
+    if (selectionCard.hidden) showCard();
   });
 }
 
@@ -929,7 +1049,7 @@ selectionSource.addEventListener("change", () => {
   cloudOffer = undefined;
   const chosen = selectionSource.value;
   if (chosen === "auto") {
-    openSelection(activeSelection, selectionCard.getBoundingClientRect());
+    openSelection(activeSelection, selectionCard.getBoundingClientRect(), false, true);
     return;
   }
   interactionVersion += 1;
@@ -941,6 +1061,7 @@ selectionSource.addEventListener("change", () => {
         ? t(interfaceLanguage, "selectionSameLanguage")
         : t(interfaceLanguage, "selectionExcluded");
     selectionAction.disabled = true;
+    selectionAction.hidden = true;
     return;
   }
   activeDetection = { language: chosen, confidence: 1, method: "manual" };
@@ -951,6 +1072,7 @@ selectionSource.addEventListener("change", () => {
     language: languageName(getTargetLanguage(), interfaceLanguage),
   });
   selectionAction.disabled = false;
+  selectionAction.hidden = false;
   primeTranslatorPair(chosen, getTargetLanguage());
 });
 
@@ -983,7 +1105,7 @@ prepareDetector.addEventListener("click", () => {
       .then(() => {
         detectedTextCache.clear();
         if (version === interactionVersion && isActive() && activeSelection === text && !selectionCard.hidden) {
-          openSelection(text, selectionCard.getBoundingClientRect());
+          openSelection(text, selectionCard.getBoundingClientRect(), false, true);
         }
       })
       .catch(() => {
@@ -1060,7 +1182,7 @@ function showTranslationOutput(
     const label = outputShadow.querySelector<HTMLElement>("#label")!;
     const text = outputShadow.querySelector<HTMLElement>("#text")!;
     const restore = outputShadow.querySelector<HTMLButtonElement>("#restore")!;
-    translation.style.setProperty("--translation-color", effectiveTranslationColor());
+    translation.style.setProperty("--translation-color", effectiveTranslationColor(target.parentElement ?? target));
     translation.dataset.italic = String(settings.appearance.italic);
     translation.dataset.divider = String(settings.appearance.divider);
     translation.dataset.frame = String(settings.appearance.frame);
@@ -1121,11 +1243,12 @@ function showSelectionResult(
   selectionStatus.textContent = `${sourceLanguage.toUpperCase()} → ${targetLanguage.toUpperCase()} · ${engine}`;
   selectionResult.textContent = translated;
   selectionResult.lang = targetLanguage;
-  selectionResult.style.color = effectiveTranslationColor();
+  const resultColor = effectiveTranslationColor(selectionCard);
+  selectionResult.style.color = resultColor;
   selectionResult.style.fontStyle = settings.appearance.italic ? "italic" : "normal";
-  selectionResult.style.border = settings.appearance.frame ? `1px solid ${effectiveTranslationColor()}88` : "0";
+  selectionResult.style.border = settings.appearance.frame ? `1px solid ${resultColor}88` : "0";
   if (!settings.appearance.frame && settings.appearance.divider)
-    selectionResult.style.borderTop = `1px solid ${effectiveTranslationColor()}55`;
+    selectionResult.style.borderTop = `1px solid ${resultColor}55`;
   selectionResult.style.padding = settings.appearance.frame ? "10px" : "10px 0 0";
   selectionResult.hidden = false;
   constrainSelectionCard();
@@ -1140,7 +1263,7 @@ async function translateCurrent(): Promise<void> {
   const version = interactionVersion;
   const text = selectionMode ? activeSelection : activeTarget?.innerText.trim();
   const target = activeTarget;
-  if (!text || !detection || !isActive()) return;
+  if (!text || !detection || !isActive() || isLanguageIgnored(detection.language)) return;
   const valid = () =>
     isActive() &&
     version === interactionVersion &&
@@ -1375,7 +1498,7 @@ shadow.addEventListener("keydown", (event) => {
   }
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !selectionCard.hidden && !event.composedPath().includes(host)) closeSelection();
+  if (event.key === "Escape" && activeSelection && !event.composedPath().includes(host)) closeSelection();
 });
 
 host.addEventListener("pointerenter", () => {
@@ -1505,10 +1628,10 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
       JSON.stringify(previous.excludedLanguages) !== JSON.stringify(settings.excludedLanguages)
     )
       clearOutputs();
-    for (const output of outputRegistry.values()) {
+    for (const [target, output] of outputRegistry) {
       const translation = output.shadowRoot?.querySelector<HTMLElement>("#translation");
       if (translation) {
-        translation.style.setProperty("--translation-color", effectiveTranslationColor());
+        translation.style.setProperty("--translation-color", effectiveTranslationColor(target.parentElement ?? target));
         translation.dataset.italic = String(settings.appearance.italic);
         translation.dataset.divider = String(settings.appearance.divider);
         translation.dataset.frame = String(settings.appearance.frame);
@@ -1525,12 +1648,12 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 
 if (typeof window.matchMedia === "function") {
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-    for (const output of outputRegistry.values()) {
+    for (const [target, output] of outputRegistry) {
       output.shadowRoot
         ?.querySelector<HTMLElement>("#translation")
-        ?.style.setProperty("--translation-color", effectiveTranslationColor());
+        ?.style.setProperty("--translation-color", effectiveTranslationColor(target.parentElement ?? target));
     }
-    if (!selectionResult.hidden) selectionResult.style.color = effectiveTranslationColor();
+    if (!selectionResult.hidden) selectionResult.style.color = effectiveTranslationColor(selectionCard);
   });
 }
 

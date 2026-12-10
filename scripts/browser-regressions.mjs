@@ -9,6 +9,26 @@ import assert from "node:assert/strict";
 import { requireChromeAi } from "./lib/chrome-ai.mjs";
 const exe = process.env.CHROME_PATH;
 if (!exe) throw new Error("Set CHROME_PATH to a recent Chrome/Chromium executable.");
+function contrastRatio(first, second) {
+  const channels = (value) => {
+    const hex = /^#([0-9a-f]{6})$/i.exec(value);
+    if (hex) {
+      const number = Number.parseInt(hex[1], 16);
+      return [(number >> 16) & 255, (number >> 8) & 255, number & 255];
+    }
+    return (value.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+  };
+  const luminance = (value) => {
+    const [red, green, blue] = channels(value).map((channel) => {
+      const normalized = channel / 255;
+      return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const firstLuminance = luminance(first);
+  const secondLuminance = luminance(second);
+  return (Math.max(firstLuminance, secondLuminance) + 0.05) / (Math.min(firstLuminance, secondLuminance) + 0.05);
+}
 const html = `<!doctype html><meta charset="utf-8"><style>body{font:20px Arial;margin:20px}p{width:700px;margin:35px;padding:20px;background:#eee}span{display:inline-block;background:#def}</style>
 <p id="sample" style="display:block!important">The people and their friends are with us <span id="nested">and they know this is the best way to enjoy the world</span> together with everyone.</p>`;
 const server = createServer((_req, res) => {
@@ -112,6 +132,21 @@ try {
     ["none", "important"],
   );
   assert.equal(await page.locator("[data-lingolens-output] >> #translation").getAttribute("data-frame"), "true");
+  const translation = page.locator("[data-lingolens-output] >> #translation");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.waitForTimeout(100);
+  assert.ok(contrastRatio(await translation.evaluate((e) => getComputedStyle(e).color), "#ffffff") >= 4.5);
+  await page.evaluate(() => {
+    document.body.style.backgroundColor = "#111111";
+  });
+  await options.evaluate(() =>
+    chrome.runtime.sendMessage({ type: "PATCH_SETTINGS", patch: { appearance: { italic: true } } }),
+  );
+  await page.waitForTimeout(200);
+  assert.ok(contrastRatio(await translation.evaluate((e) => getComputedStyle(e).color), "#111111") >= 4.5);
+  await page.evaluate(() => {
+    document.body.style.backgroundColor = "";
+  });
   await page.locator("[data-lingolens-output] >> #restore").click();
   assert.deepEqual(
     await paragraph.evaluate((e) => [e.style.getPropertyValue("display"), e.style.getPropertyPriority("display")]),
@@ -129,6 +164,12 @@ try {
     document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
   });
   await page.locator("#lingolens-overlay >> #selection-card").waitFor({ state: "visible" });
+  const sourceSelectStyle = await page.locator("#lingolens-overlay >> #selection-source").evaluate((element) => {
+    const style = getComputedStyle(element);
+    return [style.color, style.backgroundColor];
+  });
+  assert.notEqual(sourceSelectStyle[1], "rgba(0, 0, 0, 0)");
+  assert.ok(contrastRatio(sourceSelectStyle[0], sourceSelectStyle[1]) >= 4.5);
   await page.locator("#lingolens-overlay >> #selection-source").selectOption("en");
   assert.equal(await page.locator("#lingolens-overlay >> #selection-action").isDisabled(), true);
   assert.match(await page.locator("#lingolens-overlay >> #selection-status").textContent(), /ausgeschlossen/);

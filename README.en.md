@@ -5,7 +5,7 @@
 LingoLens is a Chrome extension for translating text directly on webpages. It combines a calm, polished interface with Chrome's language models, configurable rules, and an optional DeepL fallback.
 
 **Author & developer:** Henning Rhoden (Henne)  
-**Version:** 1.5.1 · **License:** [GNU GPLv3](License.md) · **Interface language:** German
+**Version:** 1.6.0 · **License:** [GNU GPLv3](License.md) · **Interface languages:** German and English
 
 [Deutsche Dokumentation](README.md) · [About the project](ABOUT.md) · [Privacy details](PRIVACY.md) · [Test results](TEST_RESULTS.md)
 
@@ -26,6 +26,7 @@ More actual browser screenshots: [dark popup](docs/popup-dunkel.png) · [setting
 - **Local first:** Chrome language detection and Translator where supported by the browser, device and language pair. A simple heuristic can assist detection.
 - **Your rules:** system or fixed target language, excluded languages, block and allow lists, and more-specific domain exceptions.
 - **Your style:** text color, italics, divider and frame, with light and dark system appearance.
+- **Bilingual interface:** German or English, automatically from the browser language or fixed in settings. The translation target language remains independent.
 - **Optional DeepL:** bring your own API key and confirm each transfer in a separate extension tab. Charges may apply.
 - **About LingoLens:** author, license and feature overview available from the popup and settings.
 

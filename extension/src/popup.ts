@@ -13,11 +13,13 @@ import {
   cleanDomain,
   domainMatches,
   isDomainAllowed,
-  languageLabel,
   normalizeLanguage,
   normalizeSettings,
   SETTINGS_KEY,
 } from "./shared/settings";
+import { localizeError, type ErrorPayload } from "./shared/errors";
+import { applyDocumentLocale, resolveInterfaceLanguage, t, type Locale } from "./shared/i18n";
+import { fillLanguageSelect, languageName } from "./shared/languages";
 
 const enabledToggle = document.querySelector<HTMLInputElement>("#enabled-toggle")!;
 const targetMode = document.querySelector<HTMLSelectElement>("#target-mode")!;
@@ -36,6 +38,9 @@ const allowedControl = document.querySelector<HTMLTextAreaElement>("#popup-allow
 let settings = DEFAULT_SETTINGS;
 let hostname = "";
 let ready = false;
+let locale: Locale = "en";
+let appliedLocale: Locale | undefined;
+let languageSelectLocale: Locale | undefined;
 const dirty = new Map<HTMLElement, number>();
 const baselines = new Map<HTMLElement, unknown>();
 const saveDomainRules = document.querySelector<HTMLButtonElement>("#save-domain-rules")!;
@@ -69,14 +74,29 @@ async function activeTabHost(): Promise<string> {
     return "";
   }
 }
-function ensureTargetOption(select: HTMLSelectElement, value: string): void {
-  if ([...select.options].some((option) => option.value === value)) return;
-  const option = document.createElement("option");
-  option.value = value;
-  option.textContent = languageLabel(value);
-  select.append(option);
+function ensureLocale(): void {
+  locale = resolveInterfaceLanguage(settings.interfaceLanguage, chrome.i18n.getUILanguage());
+  if (appliedLocale === locale) return;
+  appliedLocale = locale;
+  languageSelectLocale = undefined;
+  applyDocumentLocale(locale);
+  document.title = t(locale, "appName");
+}
+function renderTargetOptions(target: string): void {
+  if (languageSelectLocale !== locale) {
+    fillLanguageSelect(targetMode, locale, { includeSystem: true, selected: target });
+    languageSelectLocale = locale;
+  }
+  if (![...targetMode.options].some((option) => option.value === target)) {
+    const option = document.createElement("option");
+    option.value = target;
+    option.textContent = languageName(target, locale);
+    targetMode.append(option);
+  }
+  targetMode.value = target;
 }
 function render(): void {
+  ensureLocale();
   if (document.activeElement !== siteModeControl && !dirty.has(siteModeControl))
     siteModeControl.value = settings.siteMode;
   if (document.activeElement !== blockedControl && !dirty.has(blockedControl))
@@ -87,45 +107,44 @@ function render(): void {
     allowedControl.value = settings.allowedDomains.join("\n");
   enabledToggle.checked = settings.enabled;
   const target = settings.targetMode === "system" ? "system" : settings.targetLanguage;
-  ensureTargetOption(targetMode, target);
-  targetMode.value = target;
+  renderTargetOptions(target);
   translationMode.value = settings.translationMode;
-  enabledCopy.textContent = settings.enabled ? "Fremde Sprachen erkennen" : "Auf allen Websites pausiert";
-  currentHostText.textContent = hostname || "Auf dieser Seite nicht verfügbar";
-  siteRuleTitle.textContent = hostname || "Diese Seite";
+  enabledCopy.textContent = settings.enabled ? t(locale, "popupEnabledCopy") : t(locale, "popupPausedAll");
+  currentHostText.textContent = hostname || t(locale, "popupUnavailableHere");
+  siteRuleTitle.textContent = hostname || t(locale, "popupThisSite");
   siteRuleButton.disabled = !ready || !hostname;
   if (!hostname) {
-    siteRuleCopy.textContent = "Keine Domainregel möglich";
-    siteRuleButton.textContent = "Nicht verfügbar";
+    siteRuleCopy.textContent = t(locale, "popupNoDomainRule");
+    siteRuleButton.textContent = t(locale, "popupUnavailable");
     return;
   }
   const blocked = !isDomainAllowed({ ...settings, siteMode: "all" }, hostname);
   const allowed = settings.allowedDomains.some((domain) => domainMatches(hostname, domain));
   if (settings.siteMode === "allowlist" && !allowed && !blocked) {
-    siteRuleCopy.textContent = "Nicht auf der Freigabeliste";
-    siteRuleButton.textContent = "Freigeben";
+    siteRuleCopy.textContent = t(locale, "popupNotAllowlisted");
+    siteRuleButton.textContent = t(locale, "popupAllow");
   } else if (blocked) {
-    siteRuleCopy.textContent = "LingoLens ist hier pausiert";
-    siteRuleButton.textContent = "Aktivieren";
+    siteRuleCopy.textContent = t(locale, "popupPausedHere");
+    siteRuleButton.textContent = t(locale, "popupActivate");
   } else if (!settings.enabled) {
-    siteRuleCopy.textContent = "Global pausiert";
-    siteRuleButton.textContent = "Website sperren";
+    siteRuleCopy.textContent = t(locale, "popupGloballyPaused");
+    siteRuleButton.textContent = t(locale, "popupBlockSite");
   } else {
-    siteRuleCopy.textContent = "LingoLens ist hier aktiv";
-    siteRuleButton.textContent = "Pausieren";
+    siteRuleCopy.textContent = t(locale, "popupActiveHere");
+    siteRuleButton.textContent = t(locale, "popupPause");
   }
 }
 async function send(message: object): Promise<boolean> {
   let success = false;
-  status.textContent = "Wird gespeichert …";
+  status.textContent = t(locale, "popupSaving");
   try {
-    const response = (await chrome.runtime.sendMessage(message)) as { settings?: unknown; error?: string };
-    if (response.error) throw new Error(response.error);
+    const response = (await chrome.runtime.sendMessage(message)) as { settings?: unknown } & ErrorPayload;
+    if (response.error || response.errorCode) throw new Error(localizeError(locale, response));
     settings = normalizeSettings(response.settings);
-    status.textContent = "Gespeichert.";
+    status.textContent = t(locale, "popupSaved");
     success = true;
   } catch (error) {
-    status.textContent = error instanceof Error ? error.message : "Speichern fehlgeschlagen. Bitte erneut versuchen.";
+    status.textContent = error instanceof Error ? error.message : t(locale, "popupSaveFailed");
     try {
       const stored = await chrome.storage.sync.get(SETTINGS_KEY);
       settings = normalizeSettings(stored[SETTINGS_KEY]);
@@ -167,9 +186,9 @@ saveDomainRules.addEventListener("click", () => {
   for (const control of [blockedControl, exceptionControl, allowedControl])
     control.setAttribute("aria-invalid", String(invalid.includes(control)));
   domainError.hidden = invalid.length === 0;
-  domainError.textContent = invalid.length ? "Ungültige Domain. Bitte markierte Felder prüfen." : "";
+  domainError.textContent = invalid.length ? t(locale, "popupInvalidDomainFields") : "";
   if (invalid.length) {
-    status.textContent = "Ungültige Domain. Bitte Einträge prüfen.";
+    status.textContent = t(locale, "popupInvalidDomainEntries");
     invalid[0].focus();
     return;
   }
@@ -185,7 +204,7 @@ saveDomainRules.addEventListener("click", () => {
   if (versions.has(exceptionControl)) patch.domainExceptions = list(exceptionControl.value);
   if (versions.has(allowedControl)) patch.allowedDomains = list(allowedControl.value);
   if (!Object.keys(patch).length) {
-    status.textContent = "Keine Änderungen.";
+    status.textContent = t(locale, "popupNoChanges");
     return;
   }
   void send({ type: "PATCH_SETTINGS", patch, expected }).then((success) => {
@@ -225,7 +244,8 @@ async function init(): Promise<void> {
       saveDomainRules.disabled =
         false;
   } catch {
-    status.textContent = "Einstellungen konnten nicht geladen werden.";
+    ensureLocale();
+    status.textContent = t(locale, "errorSettingsLoad");
   }
   render();
 }

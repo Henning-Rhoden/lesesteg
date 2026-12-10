@@ -1,6 +1,7 @@
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, ChevronDown, Globe2, Languages, ShieldCheck } from "lucide-react";
 import { useState } from "react";
+import { useLanguage, type LanguageSetting } from "./i18n";
 
 const downloadPath = "./downloads/LingoLens-Chrome-Extension.zip";
 
@@ -16,6 +17,7 @@ function LensMark({ className = "" }: { className?: string }) {
 
 function App() {
   const [translated, setTranslated] = useState(false);
+  const { t, setting, setLanguage } = useLanguage();
 
   return (
     <MotionConfig reducedMotion="user">
@@ -24,7 +26,7 @@ function App() {
           <motion.img
             className="hero-image"
             src="./images/lingolens-reading-context.jpg"
-            alt="Ein Laptop mit einem mehrsprachigen Feed auf einem ruhigen Schreibtisch"
+            alt={t("heroImageAlt")}
             initial={{ scale: 1.045 }}
             animate={{ scale: 1 }}
             transition={{ duration: 1.35, ease: [0.22, 1, 0.36, 1] }}
@@ -32,18 +34,29 @@ function App() {
           <div className="hero-scrim" />
 
           <header className="site-header">
-            <a className="header-brand" href="#start" aria-label="LingoLens Startseite">
+            <a className="header-brand" href="#start" aria-label={t("headerHomeAria")}>
               <span className="header-mark">
                 <LensMark />
               </span>
               <span>LingoLens</span>
             </a>
-            <nav className="main-nav" aria-label="Hauptnavigation">
-              <a href="#demo">So funktioniert's</a>
-              <a href="#datenschutz">Datenschutz</a>
+            <nav className="main-nav" aria-label={t("mainNavAria")}>
+              <a href="#demo">{t("navHowItWorks")}</a>
+              <a href="#datenschutz">{t("navPrivacy")}</a>
             </nav>
-            <a className="nav-download" href={downloadPath} download>
-              <span>Für Chrome laden</span>
+            <label className="language-control">
+              <select
+                value={setting}
+                onChange={(event) => setLanguage(event.target.value as LanguageSetting)}
+                aria-label={t("languageLabel")}
+              >
+                <option value="auto">{t("languageAuto")}</option>
+                <option value="de">{t("languageGerman")}</option>
+                <option value="en">{t("languageEnglish")}</option>
+              </select>
+            </label>
+            <a className="nav-download" href={downloadPath} download aria-label={t("navDownload")}>
+              <span>{t("navDownload")}</span>
               <ArrowDownToLine size={15} strokeWidth={1.8} />
             </a>
           </header>
@@ -58,24 +71,22 @@ function App() {
               <h1 className="hero-brand">
                 LingoLens<span className="brand-period">.</span>
               </h1>
-              <p className="hero-headline">Versteh jeden Feed.</p>
-              <p className="hero-description">
-                Fremdsprachige Posts werden mit einem Hover verständlich. Direkt dort, wo du liest.
-              </p>
+              <p className="hero-headline">{t("heroHeadline")}</p>
+              <p className="hero-description">{t("heroDescription")}</p>
               <div className="hero-actions">
                 <a className="primary-cta" href={downloadPath} download>
-                  <span>Extension herunterladen</span>
+                  <span>{t("heroDownload")}</span>
                   <ArrowUpRight size={16} strokeWidth={1.8} />
                 </a>
                 <a className="secondary-cta" href="#demo">
-                  Beispiel ansehen <ArrowRight size={15} strokeWidth={1.6} />
+                  {t("heroExample")} <ArrowRight size={15} strokeWidth={1.6} />
                 </a>
               </div>
             </motion.div>
           </div>
 
-          <a className="scroll-cue" href="#demo" aria-label="Weiter zum Beispiel">
-            <span>WEITERLESEN</span>
+          <a className="scroll-cue" href="#demo" aria-label={t("scrollCueAria")}>
+            <span>{t("scrollCue")}</span>
             <ChevronDown size={15} strokeWidth={1.5} />
           </a>
         </section>
@@ -88,9 +99,9 @@ function App() {
             viewport={{ once: true, amount: 0.35 }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className="eyebrow">01 / IM LESEFLUSS</p>
-            <h2>Ein Hover. Und du bist wieder mittendrin.</h2>
-            <p>Kein Tabwechsel, kein Kopieren. Die Übersetzung erscheint direkt unter dem Original.</p>
+            <p className="eyebrow">{t("demoEyebrow")}</p>
+            <h2>{t("demoTitle")}</h2>
+            <p>{t("demoIntro")}</p>
           </motion.div>
 
           <motion.div
@@ -107,9 +118,9 @@ function App() {
                 <i />
               </div>
               <div className="address-bar">
-                <span className="lock-dot" /> social.example / feed
+                <span className="lock-dot" /> {t("addressBar")}
               </div>
-              <span className="demo-window-label">INTERAKTIVES BEISPIEL</span>
+              <span className="demo-window-label">{t("demoWindowLabel")}</span>
             </div>
             <div className="demo-feed">
               <aside className="feed-rail" aria-hidden="true">
@@ -126,7 +137,7 @@ function App() {
                     <p className="post-name">
                       María López <span className="verified">✓</span>
                     </p>
-                    <p className="post-handle">@marialopez · vor 4 Min.</p>
+                    <p className="post-handle">{t("postHandle")}</p>
                   </div>
                   <span className="post-menu" aria-hidden="true">
                     ···
@@ -145,12 +156,10 @@ function App() {
                         exit={{ opacity: 0, y: -5 }}
                         transition={{ duration: 0.22 }}
                       >
-                        {translated
-                          ? "Es stimmt wirklich: Reisen verändert die Art, wie du die Welt siehst. Jeder Ort hat etwas Neues zu erzählen."
-                          : "Die Übersetzung erscheint hier, direkt unter dem Original."}
+                        {translated ? t("translationResult") : t("translationPrompt")}
                       </motion.p>
                     </AnimatePresence>
-                    <span className="translation-label">LINGOLENS · ES → DE</span>
+                    <span className="translation-label">{t("translationLabel")}</span>
                   </div>
                   <button
                     className={`demo-badge ${translated ? "is-translated" : ""}`}
@@ -158,10 +167,8 @@ function App() {
                     onClick={() => setTranslated((value) => !value)}
                     aria-pressed={translated}
                   >
-                    <span className="badge-languages">
-                      ES <i>→</i> DE
-                    </span>
-                    <span className="badge-action">{translated ? "Original" : "Übersetzen"}</span>
+                    <span className="badge-languages">{t("badgeLanguages")}</span>
+                    <span className="badge-action">{translated ? t("badgeOriginal") : t("badgeTranslate")}</span>
                   </button>
                 </div>
                 <div className="post-actions" aria-hidden="true">
@@ -180,10 +187,10 @@ function App() {
                 </div>
               </article>
               <aside className="feed-side-note">
-                <p className="side-note-number">01</p>
-                <p>Erkannt</p>
-                <strong>Spanisch</strong>
-                <span>Sprache mit hoher Sicherheit erkannt.</span>
+                <p className="side-note-number">{t("sideNoteNumber")}</p>
+                <p>{t("sideNoteDetected")}</p>
+                <strong>{t("sideNoteLanguage")}</strong>
+                <span>{t("sideNoteConfidence")}</span>
               </aside>
             </div>
           </motion.div>
@@ -201,12 +208,9 @@ function App() {
               <ShieldCheck size={31} strokeWidth={1.2} />
             </motion.div>
             <div className="privacy-copy">
-              <p className="eyebrow">02 / PRIVAT BLEIBEN</p>
-              <h2>Deine Texte. Deine Entscheidung.</h2>
-              <p>
-                Standardmäßig nutzt LingoLens lokale Chrome-Modelle. Den optionalen DeepL-Fallback aktivierst du selbst;
-                vor jeder Übertragung bestätigst du ausdrücklich den Versand des jeweiligen Textes.
-              </p>
+              <p className="eyebrow">{t("privacyEyebrow")}</p>
+              <h2>{t("privacyTitle")}</h2>
+              <p>{t("privacyText")}</p>
             </div>
             <div className="privacy-wordmark" aria-hidden="true">
               ON
@@ -218,9 +222,9 @@ function App() {
 
         <section className="details-section section-wrap" id="details">
           <div className="details-intro">
-            <p className="eyebrow">03 / KLEINER HELFER, GROSSE WELT</p>
-            <h2>Gemacht für den Moment, in dem du weiterlesen willst.</h2>
-            <p>Du bestimmst, was übersetzt wird. LingoLens hält sich sonst im Hintergrund.</p>
+            <p className="eyebrow">{t("detailsEyebrow")}</p>
+            <h2>{t("detailsTitle")}</h2>
+            <p>{t("detailsIntro")}</p>
           </div>
           <div className="detail-list">
             <article className="detail-item">
@@ -229,13 +233,10 @@ function App() {
                 <Languages size={19} strokeWidth={1.5} />
               </div>
               <div>
-                <h3>Erkennt – mit Vorbehalt</h3>
-                <p>
-                  Chrome-Spracherkennung mit Schwelle; bei Bedarf eine einfache lokale Heuristik. Codebereiche und
-                  Eingabefelder werden möglichst ausgelassen.
-                </p>
+                <h3>{t("detail1Title")}</h3>
+                <p>{t("detail1Text")}</p>
               </div>
-              <span className="detail-state">ON-DEVICE AI</span>
+              <span className="detail-state">{t("detail1State")}</span>
             </article>
             <article className="detail-item">
               <span className="detail-index">02</span>
@@ -243,25 +244,19 @@ function App() {
                 <Globe2 size={19} strokeWidth={1.5} />
               </div>
               <div>
-                <h3>Passt sich deinem Alltag an</h3>
-                <p>
-                  Systemsprache oder feste Zielsprache. Websites lassen sich pausieren oder auf eine Freigabeliste
-                  setzen.
-                </p>
+                <h3>{t("detail2Title")}</h3>
+                <p>{t("detail2Text")}</p>
               </div>
-              <span className="detail-state">DEIN TAKT</span>
+              <span className="detail-state">{t("detail2State")}</span>
             </article>
             <article className="detail-item">
               <span className="detail-index">03</span>
               <div className="detail-icon detail-shortcut">⌥T</div>
               <div>
-                <h3>Auch für markierte Passagen</h3>
-                <p>
-                  Text auswählen und mit Alt+T das Übersetzungsfenster öffnen. Das Kürzel kannst du in Chrome ändern;
-                  seine Verfügbarkeit hängt vom System ab.
-                </p>
+                <h3>{t("detail3Title")}</h3>
+                <p>{t("detail3Text")}</p>
               </div>
-              <span className="detail-state">DEIN KÜRZEL</span>
+              <span className="detail-state">{t("detail3State")}</span>
             </article>
           </div>
         </section>
@@ -269,33 +264,30 @@ function App() {
         <section className="install-section" id="installieren">
           <div className="install-inner">
             <div className="install-heading">
-              <p className="eyebrow">04 / IN ZWEI MINUTEN BEREIT</p>
-              <h2>Einmal hinzufügen. Beim Lesen unterstützen.</h2>
+              <p className="eyebrow">{t("installEyebrow")}</p>
+              <h2>{t("installTitle")}</h2>
             </div>
             <div className="install-steps">
               <div className="install-step">
                 <span>01</span>
-                <p>Lade das ZIP herunter und entpacke den Ordner.</p>
+                <p>{t("installStep1")}</p>
               </div>
               <div className="install-step">
                 <span>02</span>
                 <p>
-                  Öffne <code>chrome://extensions</code> und aktiviere den Entwicklermodus.
+                  {t("installStep2Prefix")} <code>chrome://extensions</code> {t("installStep2Suffix")}
                 </p>
               </div>
               <div className="install-step">
                 <span>03</span>
-                <p>Wähle „Entpackte Erweiterung laden“ und öffne den entpackten Ordner.</p>
+                <p>{t("installStep3")}</p>
               </div>
             </div>
             <a className="install-cta" href={downloadPath} download>
-              <span>Extension herunterladen</span>
+              <span>{t("installCta")}</span>
               <ArrowDownToLine size={16} strokeWidth={1.8} />
             </a>
-            <p className="install-note">
-              Für Chrome Desktop. Die integrierten Modelle werden bei Bedarf von Chrome geladen. Optional: DeepL mit
-              eigenem API-Schlüssel.
-            </p>
+            <p className="install-note">{t("installNote")}</p>
           </div>
         </section>
 
@@ -306,11 +298,11 @@ function App() {
             </span>
             LingoLens
           </a>
-          <p>© 2026 Henning Rhoden (Henne) · GPLv3</p>
+          <p>{t("footerCopyright")}</p>
           <div className="footer-links">
-            <a href="./about.html">Über & Datenschutz</a>
+            <a href="./about.html">{t("footerAbout")}</a>
             <a className="footer-top" href="#start">
-              Nach oben <ArrowUpRight size={14} />
+              {t("footerTop")} <ArrowUpRight size={14} />
             </a>
           </div>
         </footer>

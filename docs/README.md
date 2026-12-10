@@ -1,6 +1,6 @@
 # Screenshots
 
-Die Aufnahmen zeigen die gebaute Chrome-Erweiterung in Chromium mit einem temporären Profil und einer lokalen Testseite (`127.0.0.1`). Das Popup wurde über die tatsächliche Chrome-Action geöffnet. Es handelt sich nicht um echte KI- oder DeepL-Übersetzungen.
+Die Aufnahmen zeigen die gebaute Chrome-Erweiterung in Chromium mit einem temporären Profil und einer lokalen Testseite (`127.0.0.1`). Das Popup wurde über die tatsächliche Chrome-Action geöffnet. Die Screenshots zeigen die deutsche Oberfläche; die Erweiterung ist auch auf Englisch verfügbar. Es handelt sich nicht um echte KI- oder DeepL-Übersetzungen.
 
 - `popup-hell.png`, `popup-dunkel.png`: natives Erweiterungs-Popup im Grundzustand.
 - `popup-domainlisten.png`: natives Popup mit geöffneten Domainlisten.

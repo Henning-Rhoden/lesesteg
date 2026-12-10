@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Über LingoLens</title>
+    <title data-i18n="aboutPageTitle">About LingoLens</title>
   </head>
   <body>
     <header class="topbar">
-      <a href="options.html" class="brand" aria-label="LingoLens Einstellungen öffnen"
+      <a href="options.html" class="brand" data-i18n-aria-label="aboutSettingsAria" aria-label="Open LingoLens settings"
         ><span class="mark" aria-hidden="true"
           ><svg viewBox="0 0 32 32" fill="none">
             <path d="M16 3.5a12.5 12.5 0 1 0 0 25 12.5 12.5 0 0 0 0-25Z" />
@@ -17,15 +17,21 @@
             <path d="m22.5 23.5 5.2 5.2" /></svg></span
         ><span>LingoLens</span></a
       >
-      <a href="options.html" class="top-link">← Einstellungen</a>
+      <a href="options.html" class="top-link" data-i18n="aboutBack">← Settings</a>
     </header>
     <main class="about-main">
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot"></span> ÜBER DIE ERWEITERUNG</p>
-          <h1>Sprache verstehen.<br /><em>Im Lesefluss bleiben.</em></h1>
-          <p>Eine zurückhaltende Übersetzungshilfe, die dort arbeitet, wo du gerade liest.</p>
-          <div class="hero-tags"><span>CHROME EXTENSION</span><span>VERSION 1.5.1</span></div>
+          <p class="eyebrow">
+            <span class="status-dot"></span> <span data-i18n="aboutEyebrow">ABOUT THE EXTENSION</span>
+          </p>
+          <h1>
+            <span data-i18n="aboutHeroTitle1">Understand language.</span><br /><em data-i18n="aboutHeroTitle2"
+              >Stay in the reading flow.</em
+            >
+          </h1>
+          <p data-i18n="aboutHeroIntro">A restrained translation aid that works where you are reading.</p>
+          <div class="hero-tags"><span>CHROME EXTENSION</span><span>VERSION 1.6.0</span></div>
         </div>
         <div class="hero-symbol" aria-hidden="true">
           <svg viewBox="0 0 140 140" fill="none">
@@ -35,62 +41,68 @@
           </svg>
         </div>
       </section>
-      <section class="intro-grid" aria-label="Projektinformationen">
+      <section class="intro-grid" data-i18n-aria-label="aboutProjectInfoAria" aria-label="Project information">
         <article class="info-card">
-          <p class="card-kicker">ENTWICKLUNG</p>
+          <p class="card-kicker" data-i18n="aboutDevKicker">DEVELOPMENT</p>
           <div class="info-icon" aria-hidden="true">✳</div>
           <h2>Henning Rhoden <span>(Henne)</span></h2>
-          <p>Autor &amp; Entwickler</p>
+          <p data-i18n="aboutAuthorRole">Author &amp; developer</p>
         </article>
         <article class="info-card">
           <p class="card-kicker">OPEN SOURCE</p>
           <div class="info-icon" aria-hidden="true">⌘</div>
           <h2>GNU GPLv3</h2>
           <p>Version 3 · GPL-3.0-only</p>
-          <a href="../License.md" target="_blank">Vollständiger Lizenztext <span aria-hidden="true">↗</span></a>
+          <a href="../License.md" target="_blank"
+            ><span data-i18n="aboutLicenseLink">Full license text</span> <span aria-hidden="true">↗</span></a
+          >
         </article>
       </section>
       <section class="features">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">DAS IST LINGOLENS</p>
-            <h2>Für deinen Lesefluss.</h2>
+            <p class="eyebrow" data-i18n="aboutFeaturesEyebrow">THIS IS LINGOLENS</p>
+            <h2 data-i18n="aboutFeaturesTitle">For your reading flow.</h2>
           </div>
-          <span class="section-index">01 / FUNKTIONEN</span>
+          <span class="section-index" data-i18n="aboutFeaturesIndex">01 / FEATURES</span>
         </div>
         <div class="feature-grid">
           <article>
             <span class="feature-number">01</span>
             <div>
-              <h3>Übersetzen im Kontext</h3>
-              <p>
-                Badge beim Überfahren, Übersetzung unter dem Original oder als Ersatz sowie Auswahl-Popover mit Escape
-                zum Schließen.
+              <h3 data-i18n="aboutFeature1Title">Translate in context</h3>
+              <p data-i18n="aboutFeature1Text">
+                Badge on hover, translation below the original or as a replacement, and a selection popover that closes
+                with Escape.
               </p>
             </div>
           </article>
           <article>
             <span class="feature-number">02</span>
             <div>
-              <h3>Lokal zuerst</h3>
-              <p>Chrome-Spracherkennung und Übersetzung, soweit Gerät, Browser und Sprachpaar unterstützt werden.</p>
+              <h3 data-i18n="aboutFeature2Title">Local first</h3>
+              <p data-i18n="aboutFeature2Text">
+                Chrome language detection and translation where device, browser and language pair support them.
+              </p>
             </div>
           </article>
           <article>
             <span class="feature-number">03</span>
             <div>
-              <h3>Du behältst die Kontrolle</h3>
-              <p>
-                Zielsprache, ausgeschlossene Sprachen, Domainregeln und Übersetzungsstil lassen sich einstellen; Status
-                und Feldfehler bleiben sichtbar.
+              <h3 data-i18n="aboutFeature3Title">You stay in control</h3>
+              <p data-i18n="aboutFeature3Text">
+                Target language, excluded languages, domain rules and translation style are configurable; status and
+                field errors stay visible.
               </p>
             </div>
           </article>
           <article>
             <span class="feature-number">04</span>
             <div>
-              <h3>DeepL nur auf Wunsch</h3>
-              <p>Optionaler Fallback mit eigenem Schlüssel und gesonderter Bestätigung. Kosten können entstehen.</p>
+              <h3 data-i18n="aboutFeature4Title">DeepL only on request</h3>
+              <p data-i18n="aboutFeature4Text">
+                Optional fallback with your own key and separate confirmation. Charges may apply.
+              </p>
             </div>
           </article>
         </div>
@@ -98,14 +110,17 @@
       <aside class="privacy">
         <span class="privacy-icon" aria-hidden="true">✦</span>
         <div>
-          <h2>Bewusst entscheiden.</h2>
-          <p>
-            DeepL ist standardmäßig deaktiviert. Der optionale Versand erfolgt nach Bestätigung im Erweiterungs-Tab. Der
-            API-Schlüssel liegt lokal im Browserprofil und ist nicht zusätzlich verschlüsselt.
+          <h2 data-i18n="aboutPrivacyTitle">Decide consciously.</h2>
+          <p data-i18n="aboutPrivacyText">
+            DeepL is disabled by default. Optional transfers happen after confirmation in the extension tab. The API key
+            stays local to the browser profile and is not additionally encrypted.
           </p>
         </div>
       </aside>
-      <footer><span>© 2026 Henning Rhoden (Henne)</span><span>Mit Sorgfalt für den Lesefluss gestaltet.</span></footer>
+      <footer>
+        <span>© 2026 Henning Rhoden (Henne)</span
+        ><span data-i18n="aboutFooterTagline">Made with care for the reading flow.</span>
+      </footer>
     </main>
     <script type="module" src="./about.ts"></script>
   </body>

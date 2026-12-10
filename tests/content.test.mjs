@@ -500,6 +500,20 @@ test("selection rejects empty and plaintext-only editable ancestors", async () =
   }
 });
 
+test("interface language override switches overlay copy to English", async () => {
+  const x = await setup();
+  x.setSettings({ interfaceLanguage: "en" });
+  await wait();
+  assert.equal(x.ui('#selection-source option[value="auto"]').textContent, "Detect automatically");
+  x.select(x.w.document.querySelector("#a"));
+  await wait();
+  assert.match(x.ui("#selection-status").textContent, /English detected/);
+  assert.match(x.ui("#selection-action").textContent, /Translate into German/);
+  x.setSettings({ enabled: false });
+  await wait();
+  x.dom.window.close();
+});
+
 test("an older notice timer cannot hide a newer notice", async () => {
   const x = await setup({ translator: null });
   const scheduled = [];

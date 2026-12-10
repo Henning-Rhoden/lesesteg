@@ -40,6 +40,21 @@ try {
   await popup.evaluate(() =>
     chrome.runtime.sendMessage({ type: "PATCH_SETTINGS", patch: { targetMode: "system", targetLanguage: "de" } }),
   );
+  await popup.evaluate(() =>
+    chrome.runtime.sendMessage({ type: "PATCH_SETTINGS", patch: { interfaceLanguage: "de" } }),
+  );
+  await popup.reload();
+  await popup.locator("#enabled-toggle").waitFor({ state: "attached" });
+  assert.match(await popup.locator(".main-toggle-row .control-title").textContent(), /Übersetzung aktiv/);
+  await popup.evaluate(() =>
+    chrome.runtime.sendMessage({ type: "PATCH_SETTINGS", patch: { interfaceLanguage: "en" } }),
+  );
+  await popup.reload();
+  await popup.locator("#enabled-toggle").waitFor({ state: "attached" });
+  assert.match(await popup.locator(".main-toggle-row .control-title").textContent(), /Translation active/);
+  await popup.evaluate(() =>
+    chrome.runtime.sendMessage({ type: "PATCH_SETTINGS", patch: { interfaceLanguage: "auto" } }),
+  );
   for (const [width, zoom] of [
     [320, 1],
     [390, 1],
@@ -72,6 +87,10 @@ try {
   const options = await context.newPage();
   await options.goto(`${base}/options.html`);
   await options.locator("#blocked-domains").waitFor();
+  await options.locator("#interface-language").selectOption("en");
+  await options.waitForFunction(() => document.querySelector(".options-intro h1")?.textContent === "The way you read.");
+  await options.locator("#interface-language").selectOption("de");
+  await options.waitForFunction(() => document.querySelector(".options-intro h1")?.textContent === "So, wie du liest.");
   await options.locator("#blocked-domains").fill("bad domain");
   await options.locator("#blocked-domains").blur();
   assert.equal(await options.locator("#blocked-domains").getAttribute("aria-invalid"), "true");

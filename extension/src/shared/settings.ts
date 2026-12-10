@@ -1,3 +1,5 @@
+import type { InterfaceLanguage } from "./i18n";
+
 export const SETTINGS_KEY = "lingolensSettings";
 
 export type TargetMode = "system" | "fixed";
@@ -6,6 +8,7 @@ export type SiteMode = "all" | "allowlist";
 
 export interface Settings {
   enabled: boolean;
+  interfaceLanguage: InterfaceLanguage;
   cloudFallback: boolean;
   targetMode: TargetMode;
   targetLanguage: string;
@@ -28,6 +31,7 @@ export type SettingsPatch = Omit<Partial<Settings>, "appearance"> & { appearance
 
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
+  interfaceLanguage: "auto",
   cloudFallback: false,
   targetMode: "system",
   targetLanguage: "de",
@@ -80,6 +84,8 @@ export function normalizeSettings(value: unknown): Settings {
 
   return {
     enabled: input.enabled !== false,
+    interfaceLanguage:
+      input.interfaceLanguage === "de" || input.interfaceLanguage === "en" ? input.interfaceLanguage : "auto",
     cloudFallback: input.cloudFallback === true,
     targetMode: input.targetMode === "fixed" ? "fixed" : "system",
     targetLanguage: normalizeLanguage(input.targetLanguage || DEFAULT_SETTINGS.targetLanguage),
@@ -149,22 +155,4 @@ export function toggleDomain(settings: Settings, hostname: string): Settings {
     domainExceptions: hasParentBlock ? [...settings.domainExceptions, host] : settings.domainExceptions,
     allowedDomains: settings.siteMode === "allowlist" ? [...settings.allowedDomains, host] : settings.allowedDomains,
   });
-}
-
-export const LANGUAGE_OPTIONS = [
-  ["de", "Deutsch"],
-  ["en", "Englisch"],
-  ["es", "Spanisch"],
-  ["fr", "Französisch"],
-  ["it", "Italienisch"],
-  ["pt", "Portugiesisch"],
-  ["nl", "Niederländisch"],
-  ["ru", "Russisch"],
-  ["ja", "Japanisch"],
-  ["zh", "Chinesisch"],
-  ["ar", "Arabisch"],
-] as const;
-
-export function languageLabel(language: string): string {
-  return LANGUAGE_OPTIONS.find(([code]) => code === normalizeLanguage(language))?.[1] ?? language;
 }

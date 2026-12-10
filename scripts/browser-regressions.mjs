@@ -30,6 +30,9 @@ try {
   const options = await context.newPage();
   await options.goto(`chrome-extension://${id}/src/options.html`);
   await options.locator("#target-mode").selectOption("de");
+  await options.evaluate(() =>
+    chrome.runtime.sendMessage({ type: "PATCH_SETTINGS", patch: { interfaceLanguage: "de" } }),
+  );
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   const contexts = [];

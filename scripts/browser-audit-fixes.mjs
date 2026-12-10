@@ -31,6 +31,7 @@ try {
   await opt.goto(`chrome-extension://${id}/src/options.html`);
   await popup.goto(`chrome-extension://${id}/src/popup.html`);
   await opt.waitForTimeout(300);
+  await opt.evaluate(() => chrome.runtime.sendMessage({ type: "PATCH_SETTINGS", patch: { interfaceLanguage: "de" } }));
   await opt.locator("#excluded-languages").focus();
   await popup.locator("#target-mode").selectOption("fr");
   await opt.waitForFunction(() => document.querySelector("#target-mode").value === "fr");

@@ -39,6 +39,7 @@ try {
   context = await chromium.launchPersistentContext(profile, {
     executablePath,
     headless: true,
+    locale: "de-DE",
     args: ["--no-sandbox", `--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
   });
   let [worker] = context.serviceWorkers();
@@ -119,6 +120,12 @@ try {
       "Es stimmt wirklich: Reisen verändert die Art, wie du die Welt siehst. Jeder Ort hat etwas Neues zu erzählen.",
     )
     .waitFor();
+  const languageSelect = website.locator(".language-control select");
+  await languageSelect.selectOption("en");
+  await website.getByText("Understand any feed.").waitFor();
+  assert.equal(await website.evaluate(() => document.documentElement.lang), "en");
+  await languageSelect.selectOption("de");
+  await website.getByText("Versteh jeden Feed.").waitFor();
   for (const width of [320, 390, 1440]) {
     await website.setViewportSize({ width, height: 850 });
     const overflow = await website.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -189,6 +196,12 @@ try {
   );
   await filePage.close();
   assert.equal((await website.request.get(`http://127.0.0.1:${port}/about.html`)).status(), 200);
+  const aboutPage = await context.newPage();
+  await aboutPage.goto(`http://127.0.0.1:${port}/about.html`);
+  assert.equal(await aboutPage.locator(".eyebrow").textContent(), "ÜBER LINGOLENS");
+  await aboutPage.locator("#language-select").selectOption("en");
+  assert.equal(await aboutPage.locator(".eyebrow").textContent(), "ABOUT LINGOLENS");
+  await aboutPage.close();
   const download = await website.request.get(`http://127.0.0.1:${port}/downloads/LingoLens-Chrome-Extension.zip`);
   assert.equal(download.status(), 200);
   assert.equal((await download.body()).subarray(0, 2).toString(), "PK");

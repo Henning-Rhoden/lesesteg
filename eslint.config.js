@@ -19,6 +19,12 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   {
+    files: ["public/**/*.js"],
+    languageOptions: {
+      globals: { ...globals.browser },
+    },
+  },
+  {
     files: ["scripts/**/*.mjs", "tests/**/*.mjs", "*.config.{js,ts}", "vite.config.ts", "extension/vite.config.ts"],
     languageOptions: {
       globals: { ...globals.node, ...globals.browser, chrome: "readonly" },

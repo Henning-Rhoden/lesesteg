@@ -115,31 +115,31 @@ test("serial updates preserve independent concurrent settings", async () => {
 });
 test("content pages cannot modify settings or confirm DeepL jobs", async () => {
   const x = harness();
-  assert.match(
-    (await x.send({ type: "PATCH_SETTINGS", patch: { cloudFallback: true } }, page)).error,
-    /Nicht erlaubter/,
+  assert.equal(
+    (await x.send({ type: "PATCH_SETTINGS", patch: { cloudFallback: true } }, page)).errorCode,
+    "errorSettingsContext",
   );
-  assert.match((await x.send({ type: "DEEPL_CONFIRM", id }, page)).error, /Nicht erlaubter/);
+  assert.equal((await x.send({ type: "DEEPL_CONFIRM", id }, page)).errorCode, "errorConfirmationContext");
   assert.equal(x.count(), 0);
 });
 test("DeepL requires active site, trusted confirmation tab and a one-use job", async () => {
   const x = harness();
-  assert.match((await x.send(job, page)).error, /nicht mehr aktiviert/);
+  assert.equal((await x.send(job, page)).errorCode, "errorDeeplInactive");
   await x.send({ type: "PATCH_SETTINGS", patch: { cloudFallback: true, blockedDomains: ["example.com"] } });
-  assert.match((await x.send(job, page)).error, /nicht mehr aktiviert/);
+  assert.equal((await x.send(job, page)).errorCode, "errorDeeplInactive");
   await x.send({ type: "PATCH_SETTINGS", patch: { blockedDomains: [] } });
   assert.equal((await x.send(job, page)).ok, true);
   assert.equal(x.count(), 0);
-  assert.match(
-    (await x.send({ type: "DEEPL_CONFIRM", id }, { ...confirm, tab: { id: 43 } })).error,
-    /nicht bestätigen/,
+  assert.equal(
+    (await x.send({ type: "DEEPL_CONFIRM", id }, { ...confirm, tab: { id: 43 } })).errorCode,
+    "errorJobWrongTab",
   );
   assert.equal(x.count(), 0);
   assert.equal((await x.send({ type: "DEEPL_REVIEW", id }, confirm)).job.text, job.text);
   assert.equal((await x.send({ type: "DEEPL_CONFIRM", id }, confirm)).ok, true);
   assert.equal(x.count(), 1);
   assert.equal(x.results.at(-1).text, "Hallo");
-  assert.match((await x.send({ type: "DEEPL_CONFIRM", id }, confirm)).error, /bereits verwendet/);
+  assert.equal((await x.send({ type: "DEEPL_CONFIRM", id }, confirm)).errorCode, "errorJobExpired");
   assert.equal(x.count(), 1);
 });
 test("confirmation cannot send after original selection becomes invalid", async () => {
@@ -147,9 +147,9 @@ test("confirmation cannot send after original selection becomes invalid", async 
   await x.send({ type: "PATCH_SETTINGS", patch: { cloudFallback: true } });
   await x.send(job, page);
   x.setValid(false);
-  assert.match((await x.send({ type: "DEEPL_CONFIRM", id }, confirm)).error, /nicht mehr gültig/);
+  assert.equal((await x.send({ type: "DEEPL_CONFIRM", id }, confirm)).errorCode, "errorSelectionInvalid");
   assert.equal(x.count(), 0);
-  assert.match(x.results.at(-1).error, /nicht mehr gültig/);
+  assert.equal(x.results.at(-1).errorCode, "errorSelectionInvalid");
 });
 test("cancel consumes the job without network access", async () => {
   const x = harness();
@@ -157,7 +157,7 @@ test("cancel consumes the job without network access", async () => {
   await x.send(job, page);
   assert.equal((await x.send({ type: "DEEPL_CANCEL", id }, confirm)).ok, true);
   assert.equal(x.count(), 0);
-  assert.match(x.results.at(-1).error, /abgebrochen/);
+  assert.equal(x.results.at(-1).errorCode, "deeplCancelled");
 });
 test("site toggles preserve parent block and do not free siblings", async () => {
   const x = harness();
@@ -177,6 +177,6 @@ test("stale list edits are rejected instead of overwriting a concurrent update",
     patch: { blockedDomains: ["other.com"] },
     expected: { blockedDomains: [] },
   });
-  assert.match(conflict.error, /anderswo geändert/);
+  assert.equal(conflict.errorCode, "errorSettingsChanged");
   assert.deepEqual(Array.from(x.getStore().lingolensSettings.blockedDomains), ["example.com"]);
 });

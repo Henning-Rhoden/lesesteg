@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LingoLens - Einstellungen</title>
+    <title>LingoLens - Settings</title>
   </head>
   <body>
     <div class="options-shell">
@@ -20,17 +20,19 @@
           </span>
           <span>LingoLens</span>
         </div>
-        <nav class="header-actions" aria-label="Navigation">
-          <span class="header-caption">EINSTELLUNGEN</span
-          ><a class="header-about" href="about.html">ⓘ &nbsp;Über LingoLens</a>
+        <nav class="header-actions" data-i18n-aria-label="optionsNavAria" aria-label="Navigation">
+          <span class="header-caption" data-i18n="optionsHeaderCaption">SETTINGS</span
+          ><a class="header-about" href="about.html">ⓘ &nbsp;<span data-i18n="aboutLingoLens">About LingoLens</span></a>
         </nav>
       </header>
 
       <main class="options-main">
         <section class="options-intro">
-          <p class="section-kicker"><span aria-hidden="true">✳</span> &nbsp;DEIN LESEGEFÜHL</p>
-          <h1>So, wie du liest.</h1>
-          <p>Lege fest, welche Texte LingoLens erkennt und wie Übersetzungen auf Webseiten erscheinen.</p>
+          <p class="section-kicker">
+            <span aria-hidden="true">✳</span> &nbsp;<span data-i18n="optionsKicker">YOUR READING FEEL</span>
+          </p>
+          <h1 data-i18n="optionsTitle">The way you read.</h1>
+          <p data-i18n="optionsIntro">Choose which texts LingoLens detects and how translations appear on webpages.</p>
         </section>
 
         <form id="settings-form">
@@ -38,39 +40,20 @@
             <div class="section-heading">
               <span class="section-number">01</span>
               <div>
-                <h2>Zielsprache</h2>
-                <p>Übersetzungen folgen deiner Systemsprache oder einer festen Auswahl.</p>
+                <h2 data-i18n="optionsInterfaceTitle">Interface language</h2>
+                <p data-i18n="optionsInterfaceDescription">
+                  Language of buttons, labels and messages. The translation target language is separate.
+                </p>
               </div>
             </div>
             <div class="form-fields">
-              <label class="field-row" for="target-mode">
-                <span>Sprache verwenden</span>
-                <select id="target-mode">
-                  <option value="system">Systemsprache</option>
-                  <option value="de">Deutsch</option>
-                  <option value="en">Englisch</option>
-                  <option value="es">Spanisch</option>
-                  <option value="fr">Französisch</option>
-                  <option value="it">Italienisch</option>
-                  <option value="pt">Portugiesisch</option>
-                  <option value="nl">Niederländisch</option>
-                  <option value="ru">Russisch</option>
-                  <option value="ja">Japanisch</option>
-                  <option value="zh">Chinesisch</option>
-                  <option value="ar">Arabisch</option>
+              <label class="field-row" for="interface-language">
+                <span data-i18n="optionsInterfaceLabel">Language</span>
+                <select id="interface-language">
+                  <option value="auto" data-i18n="interfaceAuto">Automatic (browser language)</option>
+                  <option value="de" data-i18n="interfaceGerman">German</option>
+                  <option value="en" data-i18n="interfaceEnglish">English</option>
                 </select>
-              </label>
-              <label class="field-row" for="translation-mode">
-                <span>Übersetzung anzeigen</span>
-                <select id="translation-mode">
-                  <option value="inline">Unter dem Original</option>
-                  <option value="replace">Original ersetzen</option>
-                </select>
-              </label>
-              <label class="field-row threshold-row" for="threshold">
-                <span>Erkennungssicherheit <strong id="threshold-value">64%</strong></span>
-                <input id="threshold" type="range" min="45" max="90" step="1" />
-                <small>Eine höhere Schwelle blendet unsichere Treffer aus.</small>
               </label>
             </div>
           </section>
@@ -79,101 +62,110 @@
             <div class="section-heading">
               <span class="section-number">02</span>
               <div>
-                <h2>Sprachen auslassen</h2>
-                <p>Trage Sprachcodes ein, die nicht angeboten werden sollen.</p>
+                <h2 data-i18n="optionsTargetTitle">Target language</h2>
+                <p data-i18n="optionsTargetDescription">
+                  Translations follow your system language or a fixed selection.
+                </p>
               </div>
             </div>
-            <label class="textarea-field" for="excluded-languages">
-              <span>Sprachcodes, durch Kommas getrennt</span>
-              <input
-                id="excluded-languages"
-                aria-describedby="excluded-languages-help excluded-languages-error"
-                type="text"
-                placeholder="zum Beispiel en, fr"
-              />
-              <small id="excluded-languages-help">Die aktuelle Zielsprache wird automatisch übersprungen.</small
-              ><small class="field-error" id="excluded-languages-error" hidden></small>
-            </label>
+            <div class="form-fields">
+              <label class="field-row" for="target-mode">
+                <span data-i18n="optionsUseLanguage">Use language</span>
+                <select id="target-mode"></select>
+              </label>
+              <label class="field-row" for="translation-mode">
+                <span data-i18n="optionsShowTranslation">Show translation</span>
+                <select id="translation-mode">
+                  <option value="inline" data-i18n="popupInline">Below the original</option>
+                  <option value="replace" data-i18n="popupReplace">Replace original</option>
+                </select>
+              </label>
+              <label class="field-row threshold-row" for="threshold">
+                <span
+                  ><span data-i18n="optionsThreshold">Detection confidence</span>
+                  <strong id="threshold-value">64%</strong></span
+                >
+                <input id="threshold" type="range" min="45" max="90" step="1" />
+                <small data-i18n="optionsThresholdHelp">A higher threshold hides uncertain matches.</small>
+              </label>
+            </div>
           </section>
 
           <section class="settings-section">
             <div class="section-heading">
               <span class="section-number">03</span>
               <div>
-                <h2>Websites</h2>
-                <p>Behalte die Kontrolle darüber, wo LingoLens aktiv ist.</p>
+                <h2 data-i18n="optionsOmitTitle">Omit languages</h2>
+                <p data-i18n="optionsOmitDescription">Enter language codes that should not be offered.</p>
               </div>
             </div>
-            <div class="form-fields">
-              <label class="field-row" for="site-mode">
-                <span>Aktiv auf</span>
-                <select id="site-mode">
-                  <option value="all">Allen Websites</option>
-                  <option value="allowlist">Nur freigegebenen Websites</option>
-                </select>
-              </label>
-              <label class="textarea-field" for="blocked-domains">
-                <span>Gesperrte Domains</span>
-                <textarea
-                  id="blocked-domains"
-                  aria-describedby="blocked-domains-help blocked-domains-error"
-                  rows="3"
-                  placeholder="example.com&#10;another-site.org"
-                ></textarea>
-                <small id="blocked-domains-help">Eine Domain pro Zeile. Subdomains werden mit ausgeschlossen.</small
-                ><small class="field-error" id="blocked-domains-error" hidden></small>
-              </label>
-              <label class="textarea-field" for="domain-exceptions">
-                <span>Ausnahmen von übergeordneten Sperren</span>
-                <textarea
-                  id="domain-exceptions"
-                  aria-describedby="domain-exceptions-help domain-exceptions-error"
-                  rows="3"
-                  placeholder="news.example.com"
-                ></textarea>
-                <small id="domain-exceptions-help"
-                  >Nur spezifischere Subdomains heben eine Sperre auf; eine gleich spezifische Sperre gewinnt. Im
-                  Freigabelisten-Modus ist zusätzlich eine Freigabe erforderlich.</small
-                ><small class="field-error" id="domain-exceptions-error" hidden></small>
-              </label>
-              <label class="textarea-field" for="allowed-domains">
-                <span>Freigegebene Domains</span>
-                <textarea
-                  id="allowed-domains"
-                  aria-describedby="allowed-domains-help allowed-domains-error"
-                  rows="3"
-                  placeholder="example.com&#10;another-site.org"
-                ></textarea>
-                <small id="allowed-domains-help">Wird genutzt, wenn oben „Nur freigegebene Websites“ gewählt ist.</small
-                ><small class="field-error" id="allowed-domains-error" hidden></small>
-              </label>
-            </div>
+            <label class="textarea-field" for="excluded-languages">
+              <span data-i18n="optionsLanguageCodes">Language codes, comma-separated</span>
+              <input
+                id="excluded-languages"
+                aria-describedby="excluded-languages-help excluded-languages-error"
+                type="text"
+                data-i18n-placeholder="optionsExcludedPlaceholder"
+                placeholder="for example en, fr"
+              />
+              <small id="excluded-languages-help" data-i18n="optionsExcludedHelp"
+                >The current target language is skipped automatically.</small
+              ><small class="field-error" id="excluded-languages-error" hidden></small>
+            </label>
           </section>
 
           <section class="settings-section">
             <div class="section-heading">
               <span class="section-number">04</span>
               <div>
-                <h2>Übersetzungsstil</h2>
-                <p>Dezent unter dem Originaltext, passend zu deinem Lesefluss.</p>
+                <h2 data-i18n="optionsWebsitesTitle">Websites</h2>
+                <p data-i18n="optionsWebsitesDescription">Stay in control of where LingoLens is active.</p>
               </div>
             </div>
-            <div class="appearance-fields">
-              <label class="color-control" for="translation-color">
-                <span>Textfarbe</span>
-                <input id="translation-color" type="color" />
+            <div class="form-fields">
+              <label class="field-row" for="site-mode">
+                <span data-i18n="popupActiveOn">Active on</span>
+                <select id="site-mode">
+                  <option value="all" data-i18n="popupAllWebsites">All websites</option>
+                  <option value="allowlist" data-i18n="popupAllowlistedOnly">Allowlisted websites only</option>
+                </select>
               </label>
-              <label class="check-control" for="italic">
-                <input id="italic" type="checkbox" />
-                <span>Kursiv darstellen</span>
+              <label class="textarea-field" for="blocked-domains">
+                <span data-i18n="popupBlockedDomains">Blocked domains</span>
+                <textarea
+                  id="blocked-domains"
+                  aria-describedby="blocked-domains-help blocked-domains-error"
+                  rows="3"
+                  placeholder="example.com&#10;another-site.org"
+                ></textarea>
+                <small id="blocked-domains-help" data-i18n="optionsBlockedHelp"
+                  >One domain per line. Subdomains are included.</small
+                ><small class="field-error" id="blocked-domains-error" hidden></small>
               </label>
-              <label class="check-control" for="frame">
-                <input id="frame" type="checkbox" />
-                <span>Rahmen um die Übersetzung anzeigen</span>
+              <label class="textarea-field" for="domain-exceptions">
+                <span data-i18n="popupParentExceptions">Exceptions to parent blocks</span>
+                <textarea
+                  id="domain-exceptions"
+                  aria-describedby="domain-exceptions-help domain-exceptions-error"
+                  rows="3"
+                  placeholder="news.example.com"
+                ></textarea>
+                <small id="domain-exceptions-help" data-i18n="optionsExceptionsHelp"
+                  >Only more specific subdomains lift a block; an equally specific block wins. In allowlist mode, a
+                  matching allow rule is also required.</small
+                ><small class="field-error" id="domain-exceptions-error" hidden></small>
               </label>
-              <label class="check-control" for="divider">
-                <input id="divider" type="checkbox" />
-                <span>Feine Trennlinie anzeigen</span>
+              <label class="textarea-field" for="allowed-domains">
+                <span data-i18n="optionsAllowedDomains">Allowed domains</span>
+                <textarea
+                  id="allowed-domains"
+                  aria-describedby="allowed-domains-help allowed-domains-error"
+                  rows="3"
+                  placeholder="example.com&#10;another-site.org"
+                ></textarea>
+                <small id="allowed-domains-help" data-i18n="optionsAllowedHelp"
+                  >Used when “Allowlisted websites only” is selected above.</small
+                ><small class="field-error" id="allowed-domains-error" hidden></small>
               </label>
             </div>
           </section>
@@ -182,42 +174,73 @@
             <div class="section-heading">
               <span class="section-number">05</span>
               <div>
-                <h2>DeepL-Fallback (optional)</h2>
-                <p>
-                  Nur nach Aktivierung und gesonderter Bestätigung je Text, wenn Chrome lokal nicht übersetzen kann.
+                <h2 data-i18n="optionsStyleTitle">Translation style</h2>
+                <p data-i18n="optionsStyleDescription">Subtle below the original text, matching your reading flow.</p>
+              </div>
+            </div>
+            <div class="appearance-fields">
+              <label class="color-control" for="translation-color">
+                <span data-i18n="optionsTextColor">Text color</span>
+                <input id="translation-color" type="color" />
+              </label>
+              <label class="check-control" for="italic">
+                <input id="italic" type="checkbox" />
+                <span data-i18n="optionsItalic">Show in italics</span>
+              </label>
+              <label class="check-control" for="frame">
+                <input id="frame" type="checkbox" />
+                <span data-i18n="optionsFrame">Show frame around translation</span>
+              </label>
+              <label class="check-control" for="divider">
+                <input id="divider" type="checkbox" />
+                <span data-i18n="optionsDivider">Show fine divider</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <div class="section-heading">
+              <span class="section-number">06</span>
+              <div>
+                <h2 data-i18n="optionsDeeplTitle">DeepL fallback (optional)</h2>
+                <p data-i18n="optionsDeeplDescription">
+                  Only after activation and separate confirmation per text, when Chrome cannot translate locally.
                 </p>
               </div>
             </div>
             <div class="form-fields">
-              <p class="cloud-warning">
-                Beim Bestätigen wird der ausgewählte Text an DeepL übertragen. DeepL kann Zeichen berechnen; es gelten
-                dein Tarif und die Datenschutzbedingungen von DeepL. Niemals vertrauliche Texte ohne Prüfung senden.
+              <p class="cloud-warning" data-i18n="optionsDeeplWarning">
+                Confirming sends the selected text to DeepL. DeepL may count characters; your plan and DeepL's privacy
+                terms apply. Never send confidential text without checking it.
               </p>
               <label class="textarea-field" for="deepl-plan"
-                ><span>DeepL API-Tarif</span
+                ><span data-i18n="optionsDeeplPlan">DeepL API plan</span
                 ><select id="deepl-plan">
                   <option value="free">API Free</option>
                   <option value="pro">API Pro</option>
                 </select></label
               >
               <label class="textarea-field" for="deepl-key"
-                ><span>DeepL API-Schlüssel</span
+                ><span data-i18n="optionsDeeplKey">DeepL API key</span
                 ><input
                   id="deepl-key"
                   aria-describedby="deepl-key-help deepl-status"
                   type="password"
                   autocomplete="off"
-                  placeholder="API-Schlüssel eingeben"
-                /><small id="deepl-key-help"
-                  >Nur lokal im Browserprofil, nicht über Chrome Sync. Nicht zusätzlich verschlüsselt; Zugang zum Profil
-                  schützen.</small
+                  data-i18n-placeholder="optionsDeeplKeyPlaceholder"
+                  placeholder="Enter API key"
+                /><small id="deepl-key-help" data-i18n="optionsDeeplKeyHelp"
+                  >Local to the browser profile only, not Chrome Sync. Not additionally encrypted; protect access to the
+                  profile.</small
                 ></label
               >
               <div class="cloud-actions">
-                <button id="enable-deepl" type="button">DeepL aktivieren und Schlüssel speichern</button
-                ><button id="disable-deepl" type="button">Deaktivieren und Schlüssel löschen</button>
+                <button id="enable-deepl" type="button" data-i18n="optionsEnableDeepl">Enable DeepL and save key</button
+                ><button id="disable-deepl" type="button" data-i18n="optionsDisableDeepl">
+                  Disable and delete key
+                </button>
               </div>
-              <p id="deepl-status" role="status">DeepL ist standardmäßig deaktiviert.</p>
+              <p id="deepl-status" role="status" data-i18n="optionsDeeplStatusDefault">DeepL is disabled by default.</p>
             </div>
           </section>
 
@@ -229,26 +252,27 @@
               </svg>
             </span>
             <div>
-              <h2>Privat auf deinem Gerät</h2>
-              <p>
-                Standardmäßig werden Texte lokal mit Chrome verarbeitet. Optional kann nach Aktivierung und
-                ausdrücklicher Bestätigung je Text DeepL verwendet werden. Modelle lädt Chrome bei Bedarf herunter.
-                Einstellungen können über Chrome synchronisiert werden.
+              <h2 data-i18n="optionsPrivacyTitle">Private on your device</h2>
+              <p data-i18n="optionsPrivacyText">
+                Texts are processed locally with Chrome by default. After activation and explicit confirmation per text,
+                DeepL can optionally be used. Chrome downloads models when needed. Settings may sync through Chrome.
               </p>
             </div>
           </section>
 
           <div class="save-row">
-            <span id="save-status" role="status"
-              >Änderungen werden automatisch gespeichert; Textfelder beim Verlassen.</span
+            <span id="save-status" role="status" data-i18n="optionsSaveStatus"
+              >Changes are saved automatically; text fields when leaving.</span
             >
-            <button id="save-button" type="submit">Aktuelles Feld speichern</button>
+            <button id="save-button" type="submit" data-i18n="optionsSaveButton">Save current field</button>
           </div>
         </form>
 
         <footer class="options-footer">
-          <span>LingoLens 1.5.1 · Henning Rhoden (Henne)</span>
-          <a href="chrome://extensions/shortcuts" target="_blank" rel="noreferrer">Tastenkürzel ändern</a>
+          <span>LingoLens 1.6.0 · Henning Rhoden (Henne)</span>
+          <a href="chrome://extensions/shortcuts" target="_blank" rel="noreferrer" data-i18n="optionsShortcuts"
+            >Change keyboard shortcuts</a
+          >
         </footer>
       </main>
     </div>

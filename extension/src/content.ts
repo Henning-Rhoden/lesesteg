@@ -1,12 +1,14 @@
 import {
   DEFAULT_SETTINGS,
   isDomainAllowed,
-  languageLabel,
   normalizeLanguage,
   normalizeSettings,
   SETTINGS_KEY,
 } from "./shared/settings";
 import { withTimeout } from "./shared/async";
+import { localizeError, type ErrorPayload } from "./shared/errors";
+import { localizeElement, resolveInterfaceLanguage, t, type Locale } from "./shared/i18n";
+import { fillLanguageSelect, languageName } from "./shared/languages";
 
 interface LanguageResult {
   detectedLanguage: string;
@@ -105,7 +107,8 @@ const originalDisplay = new WeakMap<HTMLElement, { value: string; priority: stri
 
 let settings = DEFAULT_SETTINGS;
 let initialized = false;
-let uiLanguage = "de";
+let uiLanguage = navigator.language || "de";
+let interfaceLanguage: Locale = "en";
 let detectorPromise: Promise<DetectorInstance> | undefined;
 let detectorController: AbortController | undefined;
 let activeTarget: HTMLElement | undefined;
@@ -738,19 +741,19 @@ shadow.innerHTML = `
       .close:hover { color: #fff; background: #35443a; }
     }
   </style>
-  <button class="badge" id="translate-badge" type="button" aria-label="Text übersetzen" hidden>
+  <button class="badge" id="translate-badge" type="button" data-i18n-aria-label="badgeAria" aria-label="Translate text" hidden>
     <span class="languages"><span id="source-language">EN</span><span class="arrow">→</span><span id="target-language">DE</span></span>
-    <span class="action" id="badge-action">Übersetzen</span>
+    <span class="action" id="badge-action">Translate</span>
   </button>
-  <section class="selection-card" id="selection-card" aria-label="Markierten Text übersetzen" hidden>
-    <header class="selection-head"><span>LingoLens</span><button class="close" id="close-card" type="button" aria-label="Schließen">×</button></header>
+  <section class="selection-card" id="selection-card" data-i18n-aria-label="selectionCardAria" aria-label="Translate selected text" hidden>
+    <header class="selection-head"><span>LingoLens</span><button class="close" id="close-card" type="button" data-i18n-aria-label="close" aria-label="Close">×</button></header>
     <div class="selection-original" id="selection-original"></div>
-    <div class="selection-status" id="selection-status" role="status">Markierten Text übersetzen</div>
-    <label for="selection-source" class="selection-status">Ausgangssprache (optional selbst wählen)</label>
-    <select id="selection-source" aria-label="Ausgangssprache"><option value="auto">Automatisch erkennen</option><option value="de">Deutsch</option><option value="en">Englisch</option><option value="es">Spanisch</option><option value="fr">Französisch</option><option value="it">Italienisch</option><option value="pt">Portugiesisch</option><option value="nl">Niederländisch</option><option value="ru">Russisch</option><option value="ja">Japanisch</option><option value="zh">Chinesisch</option><option value="ar">Arabisch</option></select>
-    <button class="selection-action" id="prepare-detector" type="button" hidden>Genauere Spracherkennung herunterladen</button>
+    <div class="selection-status" id="selection-status" role="status"></div>
+    <label for="selection-source" class="selection-status" data-i18n="selectionSourceLabel">Source language (optional)</label>
+    <select id="selection-source" data-i18n-aria-label="selectionSourceAria" aria-label="Source language"></select>
+    <button class="selection-action" id="prepare-detector" type="button" data-i18n="prepareDetector" hidden>Download more accurate language detection</button>
     <div class="selection-result" id="selection-result" role="status" hidden></div>
-    <button class="selection-action" id="selection-action" type="button">Ins Deutsche übersetzen</button>
+    <button class="selection-action" id="selection-action" type="button">Translate</button>
   </section>
   <div class="notice" id="notice" role="status" hidden></div>
 `;
@@ -768,6 +771,22 @@ const selectionAction = shadow.querySelector<HTMLButtonElement>("#selection-acti
 const prepareDetector = shadow.querySelector<HTMLButtonElement>("#prepare-detector")!;
 const selectionSource = shadow.querySelector<HTMLSelectElement>("#selection-source")!;
 const notice = shadow.querySelector<HTMLElement>("#notice")!;
+let languageOptionsReady = false;
+
+function refreshInterface(): void {
+  interfaceLanguage = resolveInterfaceLanguage(settings.interfaceLanguage, uiLanguage);
+  localizeElement(interfaceLanguage, shadow);
+  if (languageOptionsReady) {
+    fillLanguageSelect(selectionSource, interfaceLanguage, {
+      includeAuto: true,
+      selected: selectionSource.value || "auto",
+    });
+  } else {
+    fillLanguageSelect(selectionSource, interfaceLanguage, { includeAuto: true });
+    languageOptionsReady = true;
+  }
+}
+refreshInterface();
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -787,7 +806,7 @@ function showBadge(rect: DOMRect, detection: Detection, selection = false): void
   const target = getTargetLanguage();
   sourceLanguageText.textContent = normalizeLanguage(detection.language).toUpperCase();
   targetLanguageText.textContent = target.toUpperCase();
-  badgeAction.textContent = selection ? "Auswahl übersetzen" : "Übersetzen";
+  badgeAction.textContent = t(interfaceLanguage, selection ? "badgeTranslateSelection" : "badgeTranslate");
   badge.dataset.loading = "false";
   badge.disabled = false;
   badge.dataset.visible = "true";
@@ -861,10 +880,12 @@ function openSelection(text: string, rect: DOMRect, keyboard = false): void {
   selectionOriginal.textContent = selectedText;
   selectionSource.value = "auto";
   cloudOffer = undefined;
-  selectionStatus.textContent = "Spracherkennung läuft ...";
+  selectionStatus.textContent = t(interfaceLanguage, "selectionDetecting");
   selectionResult.hidden = true;
   selectionResult.textContent = "";
-  selectionAction.textContent = `In ${languageLabel(getTargetLanguage())} übersetzen`;
+  selectionAction.textContent = t(interfaceLanguage, "selectionTranslateInto", {
+    language: languageName(getTargetLanguage(), interfaceLanguage),
+  });
   selectionAction.disabled = true;
   prepareDetector.hidden = true;
   selectionCard.hidden = false;
@@ -884,7 +905,7 @@ function openSelection(text: string, rect: DOMRect, keyboard = false): void {
     if (version !== interactionVersion || !isActive() || selectionCard.hidden || activeSelection !== selectedText)
       return;
     if (!detection) {
-      selectionStatus.textContent = "Sprache nicht sicher erkannt oder bereits ausgeschlossen.";
+      selectionStatus.textContent = t(interfaceLanguage, "selectionNotDetected");
       selectionAction.disabled = true;
       return;
     }
@@ -892,8 +913,13 @@ function openSelection(text: string, rect: DOMRect, keyboard = false): void {
     primeTranslatorPair(detection.language, getTargetLanguage());
     selectionStatus.textContent =
       detection.method === "model"
-        ? `${languageLabel(detection.language)} erkannt (${Math.round(detection.confidence * 100)}% Modellwert)`
-        : `${languageLabel(detection.language)} vermutlich erkannt (Heuristik, kein Wahrscheinlichkeitswert)`;
+        ? t(interfaceLanguage, "selectionDetectedModel", {
+            language: languageName(detection.language, interfaceLanguage),
+            percent: Math.round(detection.confidence * 100),
+          })
+        : t(interfaceLanguage, "selectionDetectedHeuristic", {
+            language: languageName(detection.language, interfaceLanguage),
+          });
     selectionAction.disabled = false;
   });
 }
@@ -912,14 +938,18 @@ selectionSource.addEventListener("change", () => {
     activeDetection = undefined;
     selectionStatus.textContent =
       normalizeLanguage(chosen) === getTargetLanguage()
-        ? "Ausgangs- und Zielsprache sind gleich."
-        : "Diese Sprache ist in den Einstellungen ausgeschlossen.";
+        ? t(interfaceLanguage, "selectionSameLanguage")
+        : t(interfaceLanguage, "selectionExcluded");
     selectionAction.disabled = true;
     return;
   }
   activeDetection = { language: chosen, confidence: 1, method: "manual" };
-  selectionStatus.textContent = `${languageLabel(chosen)} manuell ausgewählt`;
-  selectionAction.textContent = `In ${languageLabel(getTargetLanguage())} übersetzen`;
+  selectionStatus.textContent = t(interfaceLanguage, "selectionManual", {
+    language: languageName(chosen, interfaceLanguage),
+  });
+  selectionAction.textContent = t(interfaceLanguage, "selectionTranslateInto", {
+    language: languageName(getTargetLanguage(), interfaceLanguage),
+  });
   selectionAction.disabled = false;
   primeTranslatorPair(chosen, getTargetLanguage());
 });
@@ -929,7 +959,7 @@ prepareDetector.addEventListener("click", () => {
   const version = interactionVersion;
   const text = activeSelection;
   prepareDetector.disabled = true;
-  selectionStatus.textContent = "Sprachmodell wird vorbereitet ...";
+  selectionStatus.textContent = t(interfaceLanguage, "selectionModelPreparing");
   // create() is called synchronously from the click, preserving user activation.
   try {
     const controller = new AbortController();
@@ -940,7 +970,9 @@ prepareDetector.addEventListener("click", () => {
         monitor(monitor) {
           monitor.addEventListener("downloadprogress", (event) => {
             if (version === interactionVersion && isActive())
-              selectionStatus.textContent = `Sprachmodell ${Math.round(event.loaded * 100)}%`;
+              selectionStatus.textContent = t(interfaceLanguage, "selectionModelProgress", {
+                percent: Math.round(event.loaded * 100),
+              });
           });
         },
       }),
@@ -960,7 +992,7 @@ prepareDetector.addEventListener("click", () => {
           detectorController = undefined;
         }
         if (version === interactionVersion && isActive())
-          selectionStatus.textContent = "Sprachmodell nicht verfügbar oder Zeitlimit erreicht. Heuristik bleibt aktiv.";
+          selectionStatus.textContent = t(interfaceLanguage, "selectionModelUnavailable");
       })
       .finally(() => {
         prepareDetector.disabled = false;
@@ -968,7 +1000,7 @@ prepareDetector.addEventListener("click", () => {
   } catch {
     detectorPromise = undefined;
     prepareDetector.disabled = false;
-    selectionStatus.textContent = "Sprachmodell konnte nicht gestartet werden.";
+    selectionStatus.textContent = t(interfaceLanguage, "selectionModelStartFailed");
   }
 });
 
@@ -1020,7 +1052,7 @@ function showTranslationOutput(
       <div class="translation" id="translation">
         <span class="label" id="label"></span>
         <span class="text" id="text"></span>
-        <button class="restore" id="restore" type="button">Original anzeigen</button>
+        <button class="restore" id="restore" type="button">${t(interfaceLanguage, "outputRestore")}</button>
       </div>
     `;
 
@@ -1056,7 +1088,11 @@ function showTranslationOutput(
   output.lang = targetLanguage;
   outputWithUpdater.updateText?.(
     translated,
-    `LingoLens · ${engine} · ${sourceLanguage.toUpperCase()} → ${targetLanguage.toUpperCase()}`,
+    t(interfaceLanguage, "outputLabel", {
+      engine,
+      source: sourceLanguage.toUpperCase(),
+      target: targetLanguage.toUpperCase(),
+    }),
   );
 
   if (settings.translationMode === "replace" && !originalDisplay.has(target)) {
@@ -1093,7 +1129,7 @@ function showSelectionResult(
   selectionResult.style.padding = settings.appearance.frame ? "10px" : "10px 0 0";
   selectionResult.hidden = false;
   constrainSelectionCard();
-  selectionAction.textContent = "Erneut übersetzen";
+  selectionAction.textContent = t(interfaceLanguage, "selectionRetryTranslate");
   selectionAction.disabled = false;
 }
 
@@ -1133,11 +1169,13 @@ async function translateCurrent(): Promise<void> {
     if (!valid()) return;
     if (selectionMode) {
       selectionStatus.textContent = message;
-      selectionAction.textContent = `In ${languageLabel(getTargetLanguage())} übersetzen`;
+      selectionAction.textContent = t(interfaceLanguage, "selectionTranslateInto", {
+        language: languageName(getTargetLanguage(), interfaceLanguage),
+      });
       selectionAction.disabled = false;
     } else {
       badge.dataset.loading = "false";
-      badgeAction.textContent = "Nicht verfügbar";
+      badgeAction.textContent = t(interfaceLanguage, "badgeUnavailable");
       badge.disabled = false;
       showNotice(message, rect);
     }
@@ -1150,22 +1188,21 @@ async function translateCurrent(): Promise<void> {
       return;
     }
     cloudOffer = { version, text };
-    const warning =
-      "Lokale Übersetzung nicht verfügbar. Ein Erweiterungsfenster fragt vor dem DeepL-Versand; Kosten sind möglich.";
+    const warning = t(interfaceLanguage, "noticeLocalUnavailable");
     if (selectionMode) {
       selectionStatus.textContent = warning;
-      selectionAction.textContent = "DeepL-Bestätigung öffnen";
+      selectionAction.textContent = t(interfaceLanguage, "selectionDeeplOpen");
       selectionAction.disabled = false;
     } else {
       badge.dataset.loading = "false";
       badge.disabled = false;
-      badgeAction.textContent = "DeepL-Bestätigung";
+      badgeAction.textContent = t(interfaceLanguage, "badgeDeeplConfirm");
       showNotice(warning, rect);
     }
   };
   if (cloudOffer?.version === version && cloudOffer.text === text) {
     cloudOffer = undefined;
-    setProgress("Bestätigung im Erweiterungs-Tab öffnen …");
+    setProgress(t(interfaceLanguage, "progressOpeningConfirmation"));
     // getRandomValues is available even on non-local HTTP pages, unlike randomUUID.
     const bytes = crypto.getRandomValues(new Uint8Array(16));
     const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -1174,7 +1211,7 @@ async function translateCurrent(): Promise<void> {
     const complete = (result?: string, error?: string) => {
       if (!valid()) return;
       if (error || typeof result !== "string") {
-        setFailure(error || "Ungültige DeepL-Antwort.");
+        setFailure(error || t(interfaceLanguage, "errorDeeplInvalidResponse"));
         return;
       }
       remember(translatedTextCache, key, { text: result, engine: "DeepL" }, 200);
@@ -1187,7 +1224,7 @@ async function translateCurrent(): Promise<void> {
     const timer = window.setTimeout(() => {
       if (pendingCloud?.id === id) {
         pendingCloud = undefined;
-        complete(undefined, "DeepL-Bestätigung abgelaufen. Bitte erneut versuchen.");
+        complete(undefined, t(interfaceLanguage, "deeplConfirmationExpired"));
       }
     }, 150_000);
     pendingCloud = { id, valid, complete, timer };
@@ -1198,19 +1235,18 @@ async function translateCurrent(): Promise<void> {
         text,
         sourceLanguage,
         targetLanguage,
-      })) as { error?: string };
-      if (response?.error) throw new Error(response.error);
+      })) as ErrorPayload;
+      if (response?.error || response?.errorCode) throw new Error(localizeError(interfaceLanguage, response));
       if (valid()) {
-        if (selectionMode)
-          selectionStatus.textContent = "Bitte den Versand im LingoLens-Erweiterungs-Tab bestätigen oder abbrechen.";
-        else showNotice("Bitte den Versand im LingoLens-Erweiterungs-Tab bestätigen oder abbrechen.", rect);
+        if (selectionMode) selectionStatus.textContent = t(interfaceLanguage, "noticeConfirmTransfer");
+        else showNotice(t(interfaceLanguage, "noticeConfirmTransfer"), rect);
       }
     } catch (error) {
       if (pendingCloud?.id === id) {
         window.clearTimeout(pendingCloud.timer);
         pendingCloud = undefined;
       }
-      setFailure(error instanceof Error ? error.message : "DeepL-Bestätigung konnte nicht geöffnet werden.");
+      setFailure(error instanceof Error ? error.message : t(interfaceLanguage, "errorConfirmOpen"));
     }
     return;
   }
@@ -1226,7 +1262,7 @@ async function translateCurrent(): Promise<void> {
   }
 
   if (!translatorApi) {
-    offerCloud("Die Chrome-Übersetzungsmodelle sind hier nicht verfügbar. Verwende unterstütztes Chrome Desktop.");
+    offerCloud(t(interfaceLanguage, "noticeChromeModelsUnavailable"));
     return;
   }
 
@@ -1235,11 +1271,11 @@ async function translateCurrent(): Promise<void> {
     pairAvailability.delete(pairKey(sourceLanguage, targetLanguage));
     primeTranslatorPair(sourceLanguage, targetLanguage);
   } else if (availability?.status === "unavailable") {
-    offerCloud("Dieses Sprachpaar wird von Chrome derzeit nicht unterstützt.");
+    offerCloud(t(interfaceLanguage, "noticePairUnsupported"));
     return;
   }
 
-  setProgress("Modell wird geladen ...");
+  setProgress(t(interfaceLanguage, "progressModelLoading"));
   const pair = { sourceLanguage, targetLanguage };
   let translatorPromise = translatorInstances.get(pairKey(sourceLanguage, targetLanguage));
 
@@ -1255,7 +1291,7 @@ async function translateCurrent(): Promise<void> {
           monitor(monitor) {
             monitor.addEventListener("downloadprogress", (event) => {
               const percent = Math.round(event.loaded * 100);
-              setProgress(`Modell ${percent}%`);
+              setProgress(t(interfaceLanguage, "progressModelPercent", { percent }));
             });
           },
         }),
@@ -1264,14 +1300,14 @@ async function translateCurrent(): Promise<void> {
       );
       translatorInstances.set(pairKey(sourceLanguage, targetLanguage), translatorPromise);
     } catch {
-      offerCloud("Das Chrome-Modell konnte nicht gestartet werden.");
+      offerCloud(t(interfaceLanguage, "noticeModelStartFailed"));
       return;
     }
   }
 
   try {
     const translator = await translatorPromise;
-    setProgress("Übersetze ...");
+    setProgress(t(interfaceLanguage, "progressTranslating"));
     const operation = new AbortController();
     operationControllers.add(operation);
     let translated: string;
@@ -1289,7 +1325,7 @@ async function translateCurrent(): Promise<void> {
 
     badge.disabled = false;
     badge.dataset.loading = "false";
-    badgeAction.textContent = "Übersetzt";
+    badgeAction.textContent = t(interfaceLanguage, "badgeTranslated");
     if (!selectionMode)
       window.setTimeout(() => {
         if (version === interactionVersion) hideBadge();
@@ -1303,8 +1339,8 @@ async function translateCurrent(): Promise<void> {
     }
     offerCloud(
       error instanceof Error && error.message === "Zeitlimit erreicht"
-        ? "Zeitlimit erreicht. Modell oder Übersetzung benötigte zu lange. Du kannst erneut versuchen."
-        : "Übersetzung fehlgeschlagen. Prüfe deine Chrome-KI-Einstellungen.",
+        ? t(interfaceLanguage, "noticeTimeout")
+        : t(interfaceLanguage, "noticeTranslationFailed"),
     );
   }
 }
@@ -1424,7 +1460,13 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       pendingCloud = undefined;
       job.complete(
         typeof message.text === "string" ? message.text : undefined,
-        typeof message.error === "string" ? message.error : undefined,
+        typeof message.error === "string" || typeof message.errorCode === "string"
+          ? localizeError(interfaceLanguage, {
+              error: typeof message.error === "string" ? message.error : undefined,
+              errorCode: typeof message.errorCode === "string" ? message.errorCode : undefined,
+              errorParams: message.errorParams,
+            })
+          : undefined,
       );
     }
     return;
@@ -1440,7 +1482,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!isActive()) return;
     if (text.length >= 24 && text.length <= 2400 && range && isSafeSelection(range))
       openSelection(text, range.getBoundingClientRect(), true);
-    else showNotice("Markiere zuerst einen Text, den du übersetzen möchtest.");
+    else showNotice(t(interfaceLanguage, "noticeSelectTextFirst"));
   }
 });
 
@@ -1448,6 +1490,7 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== "sync" || !changes[SETTINGS_KEY]) return;
   const previous = settings;
   settings = normalizeSettings(changes[SETTINGS_KEY].newValue);
+  refreshInterface();
   observationVersion += 1;
   interactionVersion += 1;
   detectedTextCache.clear();
@@ -1458,6 +1501,7 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
       previous.translationMode !== settings.translationMode ||
       previous.targetMode !== settings.targetMode ||
       previous.targetLanguage !== settings.targetLanguage ||
+      previous.interfaceLanguage !== settings.interfaceLanguage ||
       JSON.stringify(previous.excludedLanguages) !== JSON.stringify(settings.excludedLanguages)
     )
       clearOutputs();
@@ -1566,10 +1610,12 @@ async function initialize(): Promise<void> {
     if (response?.error) throw new Error(response.error);
     settings = normalizeSettings(response?.settings);
     uiLanguage = response?.uiLanguage || chrome.i18n.getUILanguage() || navigator.language;
+    refreshInterface();
   } catch {
     // Fail closed: never scan a site if saved privacy settings could not be read.
     settings = { ...DEFAULT_SETTINGS, enabled: false };
     uiLanguage = navigator.language || "de";
+    refreshInterface();
   }
 
   initialized = true;

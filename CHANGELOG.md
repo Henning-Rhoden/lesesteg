@@ -1,5 +1,13 @@
 # Änderungen
 
+## 1.6.0 – Zweisprachige Oberfläche
+
+- Deutsche und englische Oberfläche für Erweiterung und Website; automatisch nach Browsersprache, manueller Override in den Einstellungen.
+- Englisch ist Fallback für nicht unterstützte Browsersprachen; die Zielsprache der Übersetzung bleibt davon getrennt.
+- Typisierte Message-Kataloge, lokalisierte Manifest-Texte und lokalisierte Sprachnamen über `Intl.DisplayNames`.
+- Website mit Sprachumschalter und zweisprachiger About-Seite.
+- Tests für Katalogparität, englische Overlay-Texte und Sprachauflösung ergänzt.
+
 ## 1.5.1 – Audit-Korrekturen und Projektpflege
 
 - Prettier, ESLint, CI, Doku-Link-Prüfung und `TEST_RESULTS.md` ergänzt; `website-ready/` wird als Deploy-Snapshot synchronisiert.

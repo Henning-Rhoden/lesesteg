@@ -1,4 +1,4 @@
-# LingoLens – Chrome-Erweiterung 1.5.1
+# LingoLens – Chrome-Erweiterung 1.6.0
 
 ## Installation
 
@@ -8,7 +8,8 @@ ZIP entpacken. `chrome://extensions` öffnen, Entwicklermodus aktivieren, **Entp
 
 - Einen längeren fremdsprachigen Absatz ansteuern und den Badge anklicken.
 - Alternativ mindestens 24 Zeichen markieren oder `Alt+T` verwenden. Im Auswahl-Popover lässt sich die Sprache bei Bedarf manuell wählen; Escape schließt die Karte. Beim Öffnen über das Tastenkürzel erhält die Sprachwahl den Fokus. Falls das Chrome-Sprachmodell herunterladbar ist, kann es dort ausdrücklich aktiviert werden.
-- Im Popup Zielsprache, Darstellung und Website-Regel ändern; weitere Einstellungen befinden sich auf der Optionsseite. Einstellungen werden bei Änderung gespeichert (Textfelder beim Verlassen); Domainlisten im Popup werden über ihren eigenen Button gespeichert. Spezifischere Ausnahmen können eine übergeordnete Sperre für eine Subdomain aufheben; gleich spezifische Sperren gewinnen. Die Freigabeliste gilt zusätzlich. Ausgeschlossene Sprachen sind auch bei manueller Auswahl gesperrt.
+- Im Popup Zielsprache, Darstellung und Website-Regel ändern; weitere Einstellungen befinden sich auf der Optionsseite. Dort lässt sich die Oberfläche auf Deutsch oder Englisch stellen oder automatisch der Browsersprache folgen.
+- Die Zielsprache der Übersetzung ist von der Oberflächensprache unabhängig. Einstellungen werden bei Änderung gespeichert (Textfelder beim Verlassen); Domainlisten im Popup werden über ihren eigenen Button gespeichert. Spezifischere Ausnahmen können eine übergeordnete Sperre für eine Subdomain aufheben; gleich spezifische Sperren gewinnen. Die Freigabeliste gilt zusätzlich. Ausgeschlossene Sprachen sind auch bei manueller Auswahl gesperrt.
 - Standardmäßig wird lokal übersetzt. Bei aktiviertem DeepL-Fallback erscheint bei einem lokalen Fehler ein separater Bestätigungsschritt. Dieser öffnet eine getrennte Erweiterungsseite mit Website, Sprachpaar und vollständigem Text. Erst die echte Bestätigung dort sendet den Text an DeepL. Der Auftrag ist einmalig und zwei Minuten gültig. Modellaufbau und Übersetzung haben ein Zeitlimit von 120 Sekunden; bei sehr langsamen Downloads gegebenenfalls erneut versuchen.
 
 ## Datenschutz und DeepL

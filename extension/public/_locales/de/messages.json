@@ -1,0 +1,8 @@
+{
+  "appName": { "message": "LingoLens - Übersetzen beim Lesen" },
+  "appDescription": {
+    "message": "Erkennt fremdsprachige Texte und übersetzt sie auf Wunsch direkt auf der Seite."
+  },
+  "actionTitle": { "message": "LingoLens" },
+  "commandTranslateSelection": { "message": "Markierten Text mit LingoLens übersetzen" }
+}

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <title>Über LingoLens und Datenschutz</title>
+    <title>About LingoLens and privacy</title>
     <style>
       * {
         box-sizing: border-box;
@@ -95,6 +95,35 @@
       .notice {
         background: #e6f0e3;
       }
+
+      .top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .language-control select {
+        padding: 7px 9px;
+        color: inherit;
+        background: transparent;
+        border: 1px solid #9ab09c;
+        border-radius: 7px;
+        font: inherit;
+        font-size: 13px;
+      }
+      .language-control option {
+        color: #243a2b;
+        background: #f5f7f2;
+      }
+      @media (prefers-color-scheme: dark) {
+        .language-control select {
+          border-color: #5f7d64;
+        }
+        .language-control option {
+          color: #e4eee2;
+          background: #17231c;
+        }
+      }
       footer {
         padding-top: 22px;
         color: #718774;
@@ -132,56 +161,73 @@
   </head>
   <body>
     <main>
-      <a class="top" href="./">← Zur Startseite</a>
+      <div class="top-row">
+        <a class="top" href="./" data-i18n="aboutBack">← Home</a>
+        <label class="language-control">
+          <select id="language-select" aria-label="Language">
+            <option value="auto" data-i18n="languageAuto">Automatic</option>
+            <option value="de" data-i18n="languageGerman">German</option>
+            <option value="en" data-i18n="languageEnglish">English</option>
+          </select>
+        </label>
+      </div>
       <header class="hero">
-        <p class="eyebrow">ÜBER LINGOLENS</p>
-        <h1>Sprache verstehen.<br />Im Lesefluss bleiben.</h1>
-        <p>Eine zurückhaltende Übersetzungshilfe direkt dort, wo du liest.</p>
+        <p class="eyebrow" data-i18n="aboutEyebrow">ABOUT LINGOLENS</p>
+        <h1>
+          <span data-i18n="aboutHeroTitle1">Understand language.</span><br /><span data-i18n="aboutHeroTitle2"
+            >Stay in the reading flow.</span
+          >
+        </h1>
+        <p data-i18n="aboutHeroIntro">A restrained translation aid right where you read.</p>
       </header>
       <div class="cards">
         <div class="card">
-          <small>AUTOR &amp; ENTWICKLER</small>
+          <small data-i18n="aboutAuthorKicker">AUTHOR &amp; DEVELOPER</small>
           <h2>Henning Rhoden (Henne)</h2>
-          <p>LingoLens · Chrome-Erweiterung</p>
+          <p data-i18n="aboutAuthorRole">LingoLens · Chrome extension</p>
         </div>
         <div class="card">
-          <small>LIZENZ</small>
+          <small data-i18n="aboutLicenseKicker">LICENSE</small>
           <h2>GNU GPLv3</h2>
           <p>Version 3 · GPL-3.0-only</p>
-          <a href="./License.md">Vollständiger Lizenztext ↗</a>
+          <a href="./License.md"><span data-i18n="aboutLicenseLink">Full license text</span> ↗</a>
         </div>
       </div>
       <section>
-        <h2>Funktionen</h2>
+        <h2 data-i18n="aboutFeaturesTitle">Features</h2>
         <ul>
-          <li>Hover-Badge, Inline-/Ersetzen-Modus und markierte Textauswahl.</li>
-          <li>Chrome-Sprachmodelle, soweit verfügbar; optionale Heuristik und manuelle Ausgangssprache.</li>
-          <li>Zielsprache, Sprachausschlüsse, Domainlisten und Darstellungsstil.</li>
-          <li>Optionaler DeepL-Fallback mit eigenem Schlüssel und Bestätigung je Text; Kosten möglich.</li>
+          <li data-i18n="aboutFeature1">Hover badge, inline/replace mode and selected text.</li>
+          <li data-i18n="aboutFeature2">
+            Chrome language models where available; optional heuristic and manual source language.
+          </li>
+          <li data-i18n="aboutFeature3">Target language, excluded languages, domain lists and display style.</li>
+          <li data-i18n="aboutFeature4">
+            Optional DeepL fallback with your own key and confirmation per text; charges possible.
+          </li>
         </ul>
       </section>
       <section class="notice">
-        <h2>Datenschutz und Grenzen</h2>
-        <p>
-          Chrome-Modelle arbeiten, soweit verfügbar, standardmäßig lokal. DeepL ist zunächst deaktiviert; nach
-          Aktivierung wird jeder Versand in einem eigenen Erweiterungs-Tab bestätigt. DeepL erhält den Text und
-          Sprachcodes. Der Schlüssel liegt lokal im Browserprofil und ist nicht zusätzlich verschlüsselt. Für die
-          Bestätigung wird der Auftrag vorübergehend im Browser-Sitzungsspeicher der Erweiterung gehalten.
+        <h2 data-i18n="aboutPrivacyTitle">Privacy and limits</h2>
+        <p data-i18n="aboutPrivacyText">
+          Chrome models work locally by default where available. DeepL is disabled initially; after activation every
+          transfer is confirmed in a separate extension tab. DeepL receives the text and language codes. The key stays
+          local to the browser profile and is not additionally encrypted. Pending confirmation requests are held
+          temporarily in the extension's browser session storage.
         </p>
-        <p>
-          Die Website-Demo zeigt ein festes Beispiel, keine Live-Übersetzung. Verfügbarkeit hängt von Browser, Gerät,
-          Sprachpaar und Website ab.
+        <p data-i18n="aboutDemoNote">
+          The website demo is a fixed example, not a live translation. Availability depends on browser, device, language
+          pair and website.
         </p>
       </section>
       <section>
-        <h2>Hinweis zur Veröffentlichung</h2>
-        <p>
-          Diese technische Information ersetzt keine vollständige Datenschutzerklärung. Rechtlich nötige
-          Betreiberangaben und Bildrechte müssen vor öffentlicher Veröffentlichung geprüft werden. Das Hero-Bild ist
-          KI-generiert; Rechte und Nutzungsbedingungen sind zu prüfen.
+        <h2 data-i18n="aboutReleaseTitle">Publication note</h2>
+        <p data-i18n="aboutReleaseText">
+          This technical information is not a complete privacy notice. Operator details and image rights must be checked
+          before public release. The hero image is AI-generated; rights and terms of use must be reviewed.
         </p>
       </section>
-      <footer>© 2026 Henning Rhoden (Henne) · LingoLens</footer>
+      <footer data-i18n="aboutFooter">© 2026 Henning Rhoden (Henne) · LingoLens</footer>
     </main>
+    <script src="./about.js"></script>
   </body>
 </html>

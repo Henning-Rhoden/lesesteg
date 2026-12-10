@@ -152,6 +152,32 @@ a {
   color: #fff;
 }
 
+.language-control {
+  display: inline-flex;
+  margin-left: 26px;
+}
+
+.language-control select {
+  padding: 8px 9px;
+  color: #f5f4ea;
+  background: transparent;
+  border: 1px solid rgba(245, 246, 236, 0.38);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.language-control option {
+  color: #25382d;
+  background: #f4f4ee;
+}
+
+.language-control select:focus-visible {
+  outline: 3px solid #79a580;
+  outline-offset: 3px;
+}
+
 .nav-download {
   display: inline-flex;
   align-items: center;
@@ -1082,6 +1108,14 @@ a {
   }
 
   .main-nav {
+    display: none;
+  }
+
+  .language-control {
+    margin-left: auto;
+  }
+
+  .nav-download span {
     display: none;
   }
 

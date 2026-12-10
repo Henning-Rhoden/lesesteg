@@ -2,13 +2,15 @@ import "./options.css";
 import {
   DEFAULT_SETTINGS,
   cleanDomain,
-  languageLabel,
   normalizeLanguage,
   normalizeSettings,
   SETTINGS_KEY,
   type Settings,
   type SettingsPatch,
 } from "./shared/settings";
+import { localizeError, type ErrorPayload } from "./shared/errors";
+import { applyDocumentLocale, resolveInterfaceLanguage, t, type Locale } from "./shared/i18n";
+import { fillLanguageSelect, languageName } from "./shared/languages";
 
 const form = document.querySelector<HTMLFormElement>("#settings-form")!;
 const targetMode = document.querySelector<HTMLSelectElement>("#target-mode")!;
@@ -25,8 +27,12 @@ const italic = document.querySelector<HTMLInputElement>("#italic")!;
 const frame = document.querySelector<HTMLInputElement>("#frame")!;
 const divider = document.querySelector<HTMLInputElement>("#divider")!;
 const saveStatus = document.querySelector<HTMLElement>("#save-status")!;
+const interfaceLanguage = document.querySelector<HTMLSelectElement>("#interface-language")!;
 let currentSettings = DEFAULT_SETTINGS;
 let saveSequence = 0;
+let locale: Locale = "en";
+let appliedLocale: Locale | undefined;
+let languageSelectLocale: Locale | undefined;
 const listBaselines = new WeakMap<Element, SettingsPatch>();
 function listExpected(control: Element): SettingsPatch | undefined {
   return listBaselines.get(control);
@@ -50,20 +56,35 @@ function splitList(value: string): string[] {
     .map((item) => item.trim())
     .filter(Boolean);
 }
-function ensureTargetOption(select: HTMLSelectElement, value: string): void {
-  if ([...select.options].some((option) => option.value === value)) return;
-  const option = document.createElement("option");
-  option.value = value;
-  option.textContent = languageLabel(value);
-  select.append(option);
+function ensureLocale(): void {
+  locale = resolveInterfaceLanguage(currentSettings.interfaceLanguage, chrome.i18n.getUILanguage());
+  if (appliedLocale === locale) return;
+  appliedLocale = locale;
+  languageSelectLocale = undefined;
+  applyDocumentLocale(locale);
+  document.title = t(locale, "optionsPageTitle");
+}
+function renderTargetOptions(target: string): void {
+  if (languageSelectLocale !== locale) {
+    fillLanguageSelect(targetMode, locale, { includeSystem: true, selected: target });
+    languageSelectLocale = locale;
+  }
+  if (![...targetMode.options].some((option) => option.value === target)) {
+    const option = document.createElement("option");
+    option.value = target;
+    option.textContent = languageName(target, locale);
+    targetMode.append(option);
+  }
+  targetMode.value = target;
 }
 function render(settings: Settings): void {
   // Preserve only the field actively being edited; update all other fields.
+  ensureLocale();
   if (document.activeElement !== targetMode) {
     const target = settings.targetMode === "system" ? "system" : settings.targetLanguage;
-    ensureTargetOption(targetMode, target);
-    targetMode.value = target;
+    renderTargetOptions(target);
   }
+  if (document.activeElement !== interfaceLanguage) interfaceLanguage.value = settings.interfaceLanguage;
   if (document.activeElement !== translationMode) translationMode.value = settings.translationMode;
   if (document.activeElement !== threshold) threshold.value = String(Math.round(settings.confidenceThreshold * 100));
   thresholdValue.textContent = `${threshold.value}%`;
@@ -81,6 +102,7 @@ function collectSettings(): Settings {
   const target = targetMode.value;
   return normalizeSettings({
     ...currentSettings,
+    interfaceLanguage: interfaceLanguage.value as Settings["interfaceLanguage"],
     targetMode: target === "system" ? "system" : "fixed",
     targetLanguage: target === "system" ? currentSettings.targetLanguage : normalizeLanguage(target),
     translationMode: translationMode.value,
@@ -103,6 +125,8 @@ function collectSettings(): Settings {
 function patchFor(control: Element): SettingsPatch {
   const all = collectSettings();
   switch (control.id) {
+    case "interface-language":
+      return { interfaceLanguage: all.interfaceLanguage };
     case "target-mode":
       return all.targetMode === "system"
         ? { targetMode: "system" }
@@ -149,18 +173,17 @@ async function save(patch: SettingsPatch, expected?: SettingsPatch, control?: El
     originalValue === undefined ||
     ((control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) &&
       control.value === originalValue);
-  saveStatus.textContent = "Wird gespeichert …";
+  saveStatus.textContent = t(locale, "optionsSaving");
   try {
     const response = (await chrome.runtime.sendMessage({ type: "PATCH_SETTINGS", patch, expected })) as {
       settings?: unknown;
-      error?: string;
-    };
-    if (response.error) throw new Error(response.error);
+    } & ErrorPayload;
+    if (response.error || response.errorCode) throw new Error(localizeError(locale, response));
     currentSettings = normalizeSettings(response.settings);
     if (sameValue()) fieldError(control);
-    if (sequence === saveSequence) saveStatus.textContent = "Einstellungen gespeichert.";
+    if (sequence === saveSequence) saveStatus.textContent = t(locale, "optionsSaved");
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Speichern fehlgeschlagen. Bitte erneut versuchen.";
+    const message = error instanceof Error ? error.message : t(locale, "optionsSaveFailed");
     if (sameValue()) fieldError(control, message);
     if (sequence === saveSequence) saveStatus.textContent = message;
   }
@@ -178,8 +201,8 @@ form.addEventListener("submit", (event) => {
       [blockedDomains, domainExceptions, allowedDomains].includes(active as HTMLTextAreaElement) &&
       splitList((active as HTMLTextAreaElement).value).some((item) => !cleanDomain(item))
     ) {
-      fieldError(active, "Ungültige Domain. Bitte Einträge prüfen.");
-      saveStatus.textContent = "Ungültige Domain. Bitte Einträge prüfen.";
+      fieldError(active, t(locale, "optionsInvalidDomain"));
+      saveStatus.textContent = t(locale, "optionsInvalidDomain");
       return;
     }
     fieldError(active);
@@ -193,8 +216,8 @@ for (const control of form.querySelectorAll("select, input, textarea")) {
       [blockedDomains, domainExceptions, allowedDomains].includes(control as HTMLTextAreaElement) &&
       splitList((control as HTMLTextAreaElement).value).some((item) => !cleanDomain(item))
     ) {
-      fieldError(control, "Ungültige Domain. Bitte Einträge prüfen.");
-      saveStatus.textContent = "Ungültige Domain. Bitte Einträge prüfen.";
+      fieldError(control, t(locale, "optionsInvalidDomain"));
+      saveStatus.textContent = t(locale, "optionsInvalidDomain");
       return;
     }
     fieldError(control);
@@ -223,10 +246,11 @@ async function init(): Promise<void> {
     const storedLocal = await chrome.storage.local.get(["deeplApiKey"]);
     document.querySelector<HTMLElement>("#deepl-status")!.textContent =
       currentSettings.cloudFallback && storedLocal.deeplApiKey
-        ? "DeepL-Fallback aktiviert; jeder Versand benötigt eine Bestätigung."
-        : "DeepL ist deaktiviert.";
+        ? t(locale, "optionsDeeplActive")
+        : t(locale, "optionsDeeplDisabled");
   } catch {
-    saveStatus.textContent = "Einstellungen konnten nicht geladen werden.";
+    ensureLocale();
+    saveStatus.textContent = t(locale, "errorSettingsLoad");
     return;
   }
   controls.forEach((control) => {
@@ -249,29 +273,29 @@ void chrome.storage.local
     deeplPlan.value = stored.deeplPlan === "pro" ? "pro" : "free";
     deeplStatus.textContent =
       currentSettings.cloudFallback && stored.deeplApiKey
-        ? "DeepL-Fallback aktiviert; jeder Versand benötigt eine Bestätigung."
-        : "DeepL ist deaktiviert.";
+        ? t(locale, "optionsDeeplActive")
+        : t(locale, "optionsDeeplDisabled");
   })
   .catch(() => {
-    deeplStatus.textContent = "Lokaler Schlüsselspeicher ist nicht verfügbar.";
+    deeplStatus.textContent = t(locale, "optionsDeeplStorageUnavailable");
     enableDeepl.disabled = true;
   });
 enableDeepl.addEventListener("click", () => {
   const key = deeplKey.value.trim();
   const plan = deeplPlan.value === "pro" ? "pro" : "free";
   if (!key || /[\r\n]/.test(key)) {
-    deeplStatus.textContent = "Bitte einen gültigen DeepL-API-Schlüssel eingeben.";
+    deeplStatus.textContent = t(locale, "optionsDeeplKeyInvalid");
     return;
   }
   const origin = plan === "pro" ? deeplOrigins[1] : deeplOrigins[0];
   const generation = ++deeplGeneration;
-  deeplStatus.textContent = "Berechtigung wird angefragt …";
+  deeplStatus.textContent = t(locale, "optionsDeeplPermissionRequesting");
   // Request optional permissions directly in the user gesture.
   void chrome.permissions
     .request({ origins: [origin] })
     .then(async (granted) => {
       if (generation !== deeplGeneration) return;
-      if (!granted) throw new Error("Die DeepL-Berechtigung wurde nicht erteilt.");
+      if (!granted) throw new Error(t(locale, "optionsDeeplPermissionDenied"));
       await chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
       if (generation !== deeplGeneration) return;
       await chrome.storage.local.set({ deeplApiKey: key, deeplPlan: plan });
@@ -283,11 +307,11 @@ enableDeepl.addEventListener("click", () => {
       const response = (await chrome.runtime.sendMessage({
         type: "PATCH_SETTINGS",
         patch: { cloudFallback: true },
-      })) as { error?: string; settings?: unknown };
-      if (response.error) {
+      })) as { settings?: unknown } & ErrorPayload;
+      if (response.error || response.errorCode) {
         await chrome.storage.local.remove(["deeplApiKey", "deeplPlan"]);
         await chrome.permissions.remove({ origins: [origin] }).catch(() => false);
-        throw new Error(response.error);
+        throw new Error(localizeError(locale, response));
       }
       if (generation !== deeplGeneration) {
         await chrome.runtime.sendMessage({ type: "PATCH_SETTINGS", patch: { cloudFallback: false } });
@@ -296,11 +320,11 @@ enableDeepl.addEventListener("click", () => {
       }
       currentSettings = normalizeSettings(response.settings);
       deeplKey.value = "";
-      deeplStatus.textContent = "DeepL aktiviert. Vor jeder Übertragung ist eine Bestätigung nötig.";
+      deeplStatus.textContent = t(locale, "optionsDeeplEnabled");
     })
     .catch((error: unknown) => {
       if (generation === deeplGeneration)
-        deeplStatus.textContent = error instanceof Error ? error.message : "DeepL konnte nicht aktiviert werden.";
+        deeplStatus.textContent = error instanceof Error ? error.message : t(locale, "optionsDeeplEnableFailed");
     });
 });
 disableDeepl.addEventListener("click", () => {
@@ -309,8 +333,8 @@ disableDeepl.addEventListener("click", () => {
     const response = (await chrome.runtime.sendMessage({
       type: "PATCH_SETTINGS",
       patch: { cloudFallback: false },
-    })) as { error?: string; settings?: unknown };
-    if (response.error) throw new Error(response.error);
+    })) as { settings?: unknown } & ErrorPayload;
+    if (response.error || response.errorCode) throw new Error(localizeError(locale, response));
     currentSettings = normalizeSettings(response.settings);
     await chrome.storage.local.remove(["deeplApiKey", "deeplPlan"]);
     let permissionRemoved = true;
@@ -325,9 +349,9 @@ disableDeepl.addEventListener("click", () => {
     }
     deeplKey.value = "";
     deeplStatus.textContent = permissionRemoved
-      ? "DeepL deaktiviert, Schlüssel gelöscht; keine optionale DeepL-Berechtigung mehr vorhanden."
-      : "DeepL deaktiviert und Schlüssel gelöscht. Die Browserberechtigung konnte nicht automatisch entfernt werden; bitte in Chrome prüfen.";
+      ? t(locale, "optionsDeeplDisabledClean")
+      : t(locale, "optionsDeeplDisabledPermission");
   })().catch(() => {
-    deeplStatus.textContent = "Deaktivieren fehlgeschlagen. Bitte erneut versuchen.";
+    deeplStatus.textContent = t(locale, "optionsDeeplDisableFailed");
   });
 });

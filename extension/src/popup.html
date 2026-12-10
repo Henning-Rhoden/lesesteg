@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" class="native-popup">
+<html lang="en" class="native-popup">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,10 +19,17 @@
             </svg>
           </span>
           <span class="brand-wordmark"
-            ><span class="brand-name">LingoLens</span><span class="brand-caption">DEIN LESEBEGLEITER</span></span
+            ><span class="brand-name">LingoLens</span
+            ><span class="brand-caption" data-i18n="popupBrandCaption">YOUR READING COMPANION</span></span
           >
         </div>
-        <a class="settings-link" href="options.html" target="_blank" aria-label="Einstellungen öffnen">
+        <a
+          class="settings-link"
+          href="options.html"
+          target="_blank"
+          data-i18n-aria-label="popupSettingsOpen"
+          aria-label="Open settings"
+        >
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="3.2" />
             <path
@@ -35,99 +42,92 @@
       <section class="site-summary">
         <span class="site-icon" aria-hidden="true">◉</span>
         <div>
-          <p class="eyebrow">AKTUELLE WEBSITE</p>
-          <p class="site-host" id="current-host">Website wird erkannt ...</p>
+          <p class="eyebrow" data-i18n="popupCurrentSite">CURRENT WEBSITE</p>
+          <p class="site-host" id="current-host">Detecting website ...</p>
         </div>
       </section>
 
       <div class="control-group">
         <section class="main-toggle-row">
           <div>
-            <p class="control-title">Übersetzung aktiv</p>
-            <p class="control-subtitle" id="enabled-copy">Fremde Sprachen erkennen</p>
+            <p class="control-title" data-i18n="popupTranslationActive">Translation active</p>
+            <p class="control-subtitle" id="enabled-copy">Detect foreign languages</p>
           </div>
-          <label class="switch" aria-label="LingoLens aktivieren">
+          <label class="switch" data-i18n-aria-label="popupEnableAria" aria-label="Enable LingoLens">
             <input id="enabled-toggle" type="checkbox" />
             <span class="switch-track"></span>
           </label>
         </section>
 
         <div class="control-line">
-          <label for="target-mode">Zielsprache</label>
-          <select id="target-mode">
-            <option value="system">Systemsprache</option>
-            <option value="de">Deutsch</option>
-            <option value="en">Englisch</option>
-            <option value="es">Spanisch</option>
-            <option value="fr">Französisch</option>
-            <option value="it">Italienisch</option>
-            <option value="pt">Portugiesisch</option>
-            <option value="nl">Niederländisch</option>
-            <option value="ru">Russisch</option>
-            <option value="ja">Japanisch</option>
-            <option value="zh">Chinesisch</option>
-            <option value="ar">Arabisch</option>
-          </select>
+          <label for="target-mode" data-i18n="popupTargetLanguage">Target language</label>
+          <select id="target-mode"></select>
         </div>
 
         <div class="control-line">
-          <label for="translation-mode">Darstellung</label>
+          <label for="translation-mode" data-i18n="popupDisplay">Display</label>
           <select id="translation-mode">
-            <option value="inline">Unter dem Original</option>
-            <option value="replace">Original ersetzen</option>
+            <option value="inline" data-i18n="popupInline">Below the original</option>
+            <option value="replace" data-i18n="popupReplace">Replace original</option>
           </select>
         </div>
 
         <section class="site-rule">
           <div class="site-rule-copy">
-            <p class="control-title" id="site-rule-title">Diese Website</p>
-            <p class="control-subtitle" id="site-rule-copy">Auf allen Websites aktiv</p>
+            <p class="control-title" id="site-rule-title">This website</p>
+            <p class="control-subtitle" id="site-rule-copy">Active on all websites</p>
           </div>
-          <button id="site-rule-button" class="text-button" type="button">Pausieren</button>
+          <button id="site-rule-button" class="text-button" type="button">Pause</button>
         </section>
       </div>
       <details class="domain-manager" id="domain-manager">
-        <summary>Domainlisten bearbeiten</summary>
-        <label for="popup-site-mode">Aktiv auf</label>
+        <summary data-i18n="popupEditDomainLists">Edit domain lists</summary>
+        <label for="popup-site-mode" data-i18n="popupActiveOn">Active on</label>
         <select id="popup-site-mode">
-          <option value="all">Allen Websites</option>
-          <option value="allowlist">Nur freigegebenen Websites</option>
+          <option value="all" data-i18n="popupAllWebsites">All websites</option>
+          <option value="allowlist" data-i18n="popupAllowlistedOnly">Allowlisted websites only</option>
         </select>
-        <label for="popup-blocked-domains">Gesperrte Domains</label>
+        <label for="popup-blocked-domains" data-i18n="popupBlockedDomains">Blocked domains</label>
         <textarea
           id="popup-blocked-domains"
           aria-describedby="popup-domain-help popup-domain-error"
           rows="2"
           placeholder="example.com"
         ></textarea>
-        <label for="popup-domain-exceptions">Ausnahmen von übergeordneten Sperren</label>
+        <label for="popup-domain-exceptions" data-i18n="popupParentExceptions">Exceptions to parent blocks</label>
         <textarea
           id="popup-domain-exceptions"
           aria-describedby="popup-domain-help popup-domain-error"
           rows="2"
           placeholder="news.example.com"
         ></textarea>
-        <label for="popup-allowed-domains">Freigabeliste</label>
+        <label for="popup-allowed-domains" data-i18n="popupAllowlist">Allowlist</label>
         <textarea
           id="popup-allowed-domains"
           aria-describedby="popup-domain-help popup-domain-error"
           rows="2"
           placeholder="news.example.com"
         ></textarea>
-        <small id="popup-domain-help"
-          >Die Listen werden über den Button gespeichert. Eine Domain je Zeile. Spezifischere Ausnahmen heben
-          übergeordnete Sperren auf; die Freigabeliste gilt zusätzlich.</small
+        <small id="popup-domain-help" data-i18n="popupDomainHelp"
+          >The lists are saved with the button. One domain per line. More specific exceptions override parent blocks;
+          the allowlist applies additionally.</small
         >
         <p id="popup-domain-error" class="field-error" role="status" hidden></p>
-        <button id="save-domain-rules" class="text-button" type="button">Domainlisten speichern</button>
+        <button id="save-domain-rules" class="text-button" type="button" data-i18n="popupSaveDomainLists">
+          Save domain lists
+        </button>
       </details>
       <p id="popup-status" role="status" class="popup-status"></p>
       <footer class="popup-footer">
-        <span class="privacy-note"><span class="privacy-dot"></span> Lokal zuerst · DeepL optional</span>
-        <nav aria-label="Weitere Informationen">
-          <a href="about.html" target="_blank" class="about-button"><span aria-hidden="true">ⓘ</span> Über LingoLens</a
+        <span class="privacy-note"
+          ><span class="privacy-dot"></span>
+          <span data-i18n="popupPrivacyNote">Local first · DeepL optional</span></span
+        >
+        <nav data-i18n-aria-label="popupMoreInfo" aria-label="More information">
+          <a href="about.html" target="_blank" class="about-button"
+            ><span aria-hidden="true">ⓘ</span> <span data-i18n="popupAbout">About LingoLens</span></a
           ><a href="options.html" target="_blank" class="options-button"
-            >Einstellungen <span aria-hidden="true">↗</span></a
+            ><span data-i18n="popupSettings">Settings</span> <span aria-hidden="true">↗</span></a
           >
         </nav>
       </footer>

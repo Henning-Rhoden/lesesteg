@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "LingoLens - Übersetzen beim Lesen",
-  "version": "1.5.1",
+  "default_locale": "en",
+  "name": "__MSG_appName__",
+  "version": "1.6.0",
   "minimum_chrome_version": "103",
-  "description": "Erkennt fremdsprachige Texte und übersetzt sie auf Wunsch direkt auf der Seite.",
+  "description": "__MSG_appDescription__",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -20,7 +21,7 @@
       "48": "icons/icon48.png"
     },
     "default_popup": "src/popup.html",
-    "default_title": "LingoLens"
+    "default_title": "__MSG_actionTitle__"
   },
   "options_page": "src/options.html",
   "content_scripts": [
@@ -35,7 +36,7 @@
       "suggested_key": {
         "default": "Alt+T"
       },
-      "description": "Markierten Text mit LingoLens übersetzen"
+      "description": "__MSG_commandTranslateSelection__"
     }
   },
   "optional_host_permissions": ["https://api-free.deepl.com/*", "https://api.deepl.com/*"]

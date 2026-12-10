@@ -113,4 +113,4 @@ License.md        Full license text
 
 ## Author & license
 
-Developed by **Henning Rhoden (Henne)**. LingoLens is released under the **GNU General Public License, version 3 (GPL-3.0-only)**; see [License.md](License.md) for the full text. Third-party components and image assets may carry their own rights. The hero image's origin and license have not yet been verified and must be clarified before public release. Operator details and a complete legal privacy notice also require review before publication.
+Developed by **Henning Rhoden (Henne)**. LingoLens is released under the **GNU General Public License, version 3 (GPL-3.0-only)**; see [License.md](License.md) for the full text. Third-party components and image assets may carry their own rights. The hero image is AI-generated; rights in AI-generated output and the generating service's terms must be reviewed before public release. Operator details and a complete legal privacy notice also require review before publication.

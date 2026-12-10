@@ -49,6 +49,6 @@ Die Browser-Regressionen mocken KI- und DeepL-Aufrufe. Sie belegen keine echte M
 
 ## Release-Blocker
 
-- Herkunft und Lizenz des Hero-Bildes sind nicht nachgewiesen.
+- Hero-Bild ist KI-generiert; Rechte an KI-Ausgaben und Nutzungsbedingungen vor Veröffentlichung prüfen.
 - Die Datenschutzinformation ist keine vollständige rechtliche Erklärung; Betreiberangaben fehlen.
 - Echte Chrome-KI- und DeepL-Tests stehen aus.

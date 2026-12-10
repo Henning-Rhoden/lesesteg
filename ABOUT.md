@@ -17,4 +17,4 @@ LingoLens ist eine Chrome-Erweiterung für Übersetzungen im Lesefluss und umfas
 
 Unterstützung hängt von Chrome, Gerät, Website und Sprachpaar ab. Echte Chrome-KI-Modellübersetzungen, echte DeepL-Zugänge und das native Tastenkürzel müssen weiterhin auf geeigneten Geräten geprüft werden. Weitere Details stehen in [README.md](README.md), [README.en.md](README.en.md), [PRIVACY.md](PRIVACY.md) und [TEST_RESULTS.md](TEST_RESULTS.md).
 
-Fremdkomponenten und Bildmaterial können eigenen Rechten unterliegen. Die Herkunft und Lizenz des Hero-Bildes sind nicht nachgewiesen. Eine vollständige rechtliche Datenschutzerklärung und gegebenenfalls erforderliche Betreiberangaben müssen vor öffentlicher Veröffentlichung geklärt werden.
+Fremdkomponenten und Bildmaterial können eigenen Rechten unterliegen. Das Hero-Bild ist KI-generiert; Rechte an KI-Ausgaben und Nutzungsbedingungen sind vor öffentlicher Veröffentlichung zu prüfen. Eine vollständige rechtliche Datenschutzerklärung und gegebenenfalls erforderliche Betreiberangaben müssen ebenfalls vorab geklärt werden.

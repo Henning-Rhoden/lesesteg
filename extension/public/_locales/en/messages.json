@@ -1,8 +1,8 @@
 {
-  "appName": { "message": "LingoLens - Translate while reading" },
+  "appName": { "message": "Lesesteg - Translate while reading" },
   "appDescription": {
     "message": "Detects foreign-language text and translates it on request directly on the page."
   },
-  "actionTitle": { "message": "LingoLens" },
-  "commandTranslateSelection": { "message": "Translate selected text with LingoLens" }
+  "actionTitle": { "message": "Lesesteg" },
+  "commandTranslateSelection": { "message": "Translate selected text with Lesesteg" }
 }

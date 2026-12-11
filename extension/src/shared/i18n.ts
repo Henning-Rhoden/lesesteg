@@ -30,7 +30,7 @@ export function localizeElement(locale: Locale, root: ParentNode): void {
     const textKey = element.dataset.i18n;
     if (textKey && isMessageKey(textKey)) {
       if (element.childElementCount === 0) element.textContent = t(locale, textKey);
-      else console.warn(`LingoLens i18n: text key "${textKey}" is on an element with child elements; skipped.`);
+      else console.warn(`Lesesteg i18n: text key "${textKey}" is on an element with child elements; skipped.`);
     }
     for (const [dataAttribute, attribute] of attributeKeys) {
       const key = element.getAttribute(dataAttribute);

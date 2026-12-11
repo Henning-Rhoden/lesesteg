@@ -1,19 +1,19 @@
 (() => {
-  const STORAGE_KEY = "lingolens-language";
+  const STORAGE_KEY = "lesesteg-language";
   const messages = {
     en: {
-      aboutPageTitle: "About LingoLens and privacy",
+      aboutPageTitle: "About Lesesteg and privacy",
       languageLabel: "Language",
       languageAuto: "Automatic",
       languageGerman: "German",
       languageEnglish: "English",
       aboutBack: "← Home",
-      aboutEyebrow: "ABOUT LINGOLENS",
+      aboutEyebrow: "ABOUT LESESTEG",
       aboutHeroTitle1: "Understand language.",
       aboutHeroTitle2: "Stay in the reading flow.",
       aboutHeroIntro: "A restrained translation aid right where you read.",
       aboutAuthorKicker: "AUTHOR & DEVELOPER",
-      aboutAuthorRole: "LingoLens · Chrome extension",
+      aboutAuthorRole: "Lesesteg · Chrome extension",
       aboutLicenseKicker: "LICENSE",
       aboutLicenseLink: "Full license text",
       aboutFeaturesTitle: "Features",
@@ -29,21 +29,21 @@
       aboutReleaseTitle: "Publication note",
       aboutReleaseText:
         "This technical information is not a complete privacy notice. Operator details and image rights must be checked before public release. The hero image is AI-generated; rights and terms of use must be reviewed.",
-      aboutFooter: "© 2026 Henning Rhoden (Henne) · LingoLens",
+      aboutFooter: "© 2026 Henning Rhoden (Henne) · Lesesteg",
     },
     de: {
-      aboutPageTitle: "Über LingoLens und Datenschutz",
+      aboutPageTitle: "Über Lesesteg und Datenschutz",
       languageLabel: "Sprache",
       languageAuto: "Automatisch",
       languageGerman: "Deutsch",
       languageEnglish: "Englisch",
       aboutBack: "← Zur Startseite",
-      aboutEyebrow: "ÜBER LINGOLENS",
+      aboutEyebrow: "ÜBER LESESTEG",
       aboutHeroTitle1: "Sprache verstehen.",
       aboutHeroTitle2: "Im Lesefluss bleiben.",
       aboutHeroIntro: "Eine zurückhaltende Übersetzungshilfe direkt dort, wo du liest.",
       aboutAuthorKicker: "AUTOR & ENTWICKLER",
-      aboutAuthorRole: "LingoLens · Chrome-Erweiterung",
+      aboutAuthorRole: "Lesesteg · Chrome-Erweiterung",
       aboutLicenseKicker: "LIZENZ",
       aboutLicenseLink: "Vollständiger Lizenztext",
       aboutFeaturesTitle: "Funktionen",
@@ -59,7 +59,7 @@
       aboutReleaseTitle: "Hinweis zur Veröffentlichung",
       aboutReleaseText:
         "Diese technische Information ersetzt keine vollständige Datenschutzerklärung. Rechtlich nötige Betreiberangaben und Bildrechte müssen vor öffentlicher Veröffentlichung geprüft werden. Das Hero-Bild ist KI-generiert; Rechte und Nutzungsbedingungen sind zu prüfen.",
-      aboutFooter: "© 2026 Henning Rhoden (Henne) · LingoLens",
+      aboutFooter: "© 2026 Henning Rhoden (Henne) · Lesesteg",
     },
   };
 

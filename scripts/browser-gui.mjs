@@ -15,7 +15,7 @@ const server = createServer((_, res) => {
   );
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const profile = await mkdtemp(join(tmpdir(), "lingolens-gui-"));
+const profile = await mkdtemp(join(tmpdir(), "lesesteg-gui-"));
 let context;
 try {
   context = await chromium.launchPersistentContext(profile, {
@@ -173,7 +173,7 @@ try {
   assert.equal(await popup.locator(".switch-track").evaluate((e) => getComputedStyle(e).outlineStyle), "solid");
   const page = await context.newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  await page.waitForSelector("#lingolens-overlay");
+  await page.waitForSelector("#lesesteg-overlay");
   await page.locator("#prior").focus();
   await page.evaluate(() => {
     const r = document.createRange();
@@ -190,18 +190,18 @@ try {
   });
   assert.ok(targetTab);
   await options.evaluate((id) => chrome.tabs.sendMessage(id, { type: "SELECTION_SHORTCUT" }), targetTab);
-  await page.locator("#lingolens-overlay >> #selection-card").waitFor({ state: "visible" });
+  await page.locator("#lesesteg-overlay >> #selection-card").waitFor({ state: "visible" });
   assert.equal(
-    await page.evaluate(() => document.querySelector("#lingolens-overlay").shadowRoot.activeElement?.id),
+    await page.evaluate(() => document.querySelector("#lesesteg-overlay").shadowRoot.activeElement?.id),
     "selection-source",
   );
   await page.keyboard.press("Escape");
-  assert.equal(await page.locator("#lingolens-overlay >> #selection-card").isHidden(), true);
+  assert.equal(await page.locator("#lesesteg-overlay >> #selection-card").isHidden(), true);
   assert.equal(await page.evaluate(() => document.activeElement?.id), "prior");
   await page.evaluate(() => document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true })));
-  await page.locator("#lingolens-overlay >> #selection-card").waitFor({ state: "visible" });
+  await page.locator("#lesesteg-overlay >> #selection-card").waitFor({ state: "visible" });
   await page.keyboard.press("Escape");
-  assert.equal(await page.locator("#lingolens-overlay >> #selection-card").isHidden(), true);
+  assert.equal(await page.locator("#lesesteg-overlay >> #selection-card").isHidden(), true);
   // Forced-colors rendering needs a visible border and focus indicator.
   await options.emulateMedia({ forcedColors: "active" });
   await options.locator("#target-mode").focus();

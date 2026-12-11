@@ -1,8 +1,8 @@
-# LingoLens – Chrome-Erweiterung 1.6.1
+# Lesesteg – Chrome-Erweiterung 1.6.1
 
 ## Installation
 
-ZIP entpacken. `chrome://extensions` öffnen, Entwicklermodus aktivieren, **Entpackte Erweiterung laden** wählen und den Ordner mit `manifest.json` auswählen. Bereits geöffnete Websites neu laden. Benötigt Chrome Desktop mit unterstützten Chrome-KI-APIs; Version, Gerät, Sprachpaar und Website können die Verfügbarkeit einschränken.
+ZIP entpacken. `chrome://extensions` öffnen, Entwicklermodus aktivieren, **Entpackte Erweiterung laden** wählen und den Ordner mit `manifest.json` auswählen. Bereits geöffnete Websites neu laden. Beim ersten Installieren öffnet sich eine kurze Erste-Schritte-Seite. Benötigt Chrome Desktop mit unterstützten Chrome-KI-APIs; Version, Gerät, Sprachpaar und Website können die Verfügbarkeit einschränken.
 
 ## Nutzung
 
@@ -26,4 +26,4 @@ Die nativen Chrome-KI-Modelle, ein echter DeepL-Account und das native Shortcut 
 
 ## Autor und Lizenz
 
-Autor und Entwickler: Henning Rhoden (Henne). LingoLens steht unter der GNU GPLv3 (GPL-3.0-only); der vollständige Lizenztext liegt als `License.md` bei. Fremdkomponenten und Bildmaterial können eigenen Rechten unterliegen. Über den About-Button im Popup oder in den Einstellungen findest du Autor, Lizenz und Funktionen.
+Autor und Entwickler: Henning Rhoden (Henne). Lesesteg steht unter der GNU GPLv3 (GPL-3.0-only); der vollständige Lizenztext liegt als `License.md` bei. Fremdkomponenten und Bildmaterial können eigenen Rechten unterliegen. Über den About-Button im Popup oder in den Einstellungen findest du Autor, Lizenz und Funktionen.

@@ -4,7 +4,7 @@ import { de, en, type MessageKey } from "./i18n/messages";
 export type LanguageSetting = "auto" | "de" | "en";
 export type Locale = "de" | "en";
 
-const STORAGE_KEY = "lingolens-language";
+const STORAGE_KEY = "lesesteg-language";
 const MESSAGES = { de, en } as const;
 
 function browserLocale(): Locale {

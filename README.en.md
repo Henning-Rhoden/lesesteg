@@ -1,8 +1,8 @@
-# LingoLens
+# Lesesteg
 
 ### Understand more. Stay in your reading flow.
 
-LingoLens is a Chrome extension for translating text directly on webpages. It combines a calm, polished interface with Chrome's language models, configurable rules, and an optional DeepL fallback.
+Lesesteg is a Chrome extension for translating text directly on webpages. It combines a calm, polished interface with Chrome's language models, configurable rules, and an optional DeepL fallback.
 
 **Author & developer:** Henning Rhoden (Henne)  
 **Version:** 1.6.1 · **License:** [GNU GPLv3](License.md) · **Interface languages:** German and English
@@ -13,9 +13,9 @@ LingoLens is a Chrome extension for translating text directly on webpages. It co
 
 ## A closer look
 
-|                     Popup · light                     |                        About · dark                         |
-| :---------------------------------------------------: | :---------------------------------------------------------: |
-| ![LingoLens popup in light mode](docs/popup-hell.png) | ![LingoLens about page in dark mode](docs/about-dunkel.png) |
+|                    Popup · light                     |                        About · dark                        |
+| :--------------------------------------------------: | :--------------------------------------------------------: |
+| ![Lesesteg popup in light mode](docs/popup-hell.png) | ![Lesesteg about page in dark mode](docs/about-dunkel.png) |
 
 More actual browser screenshots: [dark popup](docs/popup-dunkel.png) · [English popup](docs/popup-hell-en.png) · [settings](docs/einstellungen.png) · [English settings](docs/einstellungen-en.png) · [narrow layout](docs/einstellungen-schmal.png) · [DeepL confirmation](docs/deepl-bestaetigung.png) · [about](docs/about.png) · [English about](docs/about-en.png). Screenshots use a local test page; `127.0.0.1` is not an external service.
 
@@ -28,17 +28,19 @@ More actual browser screenshots: [dark popup](docs/popup-dunkel.png) · [English
 - **Your style:** text color, italics, divider and frame, with light and dark system appearance.
 - **Bilingual interface:** German or English, automatically from the browser language or fixed in settings. The translation target language remains independent.
 - **Optional DeepL:** bring your own API key and confirm each transfer in a separate extension tab. Charges may apply.
-- **About LingoLens:** author, license and feature overview available from the popup and settings.
+- **About Lesesteg:** author, license and feature overview available from the popup and settings.
 
 > The website demo uses a fixed example; it is not a live translation. The extension cannot guarantee support for all websites, frames or language pairs.
 
 ## Installation
 
-1. Extract `LingoLens-Chrome-Extension.zip`. The chosen directory must contain `manifest.json` at its root.
+1. Extract `Lesesteg-Chrome-Extension.zip`. The chosen directory must contain `manifest.json` at its root.
 2. Open `chrome://extensions` in desktop Chrome and enable **Developer mode**.
 3. Choose **Load unpacked** and select the extracted directory.
 4. Reload already-open webpages. Select the target language and display mode in the popup; open settings via the gear icon.
 5. Hover over a longer foreign-language paragraph and click the badge, or select text. The suggested shortcut can be changed at `chrome://extensions/shortcuts`.
+
+On first install, a short getting-started page opens as well.
 
 The built-in Translator API requires a suitable desktop Chrome version 138 or later. Availability still depends on version, device, storage, network access for model downloads, website policies and language pair. Test the native shortcut in your own browser profile.
 
@@ -66,6 +68,8 @@ DeepL is **disabled by default**. To use the optional fallback, enter your own D
 
 **Requirements:** Node.js 20.19+ or 22.12+, npm, and recent Chrome/Chromium for browser tests.
 
+> Branded Google Chrome has ignored the `--load-extension` switch since version 137; the extension is not loaded there and the smoke test times out. Use [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/) or a Chromium build, for example from the Playwright cache at `~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome`, and point `CHROME_PATH` at it.
+
 ```sh
 npm ci
 npm run lint
@@ -76,11 +80,11 @@ npm test
 npm run build
 ```
 
-The build generates `extension/dist`, `LingoLens-Chrome-Extension.zip`, the website download in `public/downloads/`, the landing page in `dist/`, and syncs the deploy snapshot to `website-ready/`. The website uses relative paths and works at the origin root, in a subdirectory, or directly from `dist/index.html`. Running `npm run build:website` alone requires `public/downloads/LingoLens-Chrome-Extension.zip` to exist already; `npm run build` is the full build.
+The build generates `extension/dist`, `Lesesteg-Chrome-Extension.zip`, the website download in `public/downloads/`, the landing page in `dist/`, and syncs the deploy snapshot to `website-ready/`. The website uses relative paths and works at the origin root, in a subdirectory, or directly from `dist/index.html`. Running `npm run build:website` alone requires `public/downloads/Lesesteg-Chrome-Extension.zip` to exist already; `npm run build` is the full build.
 
 If npm blocks esbuild's postinstall: `npm install-scripts approve esbuild`, or run `node node_modules/esbuild/install.js` once.
 
-CI in `.github/workflows/ci.yml` checks linting, formatting, types, tests, build and local documentation links.
+CI in `.github/workflows/ci.yml` checks linting, formatting, types, tests, build and local documentation links. A second job downloads Chrome for Testing (Playwright Chromium) and runs all four browser suites.
 
 ```sh
 # Set the browser path for your environment
@@ -114,4 +118,4 @@ License.md        Full license text
 
 ## Author & license
 
-Developed by **Henning Rhoden (Henne)**. LingoLens is released under the **GNU General Public License, version 3 (GPL-3.0-only)**; see [License.md](License.md) for the full text. Third-party components and image assets may carry their own rights. The hero image is AI-generated; rights in AI-generated output and the generating service's terms must be reviewed before public release. Operator details and a complete legal privacy notice also require review before publication.
+Developed by **Henning Rhoden (Henne)**. Lesesteg is released under the **GNU General Public License, version 3 (GPL-3.0-only)**; see [License.md](License.md) for the full text. Third-party components and image assets may carry their own rights. The hero image is AI-generated; rights in AI-generated output and the generating service's terms must be reviewed before public release. Operator details and a complete legal privacy notice also require review before publication.

@@ -1,8 +1,8 @@
-# LingoLens
+# Lesesteg
 
 ### Versteh mehr. Bleib im Lesefluss.
 
-LingoLens ist eine Chrome-Erweiterung für Übersetzungen direkt auf Webseiten. Sie verbindet eine ruhige, aufgeräumte Oberfläche mit Chrome-Sprachmodellen, individuellen Regeln und einem optionalen DeepL-Fallback.
+Lesesteg ist eine Chrome-Erweiterung für Übersetzungen direkt auf Webseiten. Sie verbindet eine ruhige, aufgeräumte Oberfläche mit Chrome-Sprachmodellen, individuellen Regeln und einem optionalen DeepL-Fallback.
 
 **Autor & Entwickler:** Henning Rhoden (Henne)  
 **Version:** 1.6.1 · **Lizenz:** [GNU GPLv3](License.md) · **Sprachen der Oberfläche:** Deutsch und Englisch
@@ -11,11 +11,11 @@ LingoLens ist eine Chrome-Erweiterung für Übersetzungen direkt auf Webseiten. 
 
 ---
 
-## Ein Blick auf LingoLens
+## Ein Blick auf Lesesteg
 
-|                  Popup · helle Ansicht                   |                 About · dunkle Ansicht                  |
-| :------------------------------------------------------: | :-----------------------------------------------------: |
-| ![LingoLens-Popup im hellen Design](docs/popup-hell.png) | ![About-Seite im dunklen Design](docs/about-dunkel.png) |
+|                  Popup · helle Ansicht                  |                 About · dunkle Ansicht                  |
+| :-----------------------------------------------------: | :-----------------------------------------------------: |
+| ![Lesesteg-Popup im hellen Design](docs/popup-hell.png) | ![About-Seite im dunklen Design](docs/about-dunkel.png) |
 
 Weitere echte Browser-Aufnahmen: [Popup dunkel](docs/popup-dunkel.png) · [Popup englisch](docs/popup-hell-en.png) · [Einstellungen](docs/einstellungen.png) · [Einstellungen englisch](docs/einstellungen-en.png) · [schmale Ansicht](docs/einstellungen-schmal.png) · [DeepL-Bestätigung](docs/deepl-bestaetigung.png) · [About](docs/about.png) · [About englisch](docs/about-en.png). Die Screenshots wurden mit einer lokalen Testseite erstellt; `127.0.0.1` ist kein externer Dienst.
 
@@ -28,17 +28,19 @@ Weitere echte Browser-Aufnahmen: [Popup dunkel](docs/popup-dunkel.png) · [Popup
 - **Dein Stil:** Farbe, Kursiv, Trennlinie und Rahmen; helle und dunkle Systemdarstellung.
 - **Zweisprachige Oberfläche:** Deutsch oder Englisch, automatisch nach Browsersprache oder fest gewählt. Die Zielsprache der Übersetzung bleibt davon unabhängig.
 - **Optional DeepL:** eigener API-Schlüssel und ausdrückliche Bestätigung jedes Versands in einem eigenen Erweiterungs-Tab. Kosten können entstehen.
-- **Über LingoLens:** Autor, Lizenz und Funktionsübersicht direkt aus Popup und Einstellungen erreichbar.
+- **Über Lesesteg:** Autor, Lizenz und Funktionsübersicht direkt aus Popup und Einstellungen erreichbar.
 
 > Die Website-Demo ist ein festes Beispiel und keine Live-Übersetzung. Die Erweiterung garantiert nicht die Unterstützung aller Websites, Frames und Sprachpaare.
 
 ## Installation
 
-1. Das Erweiterungs-ZIP `LingoLens-Chrome-Extension.zip` entpacken. `manifest.json` muss direkt im gewählten Ordner liegen.
+1. Das Erweiterungs-ZIP `Lesesteg-Chrome-Extension.zip` entpacken. `manifest.json` muss direkt im gewählten Ordner liegen.
 2. In Chrome Desktop `chrome://extensions` öffnen und den **Entwicklermodus** aktivieren.
 3. **Entpackte Erweiterung laden** wählen und den entpackten Ordner auswählen.
 4. Bereits geöffnete Webseiten neu laden. Im Popup Zielsprache und Anzeige wählen; über das Zahnrad die Einstellungen öffnen.
 5. Auf einen längeren fremdsprachigen Absatz zeigen und das Badge anklicken – oder Text markieren. Das vorgesehene Tastenkürzel kann unter `chrome://extensions/shortcuts` angepasst werden.
+
+Beim ersten Installieren öffnet sich zusätzlich eine kurze Erste-Schritte-Seite.
 
 Die integrierte Translator-API setzt ein geeignetes Chrome Desktop ab Version 138 voraus. Version, Gerät, Speicherplatz, Netzverbindung für Modelldownloads, Website-Policies und Sprachpaar beeinflussen die Verfügbarkeit. Das native Tastenkürzel sollte im eigenen Browserprofil geprüft werden.
 
@@ -66,6 +68,8 @@ DeepL ist **standardmäßig ausgeschaltet**. Wer den optionalen Fallback nutzen 
 
 **Voraussetzungen:** Node.js 20.19+ oder 22.12+, npm und für Browserprüfungen ein aktuelles Chrome/Chromium.
 
+> Gebrandetes Google Chrome ignoriert seit Version 137 den Schalter `--load-extension`; die Erweiterung wird dort nicht geladen und der Smoke-Test läuft in einen Timeout. Nutze für die Browserprüfungen [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/) oder ein Chromium-Build, etwa aus dem Playwright-Cache unter `~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome`, und setze `CHROME_PATH` entsprechend.
+
 ```sh
 npm ci
 npm run lint
@@ -76,11 +80,11 @@ npm test
 npm run build
 ```
 
-Der Build erstellt `extension/dist`, `LingoLens-Chrome-Extension.zip`, den Website-Download unter `public/downloads/`, die Landingpage in `dist/` und synchronisiert den Deploy-Snapshot nach `website-ready/`. Die Website nutzt relative Pfade und läuft am Ursprungspfad, in einem Unterordner oder direkt aus `dist/index.html`. `npm run build:website` allein setzt voraus, dass `public/downloads/LingoLens-Chrome-Extension.zip` bereits existiert; der vollständige Build ist `npm run build`.
+Der Build erstellt `extension/dist`, `Lesesteg-Chrome-Extension.zip`, den Website-Download unter `public/downloads/`, die Landingpage in `dist/` und synchronisiert den Deploy-Snapshot nach `website-ready/`. Die Website nutzt relative Pfade und läuft am Ursprungspfad, in einem Unterordner oder direkt aus `dist/index.html`. `npm run build:website` allein setzt voraus, dass `public/downloads/Lesesteg-Chrome-Extension.zip` bereits existiert; der vollständige Build ist `npm run build`.
 
 Falls npm den esbuild-Postinstall blockiert: `npm install-scripts approve esbuild` oder einmalig `node node_modules/esbuild/install.js`.
 
-Die CI unter `.github/workflows/ci.yml` prüft Linting, Formatierung, Typen, Tests, Build und lokale Doku-Links.
+Die CI unter `.github/workflows/ci.yml` prüft Linting, Formatierung, Typen, Tests, Build und lokale Doku-Links. Ein zweiter Job lädt Chrome for Testing (Playwright-Chromium) und führt alle vier Browser-Suiten aus.
 
 ```sh
 # Browserpfad für die eigene Umgebung setzen
@@ -114,4 +118,4 @@ License.md        Vollständiger Lizenztext
 
 ## Autor & Lizenz
 
-Entwickelt von **Henning Rhoden (Henne)**. LingoLens steht unter der **GNU General Public License, Version 3 (GPL-3.0-only)**; der vollständige Text steht in [License.md](License.md). Für Fremdkomponenten und Bildmaterial können eigene Rechte gelten. Das Hero-Bild ist KI-generiert; Rechte an KI-Ausgaben und die Nutzungsbedingungen des erzeugenden Dienstes sind vor einer öffentlichen Veröffentlichung zu prüfen. Betreiberangaben und eine vollständige rechtliche Datenschutzerklärung sind ebenfalls vor Veröffentlichung zu prüfen.
+Entwickelt von **Henning Rhoden (Henne)**. Lesesteg steht unter der **GNU General Public License, Version 3 (GPL-3.0-only)**; der vollständige Text steht in [License.md](License.md). Für Fremdkomponenten und Bildmaterial können eigene Rechte gelten. Das Hero-Bild ist KI-generiert; Rechte an KI-Ausgaben und die Nutzungsbedingungen des erzeugenden Dienstes sind vor einer öffentlichen Veröffentlichung zu prüfen. Betreiberangaben und eine vollständige rechtliche Datenschutzerklärung sind ebenfalls vor Veröffentlichung zu prüfen.

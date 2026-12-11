@@ -123,7 +123,7 @@ async function setup({ translator, detector, cloudFallback = false } = {}) {
   await wait();
   function setSettings(patch) {
     Object.assign(current, patch);
-    for (const fn of changeListeners) fn({ lingolensSettings: { newValue: { ...current } } }, "sync");
+    for (const fn of changeListeners) fn({ lesestegSettings: { newValue: { ...current } } }, "sync");
   }
   function select(el) {
     const range = w.document.createRange();
@@ -134,7 +134,7 @@ async function setup({ translator, detector, cloudFallback = false } = {}) {
     w.document.dispatchEvent(new w.MouseEvent("mouseup", { bubbles: true }));
   }
   function ui(id) {
-    return w.document.querySelector("#lingolens-overlay").shadowRoot.querySelector(id);
+    return w.document.querySelector("#lesesteg-overlay").shadowRoot.querySelector(id);
   }
   return { w, dom, ui, calls, IO, setSettings, select, messageListeners };
 }
@@ -220,7 +220,7 @@ test("synthetic page clicks cannot open the DeepL confirmation", async () => {
   await wait();
   x.dom.window.close();
 });
-test("disabling stops observation and blocks an in-flight result", async () => {
+test("disabling blocks an in-flight result and closes the overlay", async () => {
   const pending = deferred();
   const x = await setup({
     translator: { availability: async () => "available", create: async () => ({ translate: () => pending.promise }) },
@@ -232,7 +232,6 @@ test("disabling stops observation and blocks an in-flight result", async () => {
   x.setSettings({ enabled: false });
   pending.resolve("must not appear");
   await wait();
-  assert.equal(x.IO.instance.elements.size, 0);
   assert.equal(x.ui("#selection-card").hidden, true);
   assert.notEqual(x.ui("#selection-result").textContent, "must not appear");
   x.setSettings({ enabled: false });
@@ -267,7 +266,7 @@ test("replacement restoration preserves original display priority on pause", asy
   x.setSettings({ enabled: false });
   assert.equal(p.style.display, "block");
   assert.equal(p.style.getPropertyPriority("display"), "important");
-  assert.equal(x.w.document.querySelectorAll("[data-lingolens-output]").length, 0);
+  assert.equal(x.w.document.querySelectorAll("[data-lesesteg-output]").length, 0);
   x.setSettings({ enabled: false });
   await wait();
   x.dom.window.close();
@@ -276,31 +275,25 @@ test("included source files are present", async () => {
   assert.ok((await readFile("extension/manifest.json", "utf8")).includes("optional_host_permissions"));
 });
 
-test("paused queue with pending detections drains without recursion and can restart", async () => {
-  const gate = deferred();
+test("visible paragraphs are only detected after a real hover", async () => {
   let calls = 0;
   const detector = {
     availability: async () => "available",
     create: async () => ({
       detect: async () => {
         calls++;
-        await gate.promise;
         return [{ detectedLanguage: "en", confidence: 0.9 }];
       },
     }),
   };
   const x = await setup({ detector });
-  const elements = [...x.IO.instance.elements];
-  for (const el of elements) x.IO.instance.fire(el);
-  await wait();
-  assert.ok(calls > 0);
-  x.setSettings({ enabled: false });
-  gate.resolve();
-  await wait();
-  assert.equal(x.IO.instance.elements.size, 0);
-  x.setSettings({ enabled: true });
-  await wait();
-  assert.ok(x.IO.instance.elements.size > 0);
+  await wait(60);
+  assert.equal(calls, 0, "no paragraph may be detected before interaction");
+  const a = x.w.document.querySelector("#a");
+  a.dispatchEvent(new x.w.MouseEvent("pointerover", { bubbles: true }));
+  await wait(350);
+  assert.equal(calls, 1);
+  assert.equal(x.ui("#translate-badge").hidden, false);
   x.setSettings({ enabled: false });
   await wait();
   x.dom.window.close();
@@ -438,10 +431,10 @@ test("removed translated nodes are cleaned up instead of leaving orphan output",
   await wait(350);
   x.ui("#translate-badge").click();
   await wait();
-  assert.equal(x.w.document.querySelectorAll("[data-lingolens-output]").length, 1);
+  assert.equal(x.w.document.querySelectorAll("[data-lesesteg-output]").length, 1);
   p.remove();
   await wait();
-  assert.equal(x.w.document.querySelectorAll("[data-lingolens-output]").length, 0);
+  assert.equal(x.w.document.querySelectorAll("[data-lesesteg-output]").length, 0);
   x.setSettings({ enabled: false });
   await wait();
   x.dom.window.close();
@@ -454,7 +447,7 @@ test("restore resets the interaction so the same paragraph can be hovered immedi
   await wait(350);
   x.ui("#translate-badge").click();
   await wait();
-  x.w.document.querySelector("[data-lingolens-output]").shadowRoot.querySelector("#restore").click();
+  x.w.document.querySelector("[data-lesesteg-output]").shadowRoot.querySelector("#restore").click();
   p.dispatchEvent(new x.w.MouseEvent("pointerover", { bubbles: true }));
   await wait(350);
   assert.equal(x.ui("#translate-badge").hidden, false);
@@ -504,7 +497,7 @@ test("translation frame setting is applied to generated output", async () => {
   x.ui("#translate-badge").click();
   await wait();
   assert.equal(
-    x.w.document.querySelector("[data-lingolens-output]").shadowRoot.querySelector("#translation").dataset.frame,
+    x.w.document.querySelector("[data-lesesteg-output]").shadowRoot.querySelector("#translation").dataset.frame,
     "true",
   );
   x.setSettings({ enabled: false });
@@ -520,7 +513,7 @@ test("translation color keeps contrast on light and dark page backgrounds", asyn
   await wait(350);
   x.ui("#translate-badge").click();
   await wait();
-  const translation = x.w.document.querySelector("[data-lingolens-output]").shadowRoot.querySelector("#translation");
+  const translation = x.w.document.querySelector("[data-lesesteg-output]").shadowRoot.querySelector("#translation");
   assert.ok(contrastRatio(translation.style.getPropertyValue("--translation-color"), "#ffffff") >= 4.5);
   x.w.document.body.style.backgroundColor = "#111111";
   x.setSettings({ appearance: { ...DEFAULT_SETTINGS.appearance, italic: true } });
@@ -575,7 +568,7 @@ test("removing replacement output restores the original display and priority", a
   x.ui("#translate-badge").click();
   await wait();
   assert.equal(p.style.display, "none");
-  x.w.document.querySelector("[data-lingolens-output]").remove();
+  x.w.document.querySelector("[data-lesesteg-output]").remove();
   await wait();
   assert.equal(p.style.display, "block");
   assert.equal(p.style.getPropertyPriority("display"), "important");

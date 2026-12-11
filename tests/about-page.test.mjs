@@ -37,7 +37,7 @@ test("about page translates every marked element in both languages", () => {
     }
   }
   choose(dom, "de");
-  assert.equal(document.querySelector(".eyebrow").textContent, "ÜBER LINGOLENS");
+  assert.equal(document.querySelector(".eyebrow").textContent, "ÜBER LESESTEG");
   dom.window.close();
 });
 

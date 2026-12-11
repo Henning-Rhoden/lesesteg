@@ -10,7 +10,7 @@ const options = await readFile("extension/src/options.html", "utf8");
 test("version is consistent across package, manifest and extension pages", () => {
   assert.equal(manifest.version, packageJson.version);
   assert.ok(about.includes(`VERSION ${packageJson.version}`));
-  assert.ok(options.includes(`LingoLens ${packageJson.version}`));
+  assert.ok(options.includes(`Lesesteg ${packageJson.version}`));
 });
 
 test("release documentation exists", async () => {

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lesesteg - Getting started</title>
+  </head>
+  <body>
+    <main class="welcome-shell">
+      <header class="welcome-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 3.5a12.5 12.5 0 1 0 0 25 12.5 12.5 0 0 0 0-25Z" />
+            <path
+              d="M5.8 12.2h20.4M5.8 19.8h20.4M16 3.7c3.1 3.2 4.7 7.3 4.7 12.3s-1.6 9.1-4.7 12.3C12.9 25.1 11.3 21 11.3 16s1.6-9.1 4.7-12.3Z"
+            />
+            <path d="m22.5 23.5 5.2 5.2" />
+          </svg>
+        </span>
+        <span>Lesesteg</span>
+      </header>
+
+      <section class="welcome-hero">
+        <p class="welcome-kicker" data-i18n="welcomeKicker">WELCOME</p>
+        <h1 data-i18n="welcomeTitle">Translate without leaving the page.</h1>
+        <p class="welcome-intro" data-i18n="welcomeIntro">
+          Lesesteg reads locally by default. Everything below works without an account.
+        </p>
+      </section>
+
+      <ol class="welcome-steps">
+        <li>
+          <span class="step-number" aria-hidden="true">01</span>
+          <h2 data-i18n="welcomeStepHoverTitle">Hover over a paragraph</h2>
+          <p data-i18n="welcomeStepHoverText">
+            A small badge appears when Lesesteg recognises a foreign language. Click it to translate right below the
+            original.
+          </p>
+        </li>
+        <li>
+          <span class="step-number" aria-hidden="true">02</span>
+          <h2 data-i18n="welcomeStepSelectionTitle">Select text or press Alt+T</h2>
+          <p data-i18n="welcomeStepSelectionText">
+            For shorter passages, select at least 24 characters. The shortcut opens the card and focuses the language
+            choice.
+          </p>
+        </li>
+        <li>
+          <span class="step-number" aria-hidden="true">03</span>
+          <h2 data-i18n="welcomeStepPrivacyTitle">Local first, cloud only on request</h2>
+          <p data-i18n="welcomeStepPrivacyText">
+            Chrome translates on your device where available. DeepL is off by default, and every transfer needs explicit
+            confirmation in a separate tab.
+          </p>
+        </li>
+      </ol>
+
+      <p class="welcome-note" data-i18n="welcomeNote">
+        Local translation needs a recent Chrome Desktop (138 or newer). Some language pairs, devices and websites may be
+        unsupported.
+      </p>
+
+      <div class="welcome-actions">
+        <a class="welcome-primary" href="options.html" data-i18n="welcomeOpenSettings">Open settings</a>
+        <button class="welcome-secondary" id="start" type="button" data-i18n="welcomeStart">Start reading</button>
+      </div>
+    </main>
+    <script type="module" src="./welcome.ts"></script>
+  </body>
+</html>

@@ -5,7 +5,7 @@ const source = resolve("dist");
 const target = resolve("website-ready");
 const staging = resolve("website-ready.tmp");
 
-for (const file of ["index.html", "about.html", "about.js", "downloads/LingoLens-Chrome-Extension.zip"]) {
+for (const file of ["index.html", "about.html", "about.js", "downloads/Lesesteg-Chrome-Extension.zip"]) {
   await access(resolve(source, file)).catch(() => {
     throw new Error(`Website build is incomplete: dist/${file} is missing. Run npm run build.`);
   });

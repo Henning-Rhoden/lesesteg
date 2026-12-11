@@ -1,6 +1,6 @@
-# Über LingoLens
+# Über Lesesteg
 
-LingoLens ist eine Chrome-Erweiterung für Übersetzungen im Lesefluss und umfasst eine eigenständige Produktseite. Die Erweiterung nutzt standardmäßig Chrome-Modelle, soweit sie verfügbar sind; ein optionaler DeepL-Fallback erfordert einen eigenen Schlüssel und eine Bestätigung je Versand.
+Lesesteg ist eine Chrome-Erweiterung für Übersetzungen im Lesefluss und umfasst eine eigenständige Produktseite. Die Erweiterung nutzt standardmäßig Chrome-Modelle, soweit sie verfügbar sind; ein optionaler DeepL-Fallback erfordert einen eigenen Schlüssel und eine Bestätigung je Versand.
 
 **Autor und Entwickler:** Henning Rhoden (Henne)  
 **Version:** 1.6.1  

@@ -25,7 +25,7 @@ if (!builtManifest.default_locale || !files[`_locales/${builtManifest.default_lo
 }
 files["README.md"] = new Uint8Array(await readFile("extension/README.md"));
 await mkdir("public/downloads", { recursive: true });
-const path = "public/downloads/LingoLens-Chrome-Extension.zip";
+const path = "public/downloads/Lesesteg-Chrome-Extension.zip";
 await writeFile(path, zipSync(files, { level: 9 }));
-await copyFile(path, "LingoLens-Chrome-Extension.zip");
+await copyFile(path, "Lesesteg-Chrome-Extension.zip");
 console.log(`Extension ZIP created: ${path}`);

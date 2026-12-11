@@ -82,8 +82,8 @@ const SKIP_SELECTOR = [
   "style",
   "noscript",
   "svg",
-  "[data-lingolens-ui]",
-  "#lingolens-overlay",
+  "[data-lesesteg-ui]",
+  "#lesesteg-overlay",
 ].join(",");
 
 const detectorApi = (globalThis as typeof globalThis & { LanguageDetector?: DetectorAPI }).LanguageDetector;
@@ -100,8 +100,6 @@ const AVAILABILITY_TIMEOUT_MS = 8_000;
 const DETECTION_TIMEOUT_MS = 8_000;
 const AVAILABILITY_RETRY_MS = 15_000;
 const pairAvailabilityPending = new Map<string, Promise<string>>();
-let candidateRegistry = new WeakSet<HTMLElement>();
-const queuedElements = new WeakSet<HTMLElement>();
 const outputRegistry = new Map<HTMLElement, HTMLElement>();
 const originalDisplay = new WeakMap<HTMLElement, { value: string; priority: string }>();
 
@@ -125,9 +123,6 @@ let pendingCloud:
   { id: string; valid: () => boolean; complete: (text?: string, error?: string) => void; timer: number } | undefined;
 let lastDetectorAvailability: string | undefined;
 let observationVersion = 0;
-
-const detectorQueue: HTMLElement[] = [];
-let detectorJobs = 0;
 
 function cleanForAnalysis(text: string): string {
   return text
@@ -723,7 +718,7 @@ function isCandidateEligible(element: HTMLElement): boolean {
   if (!element.isConnected || element.closest(SKIP_SELECTOR)) return false;
   if (element.isContentEditable || element.hasAttribute("hidden")) return false;
   if (element.getAttribute("aria-hidden") === "true") return false;
-  if (element.closest("[data-lingolens-output]") || element.querySelector(SKIP_SELECTOR)) return false;
+  if (element.closest("[data-lesesteg-output]") || element.querySelector(SKIP_SELECTOR)) return false;
 
   const text = element.innerText?.trim() ?? "";
   if (text.length < 24 || text.length > 2400) return false;
@@ -732,59 +727,9 @@ function isCandidateEligible(element: HTMLElement): boolean {
   return clean.length >= 20 && letters >= 16;
 }
 
-function queueElement(element: HTMLElement): void {
-  if (!isActive() || queuedElements.has(element)) return;
-  queuedElements.add(element);
-  detectorQueue.push(element);
-  void runDetectorQueue();
-}
-
-async function runDetectorQueue(): Promise<void> {
-  if (detectorJobs >= 2 || !isActive()) return;
-  detectorJobs += 1;
-  try {
-    while (detectorQueue.length && isActive()) {
-      const element = detectorQueue.shift();
-      if (!element) continue;
-      queuedElements.delete(element);
-      if (!isCandidateEligible(element)) continue;
-      await detectText(element.innerText);
-    }
-  } finally {
-    detectorJobs -= 1;
-    if (detectorQueue.length && detectorJobs < 2 && isActive()) void runDetectorQueue();
-  }
-}
-
-const observer = new IntersectionObserver(
-  (entries) => {
-    if (!isActive()) return;
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      observer.unobserve(entry.target);
-      queueElement(entry.target as HTMLElement);
-    }
-  },
-  { rootMargin: "180px 0px", threshold: 0.01 },
-);
-
-function registerElement(element: HTMLElement): void {
-  if (candidateRegistry.has(element) || !element.matches(CANDIDATE_SELECTOR)) return;
-  if (element.closest(SKIP_SELECTOR) || element.closest("[data-lingolens-output]")) return;
-  candidateRegistry.add(element);
-  observer.observe(element);
-}
-
-function registerTree(root: ParentNode): void {
-  if (root instanceof HTMLElement) registerElement(root);
-  for (const candidate of root.querySelectorAll<HTMLElement>(CANDIDATE_SELECTOR)) {
-    registerElement(candidate);
-  }
-}
-
 const host = document.createElement("div");
-host.id = "lingolens-overlay";
-host.dataset.lingolensUi = "true";
+host.id = "lesesteg-overlay";
+host.dataset.lesestegUi = "true";
 host.style.setProperty("all", "initial", "important");
 host.style.setProperty("position", "fixed", "important");
 host.style.setProperty("inset", "0", "important");
@@ -834,8 +779,8 @@ shadow.innerHTML = `
     <span class="languages"><span id="source-language">EN</span><span class="arrow">→</span><span id="target-language">DE</span></span>
     <span class="action" id="badge-action">Translate</span>
   </button>
-  <section class="selection-card" id="selection-card" data-i18n-aria-label="selectionCardAria" aria-label="Translate selected text" hidden>
-    <header class="selection-head"><span>LingoLens</span><button class="close" id="close-card" type="button" data-i18n-aria-label="close" aria-label="Close">×</button></header>
+  <section class="selection-card" id="selection-card" role="dialog" data-i18n-aria-label="selectionCardAria" aria-label="Translate selected text" hidden>
+    <header class="selection-head"><span>Lesesteg</span><button class="close" id="close-card" type="button" data-i18n-aria-label="close" aria-label="Close">×</button></header>
     <div class="selection-original" id="selection-original"></div>
     <div class="selection-status" id="selection-status" role="status"></div>
     <label for="selection-source" class="selection-status" data-i18n="selectionSourceLabel">Source language (optional)</label>
@@ -1151,7 +1096,7 @@ function showTranslationOutput(
   let output = outputRegistry.get(target);
   if (!output) {
     output = document.createElement("div");
-    output.dataset.lingolensOutput = "true";
+    output.dataset.lesestegOutput = "true";
     output.style.setProperty("display", "block", "important");
     output.style.setProperty("position", "relative", "important");
     output.style.setProperty("z-index", "1", "important");
@@ -1500,6 +1445,14 @@ shadow.addEventListener("keydown", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && activeSelection && !event.composedPath().includes(host)) closeSelection();
 });
+document.addEventListener(
+  "pointerdown",
+  (event) => {
+    if (selectionCard.hidden || event.composedPath().includes(host)) return;
+    closeSelection();
+  },
+  true,
+);
 
 host.addEventListener("pointerenter", () => {
   window.clearTimeout(hideTimer);
@@ -1668,28 +1621,22 @@ const mutationObserver = new MutationObserver((records) => {
   }
   for (const record of records) {
     const element = record.target instanceof Element ? record.target : record.target.parentElement;
-    if (element?.closest("#lingolens-overlay, [data-lingolens-ui], [data-lingolens-output]")) continue;
+    if (element?.closest("#lesesteg-overlay, [data-lesesteg-ui], [data-lesesteg-output]")) continue;
     for (const node of record.addedNodes) {
       if (
         node instanceof HTMLElement &&
-        (node.id === "lingolens-overlay" || node.dataset.lingolensUi || node.dataset.lingolensOutput)
+        (node.id === "lesesteg-overlay" || node.dataset.lesestegUi || node.dataset.lesestegOutput)
       )
         continue;
-      if (node instanceof HTMLElement) registerTree(node);
     }
     const parent = element?.closest<HTMLElement>(CANDIDATE_SELECTOR);
-    if (parent && !parent.dataset.lingolensOutput) {
-      if (outputRegistry.has(parent)) restoreOutput(parent);
-      observer.unobserve(parent);
-      observer.observe(parent);
-    }
+    if (parent && !parent.dataset.lesestegOutput && outputRegistry.has(parent)) restoreOutput(parent);
   }
 });
 
 function startObserving(): void {
   if (isObserving || !isActive() || !document.body) return;
   isObserving = true;
-  registerTree(document.body);
   mutationObserver.observe(document.body, { childList: true, characterData: true, subtree: true });
 }
 
@@ -1698,7 +1645,6 @@ function stopObserving(): void {
   observationVersion += 1;
   interactionVersion += 1;
   mutationObserver.disconnect();
-  observer.disconnect();
   detectorController?.abort();
   detectorController = undefined;
   detectorPromise = undefined;
@@ -1708,9 +1654,6 @@ function stopObserving(): void {
   translatorInstances.clear();
   operationControllers.clear();
   pairAvailability.clear();
-  candidateRegistry = new WeakSet<HTMLElement>();
-  for (const item of detectorQueue) queuedElements.delete(item);
-  detectorQueue.length = 0;
   window.clearTimeout(hoverTimer);
   window.clearTimeout(hideTimer);
   window.clearTimeout(noticeTimer);

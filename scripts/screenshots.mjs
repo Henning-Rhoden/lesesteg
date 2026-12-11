@@ -18,7 +18,7 @@ const server = createServer((_req, res) => {
   );
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const profile = await mkdtemp(join(tmpdir(), "lingolens-screens-"));
+const profile = await mkdtemp(join(tmpdir(), "lesesteg-screens-"));
 let context;
 try {
   context = await chromium.launchPersistentContext(profile, {
@@ -32,13 +32,13 @@ try {
   const worker = context.serviceWorkers()[0] || (await context.waitForEvent("serviceworker"));
   const id = new URL(worker.url()).host;
   await worker.evaluate(async () => {
-    const key = "lingolensSettings";
+    const key = "lesestegSettings";
     const stored = (await chrome.storage.sync.get(key))[key] ?? {};
     await chrome.storage.sync.set({ [key]: { ...stored, interfaceLanguage: "de" } });
   });
   const site = await context.newPage();
   await site.goto(`http://127.0.0.1:${server.address().port}/`);
-  await site.waitForSelector("#lingolens-overlay");
+  await site.waitForSelector("#lesesteg-overlay");
   const cdp = await context.newCDPSession(site);
   await worker.evaluate(() => chrome.action.openPopup());
   let target;

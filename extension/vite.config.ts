@@ -7,6 +7,8 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
-    rollupOptions: { input: { confirmation: "src/confirm.html", about: "src/about.html" } },
+    rollupOptions: {
+      input: { confirmation: "src/confirm.html", about: "src/about.html", welcome: "src/welcome.html" },
+    },
   },
 });

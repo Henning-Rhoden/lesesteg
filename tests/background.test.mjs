@@ -107,7 +107,7 @@ test("serial updates preserve independent concurrent settings", async () => {
     x.send({ type: "PATCH_SETTINGS", patch: { appearance: { italic: true } } }),
     x.send({ type: "PATCH_SETTINGS", patch: { appearance: { divider: false } } }),
   ]);
-  const s = x.getStore().lingolensSettings;
+  const s = x.getStore().lesestegSettings;
   assert.equal(s.enabled, false);
   assert.equal(s.targetLanguage, "fr");
   assert.equal(s.appearance.italic, true);
@@ -178,5 +178,5 @@ test("stale list edits are rejected instead of overwriting a concurrent update",
     expected: { blockedDomains: [] },
   });
   assert.equal(conflict.errorCode, "errorSettingsChanged");
-  assert.deepEqual(Array.from(x.getStore().lingolensSettings.blockedDomains), ["example.com"]);
+  assert.deepEqual(Array.from(x.getStore().lesestegSettings.blockedDomains), ["example.com"]);
 });

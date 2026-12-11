@@ -1,5 +1,13 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- Umbenennung des Projekts auf Lesesteg in Manifest, Oberfläche, Storage-Key, ZIP und Dokumentation.
+- Willkommensseite beim ersten Installieren mit drei Schritten, Einstellungs-Link und „Loslesen“.
+- Auswahlkarte ist jetzt ein Dialog und schließt bei einem Klick außerhalb.
+- Spracherkennung läuft erst bei Hover, Fokus, Auswahl oder Tastenkürzel statt vorab für alle sichtbaren Absätze.
+- CI führt die vier Browser-Suiten mit Chrome for Testing aus; Lockfile verweist nur noch auf `registry.npmjs.org`.
+
 ## 1.6.1 – Sprach- und Doku-Feinschliff
 
 - Deutsche Formulierung der Übersetzungsaktion korrigiert.

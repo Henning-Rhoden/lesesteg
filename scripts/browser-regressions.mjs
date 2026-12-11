@@ -59,7 +59,7 @@ try {
   cdp.on("Runtime.executionContextCreated", (e) => contexts.push(e.context));
   await cdp.send("Runtime.enable");
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  await page.waitForSelector("#lingolens-overlay");
+  await page.waitForSelector("#lesesteg-overlay");
   const world = contexts.find((x) => x.origin === `chrome-extension://${id}`);
   assert.ok(world);
   await requireChromeAi(cdp, world.id);
@@ -81,11 +81,11 @@ try {
   await page.waitForTimeout(200);
   const paragraph = page.locator("#sample"),
     span = page.locator("#nested"),
-    badge = page.locator("#lingolens-overlay >> #translate-badge");
+    badge = page.locator("#lesesteg-overlay >> #translate-badge");
   const waitBadge = () =>
     page.waitForFunction(
       () => {
-        const e = document.querySelector("#lingolens-overlay")?.shadowRoot?.querySelector("#translate-badge");
+        const e = document.querySelector("#lesesteg-overlay")?.shadowRoot?.querySelector("#translate-badge");
         return e && !e.hidden && e.dataset.visible === "true";
       },
       null,
@@ -98,13 +98,13 @@ try {
   await page.mouse.move(b.x + 5, b.y + 5);
   await waitBadge();
   await badge.click();
-  await page.waitForSelector("[data-lingolens-output]");
-  assert.match(await page.locator("[data-lingolens-output] >> #text").textContent(), /^MOCK:/);
-  await page.locator("[data-lingolens-output] >> #restore").click();
+  await page.waitForSelector("[data-lesesteg-output]");
+  assert.match(await page.locator("[data-lesesteg-output] >> #text").textContent(), /^MOCK:/);
+  await page.locator("[data-lesesteg-output] >> #restore").click();
   await paragraph.hover();
   await waitBadge();
   await badge.click();
-  await page.waitForSelector("[data-lingolens-output]");
+  await page.waitForSelector("[data-lesesteg-output]");
   assert.equal(
     (
       await cdp.send("Runtime.evaluate", {
@@ -126,13 +126,13 @@ try {
   await paragraph.hover();
   await waitBadge();
   await badge.click();
-  await page.waitForSelector("[data-lingolens-output]");
+  await page.waitForSelector("[data-lesesteg-output]");
   assert.deepEqual(
     await paragraph.evaluate((e) => [e.style.getPropertyValue("display"), e.style.getPropertyPriority("display")]),
     ["none", "important"],
   );
-  assert.equal(await page.locator("[data-lingolens-output] >> #translation").getAttribute("data-frame"), "true");
-  const translation = page.locator("[data-lingolens-output] >> #translation");
+  assert.equal(await page.locator("[data-lesesteg-output] >> #translation").getAttribute("data-frame"), "true");
+  const translation = page.locator("[data-lesesteg-output] >> #translation");
   await page.emulateMedia({ colorScheme: "dark" });
   await page.waitForTimeout(100);
   assert.ok(contrastRatio(await translation.evaluate((e) => getComputedStyle(e).color), "#ffffff") >= 4.5);
@@ -147,7 +147,7 @@ try {
   await page.evaluate(() => {
     document.body.style.backgroundColor = "";
   });
-  await page.locator("[data-lingolens-output] >> #restore").click();
+  await page.locator("[data-lesesteg-output] >> #restore").click();
   assert.deepEqual(
     await paragraph.evaluate((e) => [e.style.getPropertyValue("display"), e.style.getPropertyPriority("display")]),
     ["block", "important"],
@@ -163,16 +163,19 @@ try {
     s.addRange(r);
     document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
   });
-  await page.locator("#lingolens-overlay >> #selection-card").waitFor({ state: "visible" });
-  const sourceSelectStyle = await page.locator("#lingolens-overlay >> #selection-source").evaluate((element) => {
+  await page.locator("#lesesteg-overlay >> #selection-card").waitFor({ state: "visible" });
+  const sourceSelectStyle = await page.locator("#lesesteg-overlay >> #selection-source").evaluate((element) => {
     const style = getComputedStyle(element);
     return [style.color, style.backgroundColor];
   });
   assert.notEqual(sourceSelectStyle[1], "rgba(0, 0, 0, 0)");
   assert.ok(contrastRatio(sourceSelectStyle[0], sourceSelectStyle[1]) >= 4.5);
-  await page.locator("#lingolens-overlay >> #selection-source").selectOption("en");
-  assert.equal(await page.locator("#lingolens-overlay >> #selection-action").isDisabled(), true);
-  assert.match(await page.locator("#lingolens-overlay >> #selection-status").textContent(), /ausgeschlossen/);
+  await page.locator("#lesesteg-overlay >> #selection-source").selectOption("en");
+  assert.equal(await page.locator("#lesesteg-overlay >> #selection-action").isDisabled(), true);
+  assert.match(await page.locator("#lesesteg-overlay >> #selection-status").textContent(), /ausgeschlossen/);
+  assert.equal(await page.locator("#lesesteg-overlay >> #selection-card").getAttribute("role"), "dialog");
+  await page.mouse.click(5, 5);
+  await page.locator("#lesesteg-overlay >> #selection-card").waitFor({ state: "hidden" });
   const toggled = await options.evaluate(async () => {
     await chrome.runtime.sendMessage({
       type: "PATCH_SETTINGS",
@@ -188,7 +191,7 @@ try {
   await popup.locator("#popup-blocked-domains").fill("example.org");
   await popup.locator("#save-domain-rules").click();
   await popup.waitForFunction(async () =>
-    (await chrome.storage.sync.get("lingolensSettings")).lingolensSettings.blockedDomains.includes("example.org"),
+    (await chrome.storage.sync.get("lesestegSettings")).lesestegSettings.blockedDomains.includes("example.org"),
   );
   console.log(
     "Browser regression: nested hover, mocked inline/replace/cache/restore/frame, excluded manual language, subdomain safety and popup lists passed.",

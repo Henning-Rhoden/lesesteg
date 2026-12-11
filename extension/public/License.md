@@ -2,7 +2,7 @@
 
 Copyright © 2026 Henning Rhoden (Henne).
 
-LingoLens is distributed under the GNU General Public License, version 3 only (GPL-3.0-only). Third-party assets and dependencies may have their own rights and licenses.
+Lesesteg is distributed under the GNU General Public License, version 3 only (GPL-3.0-only). Third-party assets and dependencies may have their own rights and licenses.
 
 ```text
                     GNU GENERAL PUBLIC LICENSE

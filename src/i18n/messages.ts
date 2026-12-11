@@ -3,10 +3,10 @@ export const en = {
   languageAuto: "Automatic",
   languageGerman: "German",
   languageEnglish: "English",
-  pageTitle: "LingoLens - Understand any feed",
+  pageTitle: "Lesesteg - Understand any feed",
   pageDescription:
-    "LingoLens translates foreign-language posts while you read. Local by default, with optional confirmed DeepL transfer.",
-  headerHomeAria: "LingoLens home",
+    "Lesesteg translates foreign-language posts while you read. Local by default, with optional confirmed DeepL transfer.",
+  headerHomeAria: "Lesesteg home",
   mainNavAria: "Main navigation",
   navHowItWorks: "How it works",
   navPrivacy: "Privacy",
@@ -27,7 +27,7 @@ export const en = {
   translationPrompt: "The translation appears here, right below the original.",
   translationResult:
     "It is true: travelling changes the way you see the world. Every place has something new to teach you.",
-  translationLabel: "LINGOLENS · ES → EN",
+  translationLabel: "LESESTEG · ES → EN",
   badgeLanguages: "ES → EN",
   badgeTranslate: "Translate",
   badgeOriginal: "Original",
@@ -38,10 +38,10 @@ export const en = {
   privacyEyebrow: "02 / STAY PRIVATE",
   privacyTitle: "Your texts. Your choice.",
   privacyText:
-    "LingoLens uses local Chrome models by default. The optional DeepL fallback is enabled by you; before every transfer you explicitly confirm sending that text.",
+    "Lesesteg uses local Chrome models by default. The optional DeepL fallback is enabled by you; before every transfer you explicitly confirm sending that text.",
   detailsEyebrow: "03 / SMALL HELPER, BIG WORLD",
   detailsTitle: "Made for the moment you want to keep reading.",
-  detailsIntro: "You decide what gets translated. LingoLens stays in the background otherwise.",
+  detailsIntro: "You decide what gets translated. Lesesteg stays in the background otherwise.",
   detail1Title: "Detects – with caveats",
   detail1Text:
     "Chrome language detection with a threshold; a simple local heuristic when needed. Code areas and input fields are skipped where possible.",
@@ -74,10 +74,10 @@ export const de: Record<MessageKey, string> = {
   languageAuto: "Automatisch",
   languageGerman: "Deutsch",
   languageEnglish: "Englisch",
-  pageTitle: "LingoLens - Versteh jeden Feed",
+  pageTitle: "Lesesteg - Versteh jeden Feed",
   pageDescription:
-    "LingoLens übersetzt fremdsprachige Posts direkt beim Lesen. Standardmäßig lokal, optional mit bestätigtem DeepL-Versand.",
-  headerHomeAria: "LingoLens Startseite",
+    "Lesesteg übersetzt fremdsprachige Posts direkt beim Lesen. Standardmäßig lokal, optional mit bestätigtem DeepL-Versand.",
+  headerHomeAria: "Lesesteg Startseite",
   mainNavAria: "Hauptnavigation",
   navHowItWorks: "So funktioniert's",
   navPrivacy: "Datenschutz",
@@ -98,7 +98,7 @@ export const de: Record<MessageKey, string> = {
   translationPrompt: "Die Übersetzung erscheint hier, direkt unter dem Original.",
   translationResult:
     "Es stimmt wirklich: Reisen verändert die Art, wie du die Welt siehst. Jeder Ort hat etwas Neues zu erzählen.",
-  translationLabel: "LINGOLENS · ES → DE",
+  translationLabel: "LESESTEG · ES → DE",
   badgeLanguages: "ES → DE",
   badgeTranslate: "Übersetzen",
   badgeOriginal: "Original",
@@ -109,10 +109,10 @@ export const de: Record<MessageKey, string> = {
   privacyEyebrow: "02 / PRIVAT BLEIBEN",
   privacyTitle: "Deine Texte. Deine Entscheidung.",
   privacyText:
-    "Standardmäßig nutzt LingoLens lokale Chrome-Modelle. Den optionalen DeepL-Fallback aktivierst du selbst; vor jeder Übertragung bestätigst du ausdrücklich den Versand des jeweiligen Textes.",
+    "Standardmäßig nutzt Lesesteg lokale Chrome-Modelle. Den optionalen DeepL-Fallback aktivierst du selbst; vor jeder Übertragung bestätigst du ausdrücklich den Versand des jeweiligen Textes.",
   detailsEyebrow: "03 / KLEINER HELFER, GROSSE WELT",
   detailsTitle: "Gemacht für den Moment, in dem du weiterlesen willst.",
-  detailsIntro: "Du bestimmst, was übersetzt wird. LingoLens hält sich sonst im Hintergrund.",
+  detailsIntro: "Du bestimmst, was übersetzt wird. Lesesteg hält sich sonst im Hintergrund.",
   detail1Title: "Erkennt – mit Vorbehalt",
   detail1Text:
     "Chrome-Spracherkennung mit Schwelle; bei Bedarf eine einfache lokale Heuristik. Codebereiche und Eingabefelder werden möglichst ausgelassen.",

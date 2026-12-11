@@ -3,7 +3,7 @@ import { ArrowDownToLine, ArrowRight, ArrowUpRight, ChevronDown, Globe2, Languag
 import { useState } from "react";
 import { useLanguage, type LanguageSetting } from "./i18n";
 
-const downloadPath = "./downloads/LingoLens-Chrome-Extension.zip";
+const downloadPath = "./downloads/Lesesteg-Chrome-Extension.zip";
 
 function LensMark({ className = "" }: { className?: string }) {
   return (
@@ -25,7 +25,7 @@ function App() {
         <section className="hero" id="start">
           <motion.img
             className="hero-image"
-            src="./images/lingolens-reading-context.jpg"
+            src="./images/lesesteg-reading-context.jpg"
             alt={t("heroImageAlt")}
             initial={{ scale: 1.045 }}
             animate={{ scale: 1 }}
@@ -38,7 +38,7 @@ function App() {
               <span className="header-mark">
                 <LensMark />
               </span>
-              <span>LingoLens</span>
+              <span>Lesesteg</span>
             </a>
             <nav className="main-nav" aria-label={t("mainNavAria")}>
               <a href="#demo">{t("navHowItWorks")}</a>
@@ -69,7 +69,7 @@ function App() {
               transition={{ duration: 0.78, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
             >
               <h1 className="hero-brand">
-                LingoLens<span className="brand-period">.</span>
+                Lesesteg<span className="brand-period">.</span>
               </h1>
               <p className="hero-headline">{t("heroHeadline")}</p>
               <p className="hero-description">{t("heroDescription")}</p>
@@ -296,7 +296,7 @@ function App() {
             <span className="footer-mark">
               <LensMark />
             </span>
-            LingoLens
+            Lesesteg
           </a>
           <p>{t("footerCopyright")}</p>
           <div className="footer-links">

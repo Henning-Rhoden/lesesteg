@@ -1,14 +1,14 @@
 # Testergebnisse
 
-Stand: 2026-12-10 · Version 1.6.1
+Stand: 2026-12-11 · Version 1.6.1
 
 Dieser Prüfstand belegt, was automatisiert geprüft wurde. Er belegt **keine** erfolgreiche echte Chrome-KI-Übersetzung und **keinen** echten DeepL-Versand.
 
 ## Umgebung
 
 - Linux, Node.js 22.24.0, npm 12.2.1
-- Brave Browser für DOM-/GUI-Tests
-- Google Chrome installiert, aber `--load-extension` im Test nicht nutzbar
+- Chrome for Testing 145.0.7632.6 (Playwright-Chromium 1255), headless
+- Gebrandetes Google Chrome ignoriert seit Version 137 `--load-extension` und ist für die Suiten nicht nutzbar
 
 ## Automatisierte Prüfungen
 
@@ -18,24 +18,26 @@ Dieser Prüfstand belegt, was automatisiert geprüft wurde. Er belegt **keine** 
 | `npm run format:check` | pass                                                |
 | `npm run check:docs`   | pass, alle lokalen Doku-Links vorhanden             |
 | `npm run typecheck`    | pass, beide TypeScript-Projekte                     |
-| `npm test`             | 44 Tests, 44 pass, 0 fail                           |
+| `npm test`             | 48 Tests, 48 pass, 0 fail                           |
 | `npm run build`        | pass: Extension, ZIP, Website, `website-ready`-Sync |
 | `npm audit --omit=dev` | 0 Schwachstellen                                    |
 
-Testverteilung: `content.test.mjs` 24, `background.test.mjs` 7, `i18n.test.mjs` 7, `about-page.test.mjs` 2, `async.test.mjs` 2, `consistency.test.mjs` 2.
+Testverteilung: `content.test.mjs` 28, `background.test.mjs` 7, `i18n.test.mjs` 7, `about-page.test.mjs` 2, `async.test.mjs` 2, `consistency.test.mjs` 2.
 
 Zusätzlich abgedeckt: About-Seite ohne `localStorage`, `_locales`-Parität, unbenutzte Message-Keys, Sprachnamen aller angebotenen Codes und Versionsgleichheit.
 
 ## Browser-Prüfungen
 
-| Befehl                                                               | Ergebnis                                                                                                                                                                                                                            |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CHROME_PATH=/usr/bin/brave-browser npm run test:browser`            | pass: Extension lädt, Einstellungen und Slider speichern, Auswahl öffnet, Website und ZIP werden ausgeliefert; Website-Kontraste ≥ 4,5:1; Hero-Bild lädt über HTTP und `file://`; Website und About-Seite wechseln Deutsch/Englisch |
-| `CHROME_PATH=/usr/bin/brave-browser npm run test:browser:gui`        | pass: Kontraste, Responsive, Feldvalidierung, Tastaturfokus, Escape, Forced Colors; Popup und Options wechseln die Oberflächensprache                                                                                               |
-| `CHROME_PATH=/usr/bin/brave-browser npm run test:browser:regression` | nicht ausführbar: Brave stellt `Translator`/`LanguageDetector` nicht bereit                                                                                                                                                         |
-| `CHROME_PATH=/usr/bin/brave-browser npm run test:browser:audit`      | nicht ausgeführt: gleiche Voraussetzung wie Regression                                                                                                                                                                              |
+| Befehl                                                   | Ergebnis                                                                                                                                                                                                                            |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CHROME_PATH=<Chromium> npm run test:browser`            | pass: Extension lädt, Einstellungen und Slider speichern, Auswahl öffnet, Website und ZIP werden ausgeliefert; Website-Kontraste ≥ 4,5:1; Hero-Bild lädt über HTTP und `file://`; Website und About-Seite wechseln Deutsch/Englisch |
+| `CHROME_PATH=<Chromium> npm run test:browser:gui`        | pass: Kontraste, Responsive, Feldvalidierung, Tastaturfokus, Escape, Forced Colors; Popup und Options wechseln die Oberflächensprache                                                                                               |
+| `CHROME_PATH=<Chromium> npm run test:browser:regression` | pass: Hover, gemockte Inline-/Replace-/Cache-/Restore-/Frame-Pfade, ausgeschlossene Sprache, Subdomain-Schutz, Dialogrolle und Schließen per Klick außerhalb                                                                        |
+| `CHROME_PATH=<Chromium> npm run test:browser:audit`      | pass: Einstellungskonflikte, ungültige Domains, editierbare Ausnahme, geschützte Cloud-Bestätigung, Wiederherstellung, begrenztes Popover, hängender Detektor                                                                       |
 
-Screenshots: `CHROME_PATH=/usr/bin/brave-browser npm run screenshots` pass. Deutsche und englische Aufnahmen für Popup, Einstellungen und About erzeugt; responsive Breiten 320/390/1180 geprüft.
+Zusätzlich prüft ein separater CI-Job (`.github/workflows/ci.yml`, Job `browser`) alle vier Suiten mit dem von Playwright installierten Chromium. Der Smoke-Test prüft auch die neue Willkommensseite (`src/welcome.html`) mit lokalisiertem Titel, drei Schritten und funktionierendem „Loslesen“-Knopf.
+
+Screenshots: zuletzt mit Brave erzeugt; der Lauf ist nicht Teil der CI.
 
 Die Browser-Regressionen mocken KI- und DeepL-Aufrufe. Sie belegen keine echte Modell- oder DeepL-Übersetzung.
 

@@ -1,6 +1,6 @@
 import type { InterfaceLanguage } from "./i18n";
 
-export const SETTINGS_KEY = "lingolensSettings";
+export const SETTINGS_KEY = "lesestegSettings";
 
 export type TargetMode = "system" | "fixed";
 export type TranslationMode = "inline" | "replace";

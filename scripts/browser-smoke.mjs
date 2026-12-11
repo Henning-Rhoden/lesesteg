@@ -32,7 +32,7 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const port = server.address().port;
-const profile = await mkdtemp(join(tmpdir(), "lingolens-smoke-"));
+const profile = await mkdtemp(join(tmpdir(), "lesesteg-smoke-"));
 let context;
 try {
   const ext = resolve(process.env.EXTENSION_PATH || "extension/dist");
@@ -46,6 +46,15 @@ try {
   if (!worker) worker = await context.waitForEvent("serviceworker", { timeout: 15000 });
   const id = new URL(worker.url()).host;
   assert.ok(id);
+  const welcome =
+    context.pages().find((page) => page.url().includes("welcome.html")) ??
+    (await context.waitForEvent("page", {
+      predicate: (page) => page.url().includes("welcome.html"),
+      timeout: 15000,
+    }));
+  await welcome.locator(".welcome-steps li").first().waitFor();
+  assert.equal(await welcome.locator(".welcome-steps li").count(), 3);
+  assert.ok((await welcome.locator("h1").innerText()).length > 0);
   assert.equal(
     await worker.evaluate(() => chrome.permissions.contains({ origins: ["https://api-free.deepl.com/*"] })),
     false,
@@ -69,7 +78,7 @@ try {
   await options.locator("#target-mode").selectOption("fr");
   await options.getByText("Einstellungen gespeichert.").waitFor();
   const saved = await options.evaluate(
-    async () => (await chrome.storage.sync.get("lingolensSettings")).lingolensSettings,
+    async () => (await chrome.storage.sync.get("lesestegSettings")).lesestegSettings,
   );
   assert.equal(saved.targetLanguage, "fr");
   await options.locator("#threshold").evaluate((el) => {
@@ -78,7 +87,7 @@ try {
     el.dispatchEvent(new Event("change", { bubbles: true }));
   });
   await options.waitForFunction(
-    async () => (await chrome.storage.sync.get("lingolensSettings")).lingolensSettings.confidenceThreshold === 0.75,
+    async () => (await chrome.storage.sync.get("lesestegSettings")).lesestegSettings.confidenceThreshold === 0.75,
   );
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${id}/src/popup.html`);
@@ -92,7 +101,7 @@ try {
   await popup.close();
   const page = await context.newPage();
   await page.goto(`http://127.0.0.1:${port}/fixture`);
-  await page.waitForSelector("#lingolens-overlay");
+  await page.waitForSelector("#lesesteg-overlay");
   const host = await worker.evaluate(async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     return chrome.tabs.sendMessage(tab.id, { type: "GET_HOST" });
@@ -107,9 +116,9 @@ try {
     sel.addRange(range);
     document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
   });
-  await page.locator("#lingolens-overlay >> #selection-card").waitFor({ state: "visible" });
-  await page.locator("#lingolens-overlay >> #selection-source").selectOption("en");
-  assert.equal(await page.locator("#lingolens-overlay >> #selection-action").isDisabled(), false);
+  await page.locator("#lesesteg-overlay >> #selection-card").waitFor({ state: "visible" });
+  await page.locator("#lesesteg-overlay >> #selection-source").selectOption("en");
+  assert.equal(await page.locator("#lesesteg-overlay >> #selection-action").isDisabled(), false);
   const website = await context.newPage();
   await website.goto(`http://127.0.0.1:${port}/`);
   await website.getByText("Versteh jeden Feed.").waitFor();
@@ -198,11 +207,11 @@ try {
   assert.equal((await website.request.get(`http://127.0.0.1:${port}/about.html`)).status(), 200);
   const aboutPage = await context.newPage();
   await aboutPage.goto(`http://127.0.0.1:${port}/about.html`);
-  assert.equal(await aboutPage.locator(".eyebrow").textContent(), "ÜBER LINGOLENS");
+  assert.equal(await aboutPage.locator(".eyebrow").textContent(), "ÜBER LESESTEG");
   await aboutPage.locator("#language-select").selectOption("en");
-  assert.equal(await aboutPage.locator(".eyebrow").textContent(), "ABOUT LINGOLENS");
+  assert.equal(await aboutPage.locator(".eyebrow").textContent(), "ABOUT LESESTEG");
   await aboutPage.close();
-  const download = await website.request.get(`http://127.0.0.1:${port}/downloads/LingoLens-Chrome-Extension.zip`);
+  const download = await website.request.get(`http://127.0.0.1:${port}/downloads/Lesesteg-Chrome-Extension.zip`);
   assert.equal(download.status(), 200);
   assert.equal((await download.body()).subarray(0, 2).toString(), "PK");
   console.log("Browser smoke: Extension loaded, settings/slider saved, selection opened, website and ZIP served.");

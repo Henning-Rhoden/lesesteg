@@ -37,11 +37,11 @@ try {
   await opt.waitForFunction(() => document.querySelector("#target-mode").value === "fr");
   await opt.locator("#save-button").click();
   assert.equal(
-    (await opt.evaluate(async () => (await chrome.storage.sync.get("lingolensSettings")).lingolensSettings)).targetMode,
+    (await opt.evaluate(async () => (await chrome.storage.sync.get("lesestegSettings")).lesestegSettings)).targetMode,
     "fixed",
   );
   assert.equal(
-    (await opt.evaluate(async () => (await chrome.storage.sync.get("lingolensSettings")).lingolensSettings))
+    (await opt.evaluate(async () => (await chrome.storage.sync.get("lesestegSettings")).lesestegSettings))
       .targetLanguage,
     "fr",
   );
@@ -59,7 +59,7 @@ try {
   await opt.locator("#blocked-domains").blur();
   await opt.waitForFunction(() => document.querySelector("#save-status").textContent.includes("anderswo geändert"));
   assert.deepEqual(
-    (await opt.evaluate(async () => (await chrome.storage.sync.get("lingolensSettings")).lingolensSettings))
+    (await opt.evaluate(async () => (await chrome.storage.sync.get("lesestegSettings")).lesestegSettings))
       .blockedDomains,
     ["bar.example"],
   );
@@ -86,7 +86,7 @@ try {
   cdp.on("Runtime.executionContextCreated", (x) => worlds.push(x.context));
   await cdp.send("Runtime.enable");
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  await page.waitForSelector("#lingolens-overlay");
+  await page.waitForSelector("#lesesteg-overlay");
   const world = worlds.find((x) => x.origin === `chrome-extension://${id}`);
   assert.ok(world);
   await requireChromeAi(cdp, world.id);
@@ -110,27 +110,27 @@ try {
   }
   await select("#editable");
   await page.waitForTimeout(250);
-  assert.equal(await page.locator("#lingolens-overlay >> #selection-card").isHidden(), true);
+  assert.equal(await page.locator("#lesesteg-overlay >> #selection-card").isHidden(), true);
   await select("#sample");
-  const card = page.locator("#lingolens-overlay >> #selection-card"),
-    action = page.locator("#lingolens-overlay >> #selection-action");
+  const card = page.locator("#lesesteg-overlay >> #selection-card"),
+    action = page.locator("#lesesteg-overlay >> #selection-action");
   await card.waitFor({ state: "visible" });
   await page.waitForFunction(
-    () => !document.querySelector("#lingolens-overlay").shadowRoot.querySelector("#selection-action").disabled,
+    () => !document.querySelector("#lesesteg-overlay").shadowRoot.querySelector("#selection-action").disabled,
   );
   if (process.env.SAVE_GUI_SCREENSHOTS === "1") await page.screenshot({ path: "docs/auswahl-popover.png" });
   // A hostile page can still open the confirmation page, but cannot approve its trusted click.
   await page.evaluate(() =>
-    document.querySelector("#lingolens-overlay").shadowRoot.querySelector("#selection-action").click(),
+    document.querySelector("#lesesteg-overlay").shadowRoot.querySelector("#selection-action").click(),
   );
   await page.waitForFunction(() =>
     document
-      .querySelector("#lingolens-overlay")
+      .querySelector("#lesesteg-overlay")
       .shadowRoot.querySelector("#selection-action")
       .textContent.includes("Bestätigung"),
   );
   await page.evaluate(() =>
-    document.querySelector("#lingolens-overlay").shadowRoot.querySelector("#selection-action").click(),
+    document.querySelector("#lesesteg-overlay").shadowRoot.querySelector("#selection-action").click(),
   );
   await page.waitForTimeout(150);
   assert.equal(context.pages().filter((p) => p.url().includes("confirm.html")).length, 0);
@@ -153,7 +153,7 @@ try {
   await confirmation.locator("#confirm").click();
   await page.waitForFunction(
     () =>
-      document.querySelector("#lingolens-overlay").shadowRoot.querySelector("#selection-result").textContent ===
+      document.querySelector("#lesesteg-overlay").shadowRoot.querySelector("#selection-result").textContent ===
       "MOCK CLOUD RESULT",
   );
   assert.equal(await worker.evaluate(() => globalThis.__cloudCalls), 1);
@@ -169,13 +169,13 @@ try {
   const paragraph = page.locator("#sample");
   await paragraph.hover();
   await page.waitForFunction(() => {
-    let e = document.querySelector("#lingolens-overlay").shadowRoot.querySelector("#translate-badge");
+    let e = document.querySelector("#lesesteg-overlay").shadowRoot.querySelector("#translate-badge");
     return !e.hidden && e.dataset.visible === "true";
   });
-  await page.locator("#lingolens-overlay >> #translate-badge").click();
-  await page.waitForSelector("[data-lingolens-output]");
+  await page.locator("#lesesteg-overlay >> #translate-badge").click();
+  await page.waitForSelector("[data-lesesteg-output]");
   assert.equal(await paragraph.evaluate((e) => getComputedStyle(e).display), "none");
-  await page.locator("[data-lingolens-output]").evaluate((e) => e.remove());
+  await page.locator("[data-lesesteg-output]").evaluate((e) => e.remove());
   await page.waitForFunction(() => document.querySelector("#sample").style.display === "block");
   assert.equal(await paragraph.evaluate((e) => e.style.getPropertyPriority("display")), "important");
   // Long result stays in a scrollable viewport-bounded card.
@@ -191,13 +191,13 @@ try {
   // A different source forces a fresh translator rather than reusing the previous instance.
   await select("#sample");
   await card.waitFor({ state: "visible" });
-  await page.locator("#lingolens-overlay >> #selection-source").selectOption("fr");
+  await page.locator("#lesesteg-overlay >> #selection-source").selectOption("fr");
   await action.click();
   await page.waitForFunction(
-    () => !document.querySelector("#lingolens-overlay").shadowRoot.querySelector("#selection-result").hidden,
+    () => !document.querySelector("#lesesteg-overlay").shadowRoot.querySelector("#selection-result").hidden,
   );
   const geometry = await page.evaluate(() => {
-    const c = document.querySelector("#lingolens-overlay").shadowRoot.querySelector("#selection-card");
+    const c = document.querySelector("#lesesteg-overlay").shadowRoot.querySelector("#selection-card");
     return {
       bottom: c.getBoundingClientRect().bottom,
       overflow: getComputedStyle(c).overflowY,
@@ -214,7 +214,7 @@ try {
   cdp2.on("Runtime.executionContextCreated", (x) => worlds2.push(x.context));
   await cdp2.send("Runtime.enable");
   await slow.goto(`http://127.0.0.1:${server.address().port}/`);
-  await slow.waitForSelector("#lingolens-overlay");
+  await slow.waitForSelector("#lesesteg-overlay");
   const w2 = worlds2.find((x) => x.origin === `chrome-extension://${id}`);
   await cdp2.send("Runtime.evaluate", {
     contextId: w2.id,
@@ -230,13 +230,13 @@ try {
   });
   await slow.waitForFunction(
     () => {
-      let s = document.querySelector("#lingolens-overlay").shadowRoot.querySelector("#selection-status").textContent;
+      let s = document.querySelector("#lesesteg-overlay").shadowRoot.querySelector("#selection-status").textContent;
       return !s.includes("läuft");
     },
     null,
     { timeout: 11000 },
   );
-  assert.match(await slow.locator("#lingolens-overlay >> #selection-status").textContent(), /vermutlich|nicht sicher/);
+  assert.match(await slow.locator("#lesesteg-overlay >> #selection-status").textContent(), /vermutlich|nicht sicher/);
   // Native user action in extension confirmation was browser-automated; transport remained mocked.
   console.log(
     "Audit regression: settings conflicts, invalid domains, editable exclusion, protected mocked cloud confirmation, output restoration, bounded popover and hung-detector fallback passed.",

@@ -40,10 +40,14 @@ function enqueueUpdate(update: (current: Settings) => Settings): Promise<Setting
   return result;
 }
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
   void enqueueUpdate((current) => current).catch((error) =>
-    console.error("LingoLens settings initialization failed", error),
+    console.error("Lesesteg settings initialization failed", error),
   );
+  if (details.reason !== "install") return;
+  void chrome.tabs.create({ url: chrome.runtime.getURL("src/welcome.html") }).catch(() => {
+    /* Welcome page is optional; the extension works without it. */
+  });
 });
 
 type DeepLJob = {

@@ -13,11 +13,13 @@ Lesesteg ist eine Chrome-Erweiterung für Übersetzungen direkt auf Webseiten. S
 
 ## Ein Blick auf Lesesteg
 
-|                  Popup · helle Ansicht                  |                 About · dunkle Ansicht                  |
-| :-----------------------------------------------------: | :-----------------------------------------------------: |
-| ![Lesesteg-Popup im hellen Design](docs/popup-hell.png) | ![About-Seite im dunklen Design](docs/about-dunkel.png) |
+|                                     Inline-Übersetzung                                     |                                      Auswahlkarte                                       |
+| :----------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------: |
+| ![Inline-Übersetzung im dunklen Design](chrome/screenshots/de/01-inline-dark-1280x800.png) | ![Auswahlkarte im dunklen Design](chrome/screenshots/de/02-selection-dark-1280x800.png) |
+|                                         **Popup**                                          |                                    **Einstellungen**                                    |
+|        ![Popup im dunklen Design](chrome/screenshots/de/03-popup-dark-1280x800.png)        | ![Einstellungen im dunklen Design](chrome/screenshots/de/04-settings-dark-1280x800.png) |
 
-Weitere echte Browser-Aufnahmen: [Popup dunkel](docs/popup-dunkel.png) · [Popup englisch](docs/popup-hell-en.png) · [Einstellungen](docs/einstellungen.png) · [Einstellungen englisch](docs/einstellungen-en.png) · [schmale Ansicht](docs/einstellungen-schmal.png) · [DeepL-Bestätigung](docs/deepl-bestaetigung.png) · [About](docs/about.png) · [About englisch](docs/about-en.png). Die Screenshots wurden mit einer lokalen Testseite erstellt; `127.0.0.1` ist kein externer Dienst.
+Weitere dunkle Browser-Aufnahmen: [Popup dunkel](docs/popup-dunkel.png) · [Einstellungen dunkel](docs/einstellungen-dunkel.png) · [DeepL-Bestätigung dunkel](docs/deepl-bestaetigung-dunkel.png) · [About dunkel](docs/about-dunkel.png). Die Screenshots wurden mit einer lokalen Testseite erstellt; `127.0.0.1` ist kein externer Dienst.
 
 ## Funktionen
 

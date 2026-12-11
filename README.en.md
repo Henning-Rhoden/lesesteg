@@ -13,11 +13,13 @@ Lesesteg is a Chrome extension for translating text directly on webpages. It com
 
 ## A closer look
 
-|                    Popup · light                     |                        About · dark                        |
-| :--------------------------------------------------: | :--------------------------------------------------------: |
-| ![Lesesteg popup in light mode](docs/popup-hell.png) | ![Lesesteg about page in dark mode](docs/about-dunkel.png) |
+|                                  Inline translation                                   |                                    Selection card                                    |
+| :-----------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------: |
+| ![Inline translation in dark mode](chrome/screenshots/en/01-inline-dark-1280x800.png) | ![Selection card in dark mode](chrome/screenshots/en/02-selection-dark-1280x800.png) |
+|                                       **Popup**                                       |                                     **Settings**                                     |
+|        ![Popup in dark mode](chrome/screenshots/en/03-popup-dark-1280x800.png)        |    ![Settings in dark mode](chrome/screenshots/en/04-settings-dark-1280x800.png)     |
 
-More actual browser screenshots: [dark popup](docs/popup-dunkel.png) · [English popup](docs/popup-hell-en.png) · [settings](docs/einstellungen.png) · [English settings](docs/einstellungen-en.png) · [narrow layout](docs/einstellungen-schmal.png) · [DeepL confirmation](docs/deepl-bestaetigung.png) · [about](docs/about.png) · [English about](docs/about-en.png). Screenshots use a local test page; `127.0.0.1` is not an external service.
+More dark browser screenshots: [dark popup](docs/popup-dunkel.png) · [dark settings](docs/einstellungen-dunkel.png) · [dark DeepL confirmation](docs/deepl-bestaetigung-dunkel.png) · [dark about](docs/about-dunkel.png). Screenshots use a local test page; `127.0.0.1` is not an external service.
 
 ## Features
 

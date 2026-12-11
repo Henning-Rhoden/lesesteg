@@ -5,7 +5,7 @@
 Lesesteg ist eine Chrome-Erweiterung für Übersetzungen direkt auf Webseiten. Sie verbindet eine ruhige, aufgeräumte Oberfläche mit Chrome-Sprachmodellen, individuellen Regeln und einem optionalen DeepL-Fallback.
 
 **Autor & Entwickler:** Henning Rhoden (Henne)  
-**Version:** 1.6.1 · **Lizenz:** [GNU GPLv3](License.md) · **Sprachen der Oberfläche:** Deutsch und Englisch
+**Version:** 1.6.2 · **Lizenz:** [GNU GPLv3](License.md) · **Sprachen der Oberfläche:** Deutsch und Englisch
 
 [English documentation](README.en.md) · [Über das Projekt](ABOUT.md) · [Datenschutz](PRIVACY.md) · [Testergebnisse](TEST_RESULTS.md)
 
@@ -110,6 +110,7 @@ Die Browser-Regressionen simulieren KI- und DeepL-Netzwerkaufrufe; sie belegen k
 extension/        Chrome-Erweiterung und ihre Oberflächen
 docs/             Browser-Screenshots
 chrome/           Store-ZIP, Screenshots, Promo-Tile und Listing-Texte
+edge/             Edge-Add-ons-Paket, Screenshots und Listing-Texte
 privacy-pages/    Eigenständiges GitHub-Pages-Projekt der Datenschutzseite
 src/              Landingpage
 public/           Website-Assets und Download

@@ -5,7 +5,7 @@
 Lesesteg is a Chrome extension for translating text directly on webpages. It combines a calm, polished interface with Chrome's language models, configurable rules, and an optional DeepL fallback.
 
 **Author & developer:** Henning Rhoden (Henne)  
-**Version:** 1.6.1 · **License:** [GNU GPLv3](License.md) · **Interface languages:** German and English
+**Version:** 1.6.2 · **License:** [GNU GPLv3](License.md) · **Interface languages:** German and English
 
 [Deutsche Dokumentation](README.md) · [About the project](ABOUT.md) · [Privacy details](PRIVACY.md) · [Test results](TEST_RESULTS.md)
 
@@ -110,6 +110,7 @@ Browser regressions mock AI and DeepL network calls; they do not prove successfu
 extension/        Chrome extension and its interfaces
 docs/             Browser screenshots
 chrome/           Store ZIP, screenshots, promo tile and listing copy
+edge/             Edge Add-ons package, screenshots and listing copy
 privacy-pages/    Standalone GitHub Pages privacy site
 src/              Landing page
 public/           Website assets and download

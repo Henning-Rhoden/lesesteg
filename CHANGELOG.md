@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.6.2 – Browserneutral und Edge-Unterlagen
+
+- Lokale Übersetzungen werden browserneutral als „Browser“ statt „Chrome“ gekennzeichnet.
+- Microsoft-Edge-Unterlagen mit Listing, ZIP, Screenshots und Upload-Anleitung ergänzt.
+- Installationsanleitung für die manuelle Installation aus dem GitHub-Release ergänzt.
+
 ## Unveröffentlicht
 
 - Umbenennung des Projekts auf Lesesteg in Manifest, Oberfläche, Storage-Key, ZIP und Dokumentation.

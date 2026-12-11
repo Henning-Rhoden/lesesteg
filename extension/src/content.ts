@@ -90,7 +90,7 @@ const detectorApi = (globalThis as typeof globalThis & { LanguageDetector?: Dete
 const translatorApi = (globalThis as typeof globalThis & { Translator?: TranslatorAPI }).Translator;
 
 const detectedTextCache = new Map<string, Detection | null>();
-const translatedTextCache = new Map<string, { text: string; engine: "Chrome" | "DeepL" }>();
+const translatedTextCache = new Map<string, { text: string; engine: "Browser" | "DeepL" }>();
 const translatorInstances = new Map<string, Promise<TranslatorInstance>>();
 const pairAvailability = new Map<string, { status: string; checkedAt: number }>();
 const translatorControllers = new Map<string, AbortController>();
@@ -1091,7 +1091,7 @@ function showTranslationOutput(
   translated: string,
   sourceLanguage: string,
   targetLanguage: string,
-  engine: "Chrome" | "DeepL",
+  engine: "Browser" | "DeepL",
 ): void {
   let output = outputRegistry.get(target);
   if (!output) {
@@ -1183,7 +1183,7 @@ function showSelectionResult(
   translated: string,
   sourceLanguage: string,
   targetLanguage: string,
-  engine: "Chrome" | "DeepL",
+  engine: "Browser" | "DeepL",
 ): void {
   selectionStatus.textContent = `${sourceLanguage.toUpperCase()} → ${targetLanguage.toUpperCase()} · ${engine}`;
   selectionResult.textContent = translated;
@@ -1387,9 +1387,9 @@ async function translateCurrent(): Promise<void> {
       operationControllers.delete(operation);
     }
     if (!valid()) return;
-    remember(translatedTextCache, key, { text: translated, engine: "Chrome" }, 200);
-    if (selectionMode) showSelectionResult(translated, sourceLanguage, targetLanguage, "Chrome");
-    else if (target) showTranslationOutput(target, translated, sourceLanguage, targetLanguage, "Chrome");
+    remember(translatedTextCache, key, { text: translated, engine: "Browser" }, 200);
+    if (selectionMode) showSelectionResult(translated, sourceLanguage, targetLanguage, "Browser");
+    else if (target) showTranslationOutput(target, translated, sourceLanguage, targetLanguage, "Browser");
 
     badge.disabled = false;
     badge.dataset.loading = "false";

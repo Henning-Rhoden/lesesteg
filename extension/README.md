@@ -1,4 +1,4 @@
-# Lesesteg – Chrome-Erweiterung 1.6.1
+# Lesesteg – Chrome-Erweiterung 1.6.2
 
 ## Installation
 

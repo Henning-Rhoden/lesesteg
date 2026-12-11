@@ -1,6 +1,6 @@
 # Testergebnisse
 
-Stand: 2026-12-11 · Version 1.6.1
+Stand: 2026-12-11 · Version 1.6.2
 
 Dieser Prüfstand belegt, was automatisiert geprüft wurde. Er belegt **keine** erfolgreiche echte Chrome-KI-Übersetzung und **keinen** echten DeepL-Versand.
 

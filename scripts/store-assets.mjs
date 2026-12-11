@@ -289,7 +289,7 @@ async function composePopup(pngBase64, lang) {
     .shot img { display:block; width:100%; height:auto; border-radius:18px; box-shadow:0 38px 90px #000000b0, 0 0 0 1px #c7ddc380, 0 0 70px #c7ddc340; }
   </style></head><body><div class="wrap"><div class="copy">
     <p class="kicker">LESESTEG</p><h2>${title}</h2><p>${subtitle}</p>
-    <div class="mark"><svg viewBox="0 0 32 32"><path d="M16 3.5a12.5 12.5 0 1 0 0 25 12.5 12.5 0 0 0 0-25Z"/><path d="M5.8 12.2h20.4M5.8 19.8h20.4M16 3.7c3.1 3.2 4.7 7.3 4.7 12.3s-1.6 9.1-4.7 12.3C12.9 25.1 11.3 21 11.3 16s1.6-9.1 4.7-12.3Z"/><path d="m22.5 23.5 5.2 5.2"/></svg><span>LESESTEG · CHROME</span></div>
+    <div class="mark"><svg viewBox="0 0 32 32"><path d="M16 3.5a12.5 12.5 0 1 0 0 25 12.5 12.5 0 0 0 0-25Z"/><path d="M5.8 12.2h20.4M5.8 19.8h20.4M16 3.7c3.1 3.2 4.7 7.3 4.7 12.3s-1.6 9.1-4.7 12.3C12.9 25.1 11.3 21 11.3 16s1.6-9.1 4.7-12.3Z"/><path d="m22.5 23.5 5.2 5.2"/></svg><span>LESESTEG · BROWSER</span></div>
   </div><div class="shot"><img src="data:image/png;base64,${pngBase64}"></div></div></body></html>`);
   await page.screenshot({
     path: join(output, "screenshots", lang, "03-popup-dark-1280x800.png"),
@@ -316,8 +316,8 @@ async function promo() {
   </style></head><body><div class="tile">
     <div class="top"><svg viewBox="0 0 32 32"><path d="M16 3.5a12.5 12.5 0 1 0 0 25 12.5 12.5 0 0 0 0-25Z"/><path d="M5.8 12.2h20.4M5.8 19.8h20.4M16 3.7c3.1 3.2 4.7 7.3 4.7 12.3s-1.6 9.1-4.7 12.3C12.9 25.1 11.3 21 11.3 16s1.6-9.1 4.7-12.3Z"/><path d="m22.5 23.5 5.2 5.2"/></svg><span class="name">Lesesteg</span></div>
     <h1>Read across languages.</h1>
-    <p>Local-first translation while you read. For Chrome desktop, no account.</p>
-    <span class="chip">For Chrome · local by default</span>
+    <p>Local-first translation while you read. For Chromium desktop, no account.</p>
+    <span class="chip">For Chromium · local by default</span>
   </div></body></html>`);
   await page.screenshot({ path: join(output, "promo-tile-440x280.png"), animations: "disabled" });
   await page.close();

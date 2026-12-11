@@ -3,7 +3,7 @@
 ## Unveröffentlicht
 
 - Umbenennung des Projekts auf Lesesteg in Manifest, Oberfläche, Storage-Key, ZIP und Dokumentation.
-- Store-Grafiken: fünf Screenshots je Sprache in 1280 × 800 und ein Promo-Tile in 440 × 280, reproduzierbar über `npm run chrome:assets`.
+- Store-Grafiken: vier dunkle Screenshots je Sprache in 1280 × 800 und ein Promo-Tile in 440 × 280, reproduzierbar über `npm run chrome:assets`.
 - Store-Listing-Texte auf Deutsch und Englisch inklusive Single-Purpose-, Berechtigungs- und Datennutzungsangaben.
 - Publikationsunterlagen liegen gesammelt unter `chrome/`; der Build legt das Store-ZIP dort ab.
 - Vollständige, zweisprachige Datenschutzerklärung für Erweiterung und Website; zusätzlich als eigenständiges GitHub-Pages-Projekt unter `privacy-pages/`.

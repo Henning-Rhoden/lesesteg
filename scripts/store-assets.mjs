@@ -14,6 +14,7 @@ const executablePath = process.env.CHROME_PATH;
 if (!executablePath) throw new Error("Set CHROME_PATH to Chrome/Chromium. Build the extension first.");
 const ext = resolve(process.env.EXTENSION_PATH || "extension/dist");
 const output = resolve("chrome");
+await rm(join(output, "screenshots"), { recursive: true, force: true });
 await mkdir(join(output, "screenshots", "de"), { recursive: true });
 await mkdir(join(output, "screenshots", "en"), { recursive: true });
 
@@ -21,6 +22,7 @@ const articleStyle = `
   :root { --ink:#1e2b23; --muted:#5f6d62; --paper:#fbfaf4; --accent:#2f5a3e; --line:#e4e5da; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--paper); color:var(--ink); font-family:Georgia,"Times New Roman",serif; }
+  ::selection { background:#52745f; color:#fff; }
   header { display:flex; justify-content:space-between; align-items:center; padding:25px 56px; border-bottom:1px solid var(--line); font-family:"Segoe UI",system-ui,sans-serif; }
   .brand { font-size:13px; font-weight:800; letter-spacing:.2em; }
   nav { display:flex; gap:28px; color:var(--muted); font-size:11px; font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
@@ -155,7 +157,7 @@ async function setSettings(page, lang) {
           translationMode: "inline",
           cloudFallback: false,
           confidenceThreshold: 0.6,
-          appearance: { color: "#52745f", italic: false, divider: true, frame: false },
+          appearance: { color: "#b9d5b8", italic: false, divider: true, frame: false },
         },
       });
     },
@@ -257,6 +259,9 @@ async function openNativePopup() {
         .send("Target.sendMessageToTarget", { sessionId, message: JSON.stringify({ id: request, method, params }) })
         .catch(rejectRpc);
     });
+  await rpc("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-color-scheme", value: "dark" }],
+  });
   await new Promise((resolveWait) => setTimeout(resolveWait, 400));
   const image = await rpc("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
   await rpc("Runtime.evaluate", { expression: "window.close()" }).catch(() => {});
@@ -271,7 +276,7 @@ async function composePopup(pngBase64, lang) {
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
     * { box-sizing: border-box; }
     body { margin:0; width:1280px; height:800px; overflow:hidden; background:
-      radial-gradient(900px 600px at 12% 8%, #31513c 0, #1c3326 48%, #14251b 100%);
+      radial-gradient(900px 600px at 12% 8%, #3f6249 0, #294634 48%, #1a2d21 100%);
       color:#f3f6ee; font-family:"Segoe UI",system-ui,sans-serif; }
     .wrap { display:flex; align-items:center; gap:78px; height:100%; padding:0 96px; }
     .copy { width:520px; }
@@ -281,12 +286,15 @@ async function composePopup(pngBase64, lang) {
     .mark { display:flex; align-items:center; gap:12px; margin-top:42px; color:#e8f1e5; font-size:13px; font-weight:700; letter-spacing:.14em; }
     .mark svg { width:30px; height:30px; stroke:#b9d5b8; fill:none; stroke-width:1.6; }
     .shot { position:relative; flex:none; width:430px; }
-    .shot img { display:block; width:100%; height:auto; border-radius:18px; box-shadow:0 38px 90px #00000080, 0 0 0 1px #ffffff20; }
+    .shot img { display:block; width:100%; height:auto; border-radius:18px; box-shadow:0 38px 90px #000000b0, 0 0 0 1px #c7ddc380, 0 0 70px #c7ddc340; }
   </style></head><body><div class="wrap"><div class="copy">
     <p class="kicker">LESESTEG</p><h2>${title}</h2><p>${subtitle}</p>
     <div class="mark"><svg viewBox="0 0 32 32"><path d="M16 3.5a12.5 12.5 0 1 0 0 25 12.5 12.5 0 0 0 0-25Z"/><path d="M5.8 12.2h20.4M5.8 19.8h20.4M16 3.7c3.1 3.2 4.7 7.3 4.7 12.3s-1.6 9.1-4.7 12.3C12.9 25.1 11.3 21 11.3 16s1.6-9.1 4.7-12.3Z"/><path d="m22.5 23.5 5.2 5.2"/></svg><span>LESESTEG · CHROME</span></div>
   </div><div class="shot"><img src="data:image/png;base64,${pngBase64}"></div></div></body></html>`);
-  await page.screenshot({ path: join(output, "screenshots", lang, "03-popup-1280x800.png"), animations: "disabled" });
+  await page.screenshot({
+    path: join(output, "screenshots", lang, "03-popup-dark-1280x800.png"),
+    animations: "disabled",
+  });
   await page.close();
 }
 
@@ -319,7 +327,7 @@ try {
   context = await chromium.launchPersistentContext(profile, {
     executablePath,
     headless: true,
-    colorScheme: "light",
+    colorScheme: "dark",
     locale: "de-DE",
     viewport: { width: 1280, height: 800 },
     args: [
@@ -342,7 +350,7 @@ try {
 
     const inline = await openArticle(lang);
     await translateInline(inline);
-    await screenshot(inline, join(output, "screenshots", lang, "01-inline-1280x800.png"));
+    await screenshot(inline, join(output, "screenshots", lang, "01-inline-dark-1280x800.png"));
 
     const selection = await openArticle(lang);
     await selection.evaluate(() => {
@@ -365,7 +373,7 @@ try {
     );
     await action.click();
     await selection.locator("#lesesteg-overlay >> #selection-result").waitFor({ state: "visible" });
-    await screenshot(selection, join(output, "screenshots", lang, "02-selection-1280x800.png"));
+    await screenshot(selection, join(output, "screenshots", lang, "02-selection-dark-1280x800.png"));
 
     await inline.bringToFront();
     const popupPng = await openNativePopup();
@@ -375,18 +383,13 @@ try {
     await options.setViewportSize({ width: 1280, height: 800 });
     await options.goto(`chrome-extension://${context.__extensionId}/src/options.html`);
     await options.locator("#target-mode").waitFor();
-    await screenshot(options, join(output, "screenshots", lang, "04-settings-1280x800.png"));
+    await screenshot(options, join(output, "screenshots", lang, "04-settings-dark-1280x800.png"));
 
-    const dark = await openArticle(lang);
-    await dark.emulateMedia({ colorScheme: "dark" });
-    await translateInline(dark);
-    await screenshot(dark, join(output, "screenshots", lang, "05-dark-1280x800.png"));
-
-    await Promise.all([inline, selection, options, dark].map((page) => page.close()));
+    await Promise.all([inline, selection, options].map((page) => page.close()));
   }
 
   await promo();
-  console.log("Store assets written to chrome/ (screenshots de/en + promo tile).");
+  console.log("Store assets written to chrome/ (four dark screenshots per language + promo tile).");
 } finally {
   if (context) {
     await context.__cdp?.detach().catch(() => {});

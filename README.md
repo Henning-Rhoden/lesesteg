@@ -21,6 +21,10 @@ Lesesteg ist eine Chrome-Erweiterung für Übersetzungen direkt auf Webseiten. S
 
 Weitere dunkle Browser-Aufnahmen: [Popup dunkel](docs/popup-dunkel.png) · [Einstellungen dunkel](docs/einstellungen-dunkel.png) · [DeepL-Bestätigung dunkel](docs/deepl-bestaetigung-dunkel.png) · [About dunkel](docs/about-dunkel.png). Die Screenshots wurden mit einer lokalen Testseite erstellt; `127.0.0.1` ist kein externer Dienst.
 
+## Ohne Store installieren
+
+Die aktuelle Version gibt es als ZIP unter [GitHub Releases](https://github.com/rhodenhenning-commits/lesesteg/releases/latest). ZIP entpacken, in `chrome://extensions` oder `edge://extensions` den Entwicklermodus aktivieren und den Ordner mit `manifest.json` laden. Die ausführliche Anleitung steht in [INSTALL.md](INSTALL.md).
+
 ## Funktionen
 
 - **Im Kontext übersetzen:** Hover-Badge, Ausgabe unter dem Original oder Ersetzen-Modus mit Wiederherstellung.

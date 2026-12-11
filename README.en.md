@@ -21,6 +21,10 @@ Lesesteg is a Chrome extension for translating text directly on webpages. It com
 
 More dark browser screenshots: [dark popup](docs/popup-dunkel.png) · [dark settings](docs/einstellungen-dunkel.png) · [dark DeepL confirmation](docs/deepl-bestaetigung-dunkel.png) · [dark about](docs/about-dunkel.png). Screenshots use a local test page; `127.0.0.1` is not an external service.
 
+## Install without the store
+
+The current version is available as a ZIP from [GitHub releases](https://github.com/rhodenhenning-commits/lesesteg/releases/latest). Extract it, enable developer mode at `chrome://extensions` or `edge://extensions`, and load the folder containing `manifest.json`. See [INSTALL.md](INSTALL.md) for the full guide.
+
 ## Features
 
 - **Translate in context:** hover badge, translation below the original, or replace mode with restoration.

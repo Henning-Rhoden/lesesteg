@@ -80,7 +80,7 @@ npm test
 npm run build
 ```
 
-The build generates `extension/dist`, `Lesesteg-Chrome-Extension.zip`, the website download in `public/downloads/`, the landing page in `dist/`, and syncs the deploy snapshot to `website-ready/`. The website uses relative paths and works at the origin root, in a subdirectory, or directly from `dist/index.html`. Running `npm run build:website` alone requires `public/downloads/Lesesteg-Chrome-Extension.zip` to exist already; `npm run build` is the full build.
+The build generates `extension/dist`, the store ZIP at `chrome/Lesesteg-Chrome-Extension.zip`, the website download in `public/downloads/`, the landing page in `dist/`, and syncs the deploy snapshot to `website-ready/`. The website uses relative paths and works at the origin root, in a subdirectory, or directly from `dist/index.html`. Running `npm run build:website` alone requires `public/downloads/Lesesteg-Chrome-Extension.zip` to exist already; `npm run build` is the full build.
 
 If npm blocks esbuild's postinstall: `npm install-scripts approve esbuild`, or run `node node_modules/esbuild/install.js` once.
 
@@ -93,6 +93,7 @@ CHROME_PATH=/path/to/chrome npm run test:browser:regression
 CHROME_PATH=/path/to/chrome npm run test:browser:audit
 CHROME_PATH=/path/to/chrome npm run test:browser:gui
 CHROME_PATH=/path/to/chrome npm run screenshots
+CHROME_PATH=/path/to/chrome npm run chrome:assets
 ```
 
 Browser regressions mock AI and DeepL network calls; they do not prove successful real model or DeepL translations. Screenshots are written to `docs/`. See [TEST_RESULTS.md](TEST_RESULTS.md) for the exact test scope and remaining manual checks.
@@ -102,6 +103,8 @@ Browser regressions mock AI and DeepL network calls; they do not prove successfu
 ```text
 extension/        Chrome extension and its interfaces
 docs/             Browser screenshots
+chrome/           Store ZIP, screenshots, promo tile and listing copy
+privacy-pages/    Standalone GitHub Pages privacy site
 src/              Landing page
 public/           Website assets and download
 scripts/          Build, browser, screenshot and check scripts

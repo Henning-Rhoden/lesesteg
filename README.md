@@ -80,7 +80,7 @@ npm test
 npm run build
 ```
 
-Der Build erstellt `extension/dist`, `Lesesteg-Chrome-Extension.zip`, den Website-Download unter `public/downloads/`, die Landingpage in `dist/` und synchronisiert den Deploy-Snapshot nach `website-ready/`. Die Website nutzt relative Pfade und läuft am Ursprungspfad, in einem Unterordner oder direkt aus `dist/index.html`. `npm run build:website` allein setzt voraus, dass `public/downloads/Lesesteg-Chrome-Extension.zip` bereits existiert; der vollständige Build ist `npm run build`.
+Der Build erstellt `extension/dist`, das Store-ZIP unter `chrome/Lesesteg-Chrome-Extension.zip`, den Website-Download unter `public/downloads/`, die Landingpage in `dist/` und synchronisiert den Deploy-Snapshot nach `website-ready/`. Die Website nutzt relative Pfade und läuft am Ursprungspfad, in einem Unterordner oder direkt aus `dist/index.html`. `npm run build:website` allein setzt voraus, dass `public/downloads/Lesesteg-Chrome-Extension.zip` bereits existiert; der vollständige Build ist `npm run build`.
 
 Falls npm den esbuild-Postinstall blockiert: `npm install-scripts approve esbuild` oder einmalig `node node_modules/esbuild/install.js`.
 
@@ -93,6 +93,7 @@ CHROME_PATH=/pfad/zu/chrome npm run test:browser:regression
 CHROME_PATH=/pfad/zu/chrome npm run test:browser:audit
 CHROME_PATH=/pfad/zu/chrome npm run test:browser:gui
 CHROME_PATH=/pfad/zu/chrome npm run screenshots
+CHROME_PATH=/pfad/zu/chrome npm run chrome:assets
 ```
 
 Die Browser-Regressionen simulieren KI- und DeepL-Netzwerkaufrufe; sie belegen keine erfolgreiche echte Modell- oder DeepL-Übersetzung. Screenshot-Dateien werden nach `docs/` geschrieben. Der genaue Prüfstand und offene manuelle Tests stehen in [TEST_RESULTS.md](TEST_RESULTS.md).
@@ -102,6 +103,8 @@ Die Browser-Regressionen simulieren KI- und DeepL-Netzwerkaufrufe; sie belegen k
 ```text
 extension/        Chrome-Erweiterung und ihre Oberflächen
 docs/             Browser-Screenshots
+chrome/           Store-ZIP, Screenshots, Promo-Tile und Listing-Texte
+privacy-pages/    Eigenständiges GitHub-Pages-Projekt der Datenschutzseite
 src/              Landingpage
 public/           Website-Assets und Download
 scripts/          Build-, Browser-, Screenshot- und Prüfskripte

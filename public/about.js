@@ -26,9 +26,10 @@
         "Chrome models work locally by default where available. DeepL is disabled initially; after activation every transfer is confirmed in a separate extension tab. DeepL receives the text and language codes. The key stays local to the browser profile and is not additionally encrypted. Pending confirmation requests are held temporarily in the extension's browser session storage.",
       aboutDemoNote:
         "The website demo is a fixed example, not a live translation. Availability depends on browser, device, language pair and website.",
-      aboutReleaseTitle: "Publication note",
-      aboutReleaseText:
-        "This technical information is not a complete privacy notice. Operator details and image rights must be checked before public release. The hero image is AI-generated; rights and terms of use must be reviewed.",
+      aboutPolicyTitle: "Full privacy policy",
+      aboutPolicyText:
+        "All details about local processing, Chrome Sync, the optional DeepL transfer, the website and your rights.",
+      aboutPolicyLink: "Open privacy policy",
       aboutFooter: "© 2026 Henning Rhoden (Henne) · Lesesteg",
     },
     de: {
@@ -56,9 +57,10 @@
         "Chrome-Modelle arbeiten, soweit verfügbar, standardmäßig lokal. DeepL ist zunächst deaktiviert; nach Aktivierung wird jeder Versand in einem eigenen Erweiterungs-Tab bestätigt. DeepL erhält den Text und Sprachcodes. Der Schlüssel liegt lokal im Browserprofil und ist nicht zusätzlich verschlüsselt. Für die Bestätigung wird der Auftrag vorübergehend im Browser-Sitzungsspeicher der Erweiterung gehalten.",
       aboutDemoNote:
         "Die Website-Demo zeigt ein festes Beispiel, keine Live-Übersetzung. Verfügbarkeit hängt von Browser, Gerät, Sprachpaar und Website ab.",
-      aboutReleaseTitle: "Hinweis zur Veröffentlichung",
-      aboutReleaseText:
-        "Diese technische Information ersetzt keine vollständige Datenschutzerklärung. Rechtlich nötige Betreiberangaben und Bildrechte müssen vor öffentlicher Veröffentlichung geprüft werden. Das Hero-Bild ist KI-generiert; Rechte und Nutzungsbedingungen sind zu prüfen.",
+      aboutPolicyTitle: "Vollständige Datenschutzerklärung",
+      aboutPolicyText:
+        "Alle Details zu lokaler Verarbeitung, Chrome Sync, dem optionalen DeepL-Versand, der Website und deinen Rechten.",
+      aboutPolicyLink: "Datenschutzerklärung öffnen",
       aboutFooter: "© 2026 Henning Rhoden (Henne) · Lesesteg",
     },
   };

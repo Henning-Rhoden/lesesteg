@@ -42,7 +42,7 @@ function App() {
             </a>
             <nav className="main-nav" aria-label={t("mainNavAria")}>
               <a href="#demo">{t("navHowItWorks")}</a>
-              <a href="#datenschutz">{t("navPrivacy")}</a>
+              <a href="./privacy.html">{t("navPrivacy")}</a>
             </nav>
             <label className="language-control">
               <select

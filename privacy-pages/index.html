@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://rhodenhenning-commits.github.io/lesesteg-privacy/" />
+    <title>Datenschutzerklärung – Lesesteg</title>
+    <meta
+      name="description"
+      content="Datenschutzerklärung für die Chrome-Erweiterung Lesesteg und die Lesesteg-Website."
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: #f7f8f2;
+        --ink: #203127;
+        --muted: #5d6d61;
+        --line: #dce2d5;
+        --accent: #2f5a3e;
+        --panel: #eef2e8;
+        --link: #28583a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.72 "Segoe UI",
+          system-ui,
+          sans-serif;
+      }
+      a {
+        color: var(--link);
+        text-underline-offset: 3px;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      .shell {
+        width: min(880px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 28px 0 64px;
+      }
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 24px;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+      }
+      .brand {
+        color: var(--ink);
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+      }
+      .top nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+      .lede {
+        margin: 48px 0 10px;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.18;
+        letter-spacing: -0.025em;
+      }
+      h1 {
+        max-width: 760px;
+        margin: 0 0 14px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(36px, 6vw, 58px);
+        font-weight: 500;
+      }
+      .stand {
+        margin: 0 0 34px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .summary {
+        margin: 0 0 48px;
+        padding: 22px 24px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--panel);
+      }
+      .summary p {
+        margin: 0;
+      }
+      section {
+        padding: 26px 0;
+        border-top: 1px solid var(--line);
+      }
+      h2 {
+        margin: 0 0 12px;
+        font-size: 23px;
+      }
+      h3 {
+        margin: 24px 0 6px;
+        font-size: 17px;
+      }
+      p,
+      ul {
+        margin: 0 0 14px;
+      }
+      ul {
+        padding-left: 22px;
+      }
+      li {
+        margin: 5px 0;
+      }
+      .note {
+        padding: 14px 16px;
+        border-left: 3px solid var(--accent);
+        background: color-mix(in srgb, var(--panel) 72%, transparent);
+        font-size: 15px;
+      }
+      table {
+        width: 100%;
+        margin: 12px 0 18px;
+        border-collapse: collapse;
+        font-size: 15px;
+      }
+      th,
+      td {
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: var(--panel);
+      }
+      .contact {
+        font-weight: 700;
+      }
+      .top-link {
+        margin-top: 28px;
+        font-size: 14px;
+      }
+      footer {
+        margin-top: 36px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 13px;
+      }
+      [lang="en"] {
+        margin-top: 64px;
+        padding-top: 44px;
+        border-top: 2px solid var(--line);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #121a15;
+          --ink: #e8efe5;
+          --muted: #a9b7aa;
+          --line: #2d3c31;
+          --accent: #a9cba7;
+          --panel: #1b261e;
+          --link: #b9d9b5;
+        }
+      }
+      @media (max-width: 560px) {
+        .shell {
+          width: min(100% - 28px, 880px);
+          padding-top: 20px;
+        }
+        .top {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        h1 {
+          font-size: 38px;
+        }
+        th,
+        td {
+          padding: 8px;
+          font-size: 14px;
+        }
+      }
+      @media print {
+        :root {
+          color-scheme: light;
+          --paper: #fff;
+          --ink: #000;
+          --muted: #333;
+          --line: #bbb;
+          --panel: #f2f2f2;
+          --link: #000;
+        }
+        .top,
+        .top-link {
+          display: none;
+        }
+        .shell {
+          width: 100%;
+        }
+        section {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="top">
+        <span class="brand">Lesesteg</span>
+        <nav aria-label="Sprache und Informationen">
+          <a href="#de">Deutsch</a>
+          <a href="#en">English</a>
+        </nav>
+      </header>
+
+      <main id="de" lang="de">
+        <p class="lede">Lesesteg · Datenschutz</p>
+        <h1>Datenschutzerklärung</h1>
+        <p class="stand">Stand: 11. Dezember 2026 · Fassung 1.0</p>
+
+        <div class="summary">
+          <p>
+            Lesesteg arbeitet standardmäßig lokal. Die Erweiterung hat kein Konto, keine Telemetrie, keine Werbung und
+            keinen eigenen Server des Entwicklers. Seiteninhalte werden nur dann an DeepL übertragen, wenn du den
+            optionalen Fallback aktivierst und den Versand für den angezeigten Text ausdrücklich bestätigst.
+          </p>
+        </div>
+
+        <section>
+          <h2>1. Verantwortlicher</h2>
+          <p>Verantwortlich für die Verarbeitung personenbezogener Daten im Sinne von Art. 4 Nr. 7 DSGVO ist:</p>
+          <p class="contact">
+            Henning Rhoden<br />
+            Deutschland<br />
+            E-Mail: <a href="mailto:rhodenhenning@gmail.com">rhodenhenning@gmail.com</a>
+          </p>
+          <p>
+            Ein Datenschutzbeauftragter ist für dieses Projekt nicht bestellt. Anfragen zum Datenschutz richtest du
+            bitte an die genannte E-Mail-Adresse.
+          </p>
+        </section>
+
+        <section>
+          <h2>2. Geltungsbereich</h2>
+          <p>
+            Diese Erklärung gilt für die Chrome-Erweiterung <strong>Lesesteg</strong>, die zugehörige Website unter
+            GitHub Pages und die dort bereitgestellten Informationen. Sie gilt nicht für andere Websites, auf denen
+            Lesesteg Übersetzungen einblendet, und nicht für die Dienste von Google oder DeepL. Für diese gelten die
+            jeweiligen Datenschutzbestimmungen.
+          </p>
+        </section>
+
+        <section>
+          <h2>3. Verarbeitung im Überblick</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Bereich</th>
+                <th>Daten</th>
+                <th>Empfänger</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Lokale Erkennung und Übersetzung</td>
+                <td>Sichtbarer Seitentext, Auswahl, Sprachcodes, temporäre Ergebnisse</td>
+                <td>Kein Empfänger außerhalb deines Browsers</td>
+              </tr>
+              <tr>
+                <td>Einstellungen</td>
+                <td>Zielsprache, Oberflächensprache, Domainlisten, Darstellung, Schalter</td>
+                <td>Lokal; bei aktivem Chrome Sync zusätzlich Google</td>
+              </tr>
+              <tr>
+                <td>DeepL-Fallback</td>
+                <td>Text, Sprachcodes, API-Schlüssel, Verbindungsdaten</td>
+                <td>DeepL SE, nur nach ausdrücklicher Bestätigung</td>
+              </tr>
+              <tr>
+                <td>Website</td>
+                <td>IP-Adresse, Browserdaten, aufgerufene Seite, Zeitpunkt (Serverlogs)</td>
+                <td>GitHub als Hosting-Anbieter</td>
+              </tr>
+              <tr>
+                <td>Kontakt</td>
+                <td>E-Mail-Adresse und Inhalt deiner Nachricht</td>
+                <td>Nur der Verantwortliche</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>4. Einzelheiten</h2>
+
+          <h3>4.1 Lokale Erkennung und Übersetzung</h3>
+          <p>
+            Lesesteg liest den sichtbaren Text einer Seite, um fremdsprachige Absätze zu erkennen und auf deine Aktion
+            hin zu übersetzen. Das geschieht standardmäßig mit den in Chrome integrierten Sprachmodellen. Nach dem
+            derzeitigen Stand verarbeitet Chrome diese Modelle lokal; der Download der Modelle kann jedoch
+            Verbindungsdaten an Google übertragen. Wir erhalten keine Seiteninhalte, keine Auswahl und keine
+            Übersetzungsergebnisse.
+          </p>
+          <p>
+            Die Erweiterung speichert keinen Verlauf deiner besuchten Seiten und legt keine Profile an. Temporäre
+            Erkennungs- und Übersetzungscaches bleiben für die Seitensitzung im Arbeitsspeicher. Eingabefelder und
+            Codebereiche werden nach Möglichkeit ausgelassen.
+          </p>
+
+          <h3>4.2 Einstellungen und Chrome Sync</h3>
+          <p>
+            Zielsprache, Oberflächensprache, Domainlisten, Ausnahmen, Darstellungsoptionen und der Status des
+            DeepL-Fallbacks werden über <code>chrome.storage.sync</code> gespeichert. Wenn du die
+            Chrome-Synchronisierung aktiviert hast, kann Google diese Einstellungen mit deinem Google-Konto
+            synchronisieren. Wir haben keinen Zugriff darauf. Ohne Synchronisierung bleiben die Einstellungen lokal in
+            deinem Browserprofil.
+          </p>
+          <p>
+            Der DeepL-API-Schlüssel und der Tarif werden ausschließlich in <code>chrome.storage.local</code>
+            gespeichert. Sie werden nicht über Chrome Sync übertragen und sind nicht zusätzlich verschlüsselt. Der
+            Zugriff ist auf vertrauenswürdige Erweiterungskontexte beschränkt; wer Zugriff auf dein Browserprofil oder
+            dein Gerät hat, kann den Schlüssel grundsätzlich auslesen.
+          </p>
+
+          <h3>4.3 Optionaler DeepL-Fallback</h3>
+          <p>
+            DeepL ist standardmäßig deaktiviert. Wenn du den Fallback aktivierst, öffnet sich vor jeder Übertragung eine
+            eigene Erweiterungsseite. Sie zeigt die Website, den vollständigen Text und das Sprachpaar. Erst wenn du
+            dort ausdrücklich bestätigst, sendet Lesesteg den Text, die Sprachcodes und deinen API-Schlüssel per HTTPS
+            an den von dir gewählten DeepL-Endpunkt (<code>api-free.deepl.com</code> oder <code>api.deepl.com</code>).
+            Dabei entstehen technisch auch Verbindungsdaten wie IP-Adresse und Zeitpunkt.
+          </p>
+          <p>
+            Der bestätigte Auftrag wird vorübergehend im sitzungsgebundenen Speicher der Erweiterung gehalten. Er
+            verfällt nach 120 Sekunden und wird bei Bestätigung, Abbruch, Tab-Schließung oder späterer Bereinigung
+            entfernt. Beim Browserende wird der Sitzungsspeicher gelöscht; ein schlafender Service Worker kann eine
+            zeitgenaue Löschung verzögern. Eine bereits an DeepL gesendete Anfrage kann nicht zurückgeholt werden.
+          </p>
+          <p>
+            DeepL verarbeitet die übermittelten Daten nach seinen eigenen Bedingungen und Datenschutzinformationen. Je
+            nach Tarif können Kosten entstehen. Bitte übersende keine besonderen Kategorien personenbezogener Daten
+            (etwa Gesundheits-, Religions- oder biometrische Daten) an DeepL, wenn du damit nicht einverstanden bist.
+          </p>
+
+          <h3>4.4 Website über GitHub Pages</h3>
+          <p>
+            Die Website wird über GitHub Pages bereitgestellt. Beim Aufruf verarbeitet GitHub technisch notwendige
+            Verbindungsdaten, insbesondere IP-Adresse, Browser- und Betriebssysteminformationen, die aufgerufene Datei
+            und den Zeitpunkt. Diese Daten sind für die Auslieferung und die Sicherheit des Angebots erforderlich. Wir
+            setzen auf der Website keine Analyse-, Werbe- oder Trackingdienste ein und setzen keine eigenen Cookies.
+            Schriftarten und Bilder werden lokal ausgeliefert.
+          </p>
+          <p>
+            GitHub kann Daten in den USA verarbeiten. Einzelheiten und die aktuellen Garantien für Drittlandtransfers
+            findest du in der Datenschutzerklärung von GitHub.
+          </p>
+
+          <h3>4.5 Kontakt per E-Mail</h3>
+          <p>
+            Wenn du uns per E-Mail kontaktierst, verarbeiten wir deine E-Mail-Adresse und den Inhalt der Nachricht, um
+            die Anfrage zu beantworten. Wir geben diese Daten nicht an Dritte weiter, sofern dies nicht zur Bearbeitung
+            erforderlich ist oder eine gesetzliche Pflicht besteht.
+          </p>
+        </section>
+
+        <section>
+          <h2>5. Rechtsgrundlagen</h2>
+          <ul>
+            <li>
+              <strong>Bereitstellung der Erweiterung und lokale Einstellungen:</strong> Art. 6 Abs. 1 lit. f DSGVO
+              (berechtigtes Interesse, die von dir angeforderte Funktion bereitzustellen). Das Speichern der
+              Einstellungen ist für diese Funktion erforderlich und erfolgt daher nach § 25 Abs. 2 TDDDG ohne
+              Einwilligung.
+            </li>
+            <li>
+              <strong>DeepL-Übertragung:</strong> Art. 6 Abs. 1 lit. a DSGVO (Einwilligung durch die ausdrückliche
+              Bestätigung). Du kannst die Einwilligung jederzeit widerrufen, indem du den Versand nicht bestätigst, den
+              Fallback deaktivierst oder den Schlüssel entfernst. Die Rechtmäßigkeit der bis dahin erfolgten Übertragung
+              bleibt unberührt.
+            </li>
+            <li>
+              <strong>Kontaktanfragen:</strong> Art. 6 Abs. 1 lit. b DSGVO, wenn die Anfrage mit einer vertraglichen
+              oder vorvertraglichen Beziehung zusammenhängt, sonst Art. 6 Abs. 1 lit. f DSGVO (Bearbeitung von
+              Anfragen).
+            </li>
+            <li>
+              <strong>Website-Hosting und Sicherheit:</strong> Art. 6 Abs. 1 lit. f DSGVO (sicherer und stabiler Betrieb
+              der Website).
+            </li>
+            <li>
+              <strong>Chrome, Chrome Sync und Chrome Web Store:</strong> Diese Dienste werden von Google als
+              eigenständigem Anbieter betrieben. Die dabei geltenden Rechtsgrundlagen und Einstellungen ergeben sich aus
+              den Bedingungen und Datenschutzinformationen von Google.
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>6. Empfänger und Drittländer</h2>
+          <p>Empfänger personenbezogener Daten können sein:</p>
+          <ul>
+            <li>
+              <strong>Google Ireland Limited / Google LLC</strong> für Chrome, Chrome Sync, die Chrome-KI-Modelle und
+              den Chrome Web Store. Google verarbeitet diese Daten nach eigenen Datenschutzbestimmungen; wir erhalten
+              daraus keine personenbezogenen Daten.
+            </li>
+            <li>
+              <strong>GitHub, Inc.</strong> als Hosting-Anbieter der Website. GitHub verarbeitet technische
+              Verbindungsdaten für die Auslieferung und Sicherheit.
+            </li>
+            <li>
+              <strong>DeepL SE</strong>, Maarweg 165, 50825 Köln, Deutschland, ausschließlich nach deiner ausdrücklichen
+              Bestätigung eines DeepL-Versands.
+            </li>
+          </ul>
+          <p>
+            Eine Weitergabe zu Werbe- oder Verkaufszwecken findet nicht statt. Google und GitHub können Daten in den USA
+            verarbeiten. Die Anbieter stellen nach ihren eigenen Angaben geeignete Garantien für Drittlandtransfers
+            bereit, etwa das EU-US Data Privacy Framework oder Standardvertragsklauseln. Maßgeblich sind die aktuellen
+            Datenschutzinformationen der jeweiligen Anbieter.
+          </p>
+        </section>
+
+        <section>
+          <h2>7. Speicherdauer</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Daten</th>
+                <th>Dauer</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Einstellungen, Domainlisten, Darstellung</td>
+                <td>Bis du sie löschst, die Erweiterung deinstallierst oder den Browserprofile-Speicher entfernst.</td>
+              </tr>
+              <tr>
+                <td>DeepL-API-Schlüssel</td>
+                <td>Bis du ihn entfernst oder die Erweiterung deinstallierst; nicht über Chrome Sync verteilt.</td>
+              </tr>
+              <tr>
+                <td>Bestätigungsauftrag für DeepL</td>
+                <td>
+                  Höchstens 120 Sekunden; vorzeitige Löschung bei Bestätigung, Abbruch, Tab-Schließung oder Bereinigung.
+                </td>
+              </tr>
+              <tr>
+                <td>An DeepL übertragene Texte</td>
+                <td>Nach den Bedingungen und der Datenschutzerklärung von DeepL.</td>
+              </tr>
+              <tr>
+                <td>Serverlogs der Website</td>
+                <td>Nach den Vorgaben von GitHub für GitHub Pages.</td>
+              </tr>
+              <tr>
+                <td>Kontaktanfragen</td>
+                <td>
+                  Bis zur Erledigung der Anfrage, danach Löschung, sofern keine gesetzlichen Aufbewahrungspflichten
+                  bestehen.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Wir erstellen keine eigenen Backups deiner Erweiterungsdaten. Browserprofile können jedoch durch
+            Betriebssystem- oder Browser-Backups kopiert werden; darauf haben wir keinen Einfluss.
+          </p>
+        </section>
+
+        <section>
+          <h2>8. Deine Rechte</h2>
+          <p>Du hast nach der DSGVO insbesondere folgende Rechte:</p>
+          <ul>
+            <li>Auskunft über die zu deiner Person verarbeiteten Daten (Art. 15 DSGVO),</li>
+            <li>Berichtigung unrichtiger Daten (Art. 16 DSGVO),</li>
+            <li>Löschung (Art. 17 DSGVO),</li>
+            <li>Einschränkung der Verarbeitung (Art. 18 DSGVO),</li>
+            <li>Datenübertragbarkeit (Art. 20 DSGVO),</li>
+            <li>Widerspruch gegen Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO (Art. 21 DSGVO),</li>
+            <li>Widerruf einer Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO).</li>
+          </ul>
+          <p>
+            Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren (Art. 77 DSGVO), insbesondere bei
+            der Behörde deines gewöhnlichen Aufenthaltsorts oder unseres Sitzes. Eine automatisierte
+            Entscheidungsfindung oder ein Profiling im Sinne von Art. 22 DSGVO findet nicht statt.
+          </p>
+        </section>
+
+        <section>
+          <h2>9. Sicherheit</h2>
+          <p>
+            Die Übertragung an DeepL und der Abruf der Website erfolgen über HTTPS. Der DeepL-Schlüssel liegt
+            unverschlüsselt im lokalen Erweiterungsspeicher; der Schutz hängt daher auch vom Schutz deines Geräts und
+            deines Browserprofils ab. Absolute Sicherheit bei der Übertragung oder Speicherung kann nicht garantiert
+            werden.
+          </p>
+        </section>
+
+        <section>
+          <h2>10. Kinder</h2>
+          <p>
+            Lesesteg richtet sich nicht an Kinder. Wir erheben wissentlich keine personenbezogenen Daten von Kindern und
+            betreiben kein Konto- oder Profilsystem.
+          </p>
+        </section>
+
+        <section>
+          <h2>11. Änderungen</h2>
+          <p>
+            Wir passen diese Erklärung an, wenn sich die Erweiterung, die eingesetzten Dienste oder die rechtlichen
+            Anforderungen ändern. Die jeweils aktuelle Fassung steht auf dieser Seite; das Datum oben nennt den Stand.
+            Wesentliche Änderungen werden zusätzlich an geeigneter Stelle angekündigt.
+          </p>
+        </section>
+
+        <section>
+          <h2>12. Kontakt</h2>
+          <p class="contact">
+            Henning Rhoden<br />
+            Deutschland<br />
+            E-Mail: <a href="mailto:rhodenhenning@gmail.com">rhodenhenning@gmail.com</a>
+          </p>
+          <p>
+            Weitere Informationen zu den eingesetzten Diensten:
+            <a href="https://policies.google.com/privacy" rel="noreferrer">Google</a>,
+            <a
+              href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+              rel="noreferrer"
+              >GitHub</a
+            >
+            und
+            <a href="https://www.deepl.com/privacy" rel="noreferrer">DeepL</a>.
+          </p>
+        </section>
+      </main>
+
+      <main id="en" lang="en">
+        <p class="lede">Lesesteg · Privacy</p>
+        <h1>Privacy Policy</h1>
+        <p class="stand">Last updated: 11 December 2026 · Version 1.0</p>
+
+        <div class="summary">
+          <p>
+            Lesesteg works locally by default. The extension has no account, no telemetry, no advertising and no server
+            operated by the developer. Page content is sent to DeepL only if you enable the optional fallback and
+            explicitly confirm the transfer for the displayed text.
+          </p>
+        </div>
+
+        <section>
+          <h2>1. Controller</h2>
+          <p>The controller within the meaning of Article 4(7) GDPR is:</p>
+          <p class="contact">
+            Henning Rhoden<br />
+            Germany<br />
+            Email: <a href="mailto:rhodenhenning@gmail.com">rhodenhenning@gmail.com</a>
+          </p>
+          <p>
+            No data protection officer has been appointed for this project. Please direct privacy enquiries to the email
+            address above.
+          </p>
+        </section>
+
+        <section>
+          <h2>2. Scope</h2>
+          <p>
+            This policy applies to the Chrome extension <strong>Lesesteg</strong>, the associated website hosted on
+            GitHub Pages and the information provided there. It does not apply to other websites on which Lesesteg
+            displays translations, nor to services provided by Google or DeepL. Their own privacy policies apply to
+            those services.
+          </p>
+        </section>
+
+        <section>
+          <h2>3. Processing at a glance</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Data</th>
+                <th>Recipient</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Local detection and translation</td>
+                <td>Visible page text, selection, language codes, temporary results</td>
+                <td>No recipient outside your browser</td>
+              </tr>
+              <tr>
+                <td>Settings</td>
+                <td>Target language, interface language, domain lists, appearance, switches</td>
+                <td>Locally; additionally Google if Chrome Sync is enabled</td>
+              </tr>
+              <tr>
+                <td>DeepL fallback</td>
+                <td>Text, language codes, API key, connection data</td>
+                <td>DeepL SE, only after explicit confirmation</td>
+              </tr>
+              <tr>
+                <td>Website</td>
+                <td>IP address, browser data, requested page, timestamp (server logs)</td>
+                <td>GitHub as hosting provider</td>
+              </tr>
+              <tr>
+                <td>Contact</td>
+                <td>Email address and content of your message</td>
+                <td>The controller only</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>4. Details</h2>
+
+          <h3>4.1 Local detection and translation</h3>
+          <p>
+            Lesesteg reads the visible text of a page to detect foreign-language paragraphs and, when you act, to
+            translate them. This uses Chrome's built-in language models by default. According to current information,
+            Chrome processes these models locally; downloading the models may nevertheless transmit connection data to
+            Google. We do not receive page content, selections or translation results.
+          </p>
+          <p>
+            The extension does not store a history of the pages you visit and does not create profiles. Temporary
+            detection and translation caches remain in memory for the page session. Input fields and code areas are
+            avoided where possible.
+          </p>
+
+          <h3>4.2 Settings and Chrome Sync</h3>
+          <p>
+            Target language, interface language, domain lists, exceptions, display options and the status of the DeepL
+            fallback are stored through <code>chrome.storage.sync</code>. If you have enabled Chrome synchronisation,
+            Google may synchronise these settings with your Google account. We have no access to them. Without
+            synchronisation, the settings remain local to your browser profile.
+          </p>
+          <p>
+            The DeepL API key and plan are stored exclusively in <code>chrome.storage.local</code>. They are not
+            transferred through Chrome Sync and are not additionally encrypted. Access is restricted to trusted
+            extension contexts; anyone with access to your browser profile or device may be able to read the key.
+          </p>
+
+          <h3>4.3 Optional DeepL fallback</h3>
+          <p>
+            DeepL is disabled by default. If you enable the fallback, a dedicated extension page opens before every
+            transfer. It shows the website, the full text and the language pair. Only when you explicitly confirm there
+            does Lesesteg send the text, language codes and your API key over HTTPS to the DeepL endpoint you selected
+            (<code>api-free.deepl.com</code> or <code>api.deepl.com</code>). Technical connection data such as your IP
+            address and the time is also generated.
+          </p>
+          <p>
+            The confirmed request is held temporarily in the extension's session-bound storage. It expires after 120
+            seconds and is removed on confirmation, cancellation, tab closure or later cleanup. The session storage is
+            cleared when the browser closes; a sleeping service worker may delay exact-time deletion. A request already
+            sent to DeepL cannot be recalled.
+          </p>
+          <p>
+            DeepL processes the transmitted data under its own terms and privacy information. Depending on your plan,
+            charges may apply. Do not send special categories of personal data (such as health, religious or biometric
+            data) to DeepL unless you agree to that.
+          </p>
+
+          <h3>4.4 Website hosted on GitHub Pages</h3>
+          <p>
+            The website is provided through GitHub Pages. When you access it, GitHub processes technically necessary
+            connection data, in particular your IP address, browser and operating system information, the requested file
+            and the time. This data is required to deliver and secure the service. We use no analytics, advertising or
+            tracking services on the website and set no cookies of our own. Fonts and images are served locally.
+          </p>
+          <p>
+            GitHub may process data in the United States. See GitHub's privacy statement for details and the current
+            safeguards for third-country transfers.
+          </p>
+
+          <h3>4.5 Contact by email</h3>
+          <p>
+            If you contact us by email, we process your email address and the content of your message to answer your
+            enquiry. We do not disclose this data to third parties unless necessary to handle the request or required by
+            law.
+          </p>
+        </section>
+
+        <section>
+          <h2>5. Legal bases</h2>
+          <ul>
+            <li>
+              <strong>Providing the extension and local settings:</strong> Article 6(1)(f) GDPR (legitimate interest in
+              providing the function you requested). Storing the settings is necessary for that function and therefore
+              does not require consent under Section 25(2) TDDDG (German Telecommunications Digital Services Data
+              Protection Act).
+            </li>
+            <li>
+              <strong>DeepL transfer:</strong> Article 6(1)(a) GDPR (consent through explicit confirmation). You may
+              withdraw consent at any time by not confirming a transfer, disabling the fallback or removing the key. The
+              lawfulness of prior transfers remains unaffected.
+            </li>
+            <li>
+              <strong>Contact enquiries:</strong> Article 6(1)(b) GDPR where the enquiry relates to a contractual or
+              pre-contractual relationship, otherwise Article 6(1)(f) GDPR (handling enquiries).
+            </li>
+            <li>
+              <strong>Website hosting and security:</strong> Article 6(1)(f) GDPR (secure and stable operation of the
+              website).
+            </li>
+            <li>
+              <strong>Chrome, Chrome Sync and Chrome Web Store:</strong> These services are operated by Google as an
+              independent provider. The applicable legal bases and settings follow from Google's terms and privacy
+              information.
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>6. Recipients and third countries</h2>
+          <p>Recipients of personal data may include:</p>
+          <ul>
+            <li>
+              <strong>Google Ireland Limited / Google LLC</strong> for Chrome, Chrome Sync, Chrome's AI models and the
+              Chrome Web Store. Google processes this data under its own privacy policies; we do not receive personal
+              data from it.
+            </li>
+            <li>
+              <strong>GitHub, Inc.</strong> as the website hosting provider. GitHub processes technical connection data
+              for delivery and security.
+            </li>
+            <li>
+              <strong>DeepL SE</strong>, Maarweg 165, 50825 Cologne, Germany, only after you explicitly confirm a DeepL
+              transfer.
+            </li>
+          </ul>
+          <p>
+            We do not disclose data for advertising or sale. Google and GitHub may process data in the United States.
+            According to their own information, these providers offer appropriate safeguards for third-country
+            transfers, such as the EU-US Data Privacy Framework or standard contractual clauses. The providers' current
+            privacy information is authoritative.
+          </p>
+        </section>
+
+        <section>
+          <h2>7. Retention</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Period</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Settings, domain lists, appearance</td>
+                <td>Until you delete them, uninstall the extension or remove the browser profile storage.</td>
+              </tr>
+              <tr>
+                <td>DeepL API key</td>
+                <td>Until you remove it or uninstall the extension; not distributed through Chrome Sync.</td>
+              </tr>
+              <tr>
+                <td>DeepL confirmation request</td>
+                <td>At most 120 seconds; earlier deletion on confirmation, cancellation, tab closure or cleanup.</td>
+              </tr>
+              <tr>
+                <td>Text transferred to DeepL</td>
+                <td>According to DeepL's terms and privacy policy.</td>
+              </tr>
+              <tr>
+                <td>Website server logs</td>
+                <td>According to GitHub's policies for GitHub Pages.</td>
+              </tr>
+              <tr>
+                <td>Contact enquiries</td>
+                <td>Until the enquiry is resolved, then deleted unless statutory retention obligations apply.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            We do not create our own backups of your extension data. Browser profiles may, however, be copied by
+            operating system or browser backups; we have no control over this.
+          </p>
+        </section>
+
+        <section>
+          <h2>8. Your rights</h2>
+          <p>Under the GDPR you have in particular the following rights:</p>
+          <ul>
+            <li>access to the data processed about you (Article 15 GDPR),</li>
+            <li>rectification of inaccurate data (Article 16 GDPR),</li>
+            <li>erasure (Article 17 GDPR),</li>
+            <li>restriction of processing (Article 18 GDPR),</li>
+            <li>data portability (Article 20 GDPR),</li>
+            <li>objection to processing based on Article 6(1)(f) GDPR (Article 21 GDPR),</li>
+            <li>withdrawal of consent with effect for the future (Article 7(3) GDPR).</li>
+          </ul>
+          <p>
+            You may also lodge a complaint with a supervisory authority (Article 77 GDPR), in particular the authority
+            at your habitual residence or at our seat. There is no automated decision-making or profiling within the
+            meaning of Article 22 GDPR.
+          </p>
+        </section>
+
+        <section>
+          <h2>9. Security</h2>
+          <p>
+            Transfers to DeepL and access to the website use HTTPS. The DeepL key is stored unencrypted in local
+            extension storage; its protection therefore also depends on the protection of your device and browser
+            profile. Absolute security during transmission or storage cannot be guaranteed.
+          </p>
+        </section>
+
+        <section>
+          <h2>10. Children</h2>
+          <p>
+            Lesesteg is not directed at children. We do not knowingly collect personal data from children and do not
+            operate an account or profile system.
+          </p>
+        </section>
+
+        <section>
+          <h2>11. Changes</h2>
+          <p>
+            We will update this policy if the extension, the services used or legal requirements change. The current
+            version is available on this page; the date above states its status. Material changes will additionally be
+            announced in an appropriate place.
+          </p>
+        </section>
+
+        <section>
+          <h2>12. Contact</h2>
+          <p class="contact">
+            Henning Rhoden<br />
+            Germany<br />
+            Email: <a href="mailto:rhodenhenning@gmail.com">rhodenhenning@gmail.com</a>
+          </p>
+          <p>
+            Further information about the services used:
+            <a href="https://policies.google.com/privacy" rel="noreferrer">Google</a>,
+            <a
+              href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+              rel="noreferrer"
+              >GitHub</a
+            >
+            and
+            <a href="https://www.deepl.com/privacy" rel="noreferrer">DeepL</a>.
+          </p>
+        </section>
+      </main>
+
+      <p class="top-link"><a href="#de">↑ Nach oben / Back to top</a></p>
+      <footer>
+        <p>© 2026 Henning Rhoden (Henne) · Lesesteg</p>
+      </footer>
+    </div>
+  </body>
+</html>

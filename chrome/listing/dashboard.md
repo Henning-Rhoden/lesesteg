@@ -53,5 +53,6 @@ Diese Texte gehören in die Felder des Chrome-Web-Store-Dashboards, nicht in die
 - **Datenschutzerklärung:** https://rhodenhenning-commits.github.io/lesesteg-privacy/ – eigenständiges GitHub-Pages-Projekt; die Seite liegt zusätzlich unter `public/privacy.html` und `privacy-pages/index.html`.
 - **Support-E-Mail:** rhodenhenning@gmail.com
 - **Screenshots:** `01-inline-dark`, `02-selection-dark`, `03-popup-dark`, `04-settings-dark` – alle im Dark Mode, 1280 × 800.
-- **Support-URL/Homepage:** `[NACH VERÖFFENTLICHUNG EINTRAGEN]`
-- **Quellcode:** GPL-3.0; Repository-URL nach dem Push auf GitHub eintragen.
+- **Support-URL:** https://github.com/rhodenhenning-commits/lesesteg/issues
+- **Homepage:** https://github.com/rhodenhenning-commits/lesesteg
+- **Quellcode:** https://github.com/rhodenhenning-commits/lesesteg (GPL-3.0)

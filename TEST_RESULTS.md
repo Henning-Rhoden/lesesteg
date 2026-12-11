@@ -39,6 +39,8 @@ Zusätzlich prüft ein separater CI-Job (`.github/workflows/ci.yml`, Job `browse
 
 Screenshots: zuletzt mit Brave erzeugt; der Lauf ist nicht Teil der CI.
 
+Store-Unterlagen: `npm run chrome:assets` erzeugt fünf Screenshots je Sprache in 1280 × 800 und ein Promo-Tile in 440 × 280; Maße, PNG-Typ ohne Alpha und Dateinamen wurden geprüft. ZIP, Screenshots, Promo-Tile und Listing-Texte liegen gebündelt unter `chrome/`. Auch dieser Lauf ist nicht Teil der CI.
+
 Die Browser-Regressionen mocken KI- und DeepL-Aufrufe. Sie belegen keine echte Modell- oder DeepL-Übersetzung.
 
 ## Nicht abgedeckt / manuell zu prüfen

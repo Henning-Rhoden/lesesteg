@@ -24,6 +24,7 @@
     "test:browser:regression": "node scripts/browser-regressions.mjs",
     "test:browser:audit": "node scripts/browser-audit-fixes.mjs",
     "screenshots": "node scripts/screenshots.mjs",
+    "chrome:assets": "node scripts/store-assets.mjs",
     "test:browser:gui": "node scripts/browser-gui.mjs"
   },
   "dependencies": {

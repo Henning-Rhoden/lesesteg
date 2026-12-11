@@ -1,7 +1,7 @@
 node_modules/
 dist/
 extension/dist/
-Lesesteg-Chrome-Extension.zip
+/Lesesteg-Chrome-Extension.zip
 public/downloads/
 *.log
 website-ready/

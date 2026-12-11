@@ -1,4 +1,4 @@
-import { readdir, readFile, mkdir, writeFile, copyFile } from "node:fs/promises";
+import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { zipSync } from "fflate";
 const root = "extension/dist";
@@ -24,8 +24,12 @@ if (!builtManifest.default_locale || !files[`_locales/${builtManifest.default_lo
   throw new Error(`Missing _locales/${builtManifest.default_locale ?? "?"}/messages.json in the extension build.`);
 }
 files["README.md"] = new Uint8Array(await readFile("extension/README.md"));
+const archive = zipSync(files, { level: 9 });
+await mkdir("chrome", { recursive: true });
 await mkdir("public/downloads", { recursive: true });
-const path = "public/downloads/Lesesteg-Chrome-Extension.zip";
-await writeFile(path, zipSync(files, { level: 9 }));
-await copyFile(path, "Lesesteg-Chrome-Extension.zip");
-console.log(`Extension ZIP created: ${path}`);
+await writeFile("chrome/Lesesteg-Chrome-Extension.zip", archive);
+await writeFile("public/downloads/Lesesteg-Chrome-Extension.zip", archive);
+await writeFile("Lesesteg-Chrome-Extension.zip", archive);
+console.log(
+  "Extension ZIP created: chrome/Lesesteg-Chrome-Extension.zip, public/downloads/Lesesteg-Chrome-Extension.zip",
+);

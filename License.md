@@ -1,10 +1,3 @@
-# GNU General Public License, version 3
-
-Copyright © 2026 Henning Rhoden (Henne).
-
-Lesesteg is distributed under the GNU General Public License, version 3 only (GPL-3.0-only). Third-party assets and dependencies may have their own rights and licenses.
-
-```text
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
@@ -679,4 +672,3 @@ may consider it more useful to permit linking proprietary applications with
 the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
-```

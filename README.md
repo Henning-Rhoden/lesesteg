@@ -9,6 +9,12 @@ Lesesteg ist eine Chrome-Erweiterung für Übersetzungen direkt auf Webseiten. S
 
 [English documentation](README.en.md) · [Über das Projekt](ABOUT.md) · [Datenschutz](PRIVACY.md) · [Testergebnisse](TEST_RESULTS.md)
 
+> ### ⬇ [Lesesteg herunterladen](https://github.com/rhodenhenning-commits/lesesteg/releases/latest) · [Installation](INSTALL.md)
+>
+> ZIP für Chrome oder Edge entpacken, `chrome://extensions` beziehungsweise
+> `edge://extensions` öffnen, den Entwicklermodus einschalten und den Ordner mit
+> `manifest.json` laden.
+
 ---
 
 ## Ein Blick auf Lesesteg

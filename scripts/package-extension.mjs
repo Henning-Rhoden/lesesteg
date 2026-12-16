@@ -29,7 +29,7 @@ const sortedFiles = Object.fromEntries(
     .sort()
     .map((name) => [name, files[name]]),
 );
-const archive = zipSync(sortedFiles, { level: 9, mtime: new Date("2026-01-01T12:00:00Z") });
+const archive = zipSync(sortedFiles, { level: 9, mtime: new Date(2026, 0, 1, 12, 0, 0) });
 await mkdir("chrome", { recursive: true });
 await mkdir("edge", { recursive: true });
 await mkdir("public/downloads", { recursive: true });

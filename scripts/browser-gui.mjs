@@ -21,6 +21,7 @@ try {
   context = await chromium.launchPersistentContext(profile, {
     executablePath,
     headless: true,
+    locale: "de-DE",
     viewport: { width: 1180, height: 900 },
     args: ["--no-sandbox", `--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
   });
@@ -171,6 +172,13 @@ try {
   await popup.keyboard.press("Tab");
   assert.equal(await popup.evaluate(() => document.activeElement?.id), "enabled-toggle");
   assert.equal(await popup.locator(".switch-track").evaluate((e) => getComputedStyle(e).outlineStyle), "solid");
+  // Keep the selection-card test independent of the host system language.
+  await options.evaluate(() =>
+    chrome.runtime.sendMessage({
+      type: "PATCH_SETTINGS",
+      patch: { targetMode: "fixed", targetLanguage: "de" },
+    }),
+  );
   const page = await context.newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForSelector("#lesesteg-overlay");

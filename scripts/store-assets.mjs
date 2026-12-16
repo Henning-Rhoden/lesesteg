@@ -145,7 +145,7 @@ const origin = "https://thecontinent.example";
 
 async function setSettings(page, lang) {
   const article = articles[lang];
-  await page.goto(`chrome-extension://__ID__/src/options.html`.replace("__ID__", context.__extensionId));
+  await page.goto(`chrome-extension://__ID__/options/options.html`.replace("__ID__", context.__extensionId));
   await page.evaluate(
     async ({ interfaceLanguage, targetLanguage }) => {
       await chrome.runtime.sendMessage({
@@ -230,7 +230,7 @@ async function openNativePopup() {
   for (let attempt = 0; attempt < 40; attempt++) {
     const targets = await context.__cdp.send("Target.getTargets");
     target = targets.targetInfos.find(
-      (item) => item.url === `chrome-extension://${context.__extensionId}/src/popup.html`,
+      (item) => item.url === `chrome-extension://${context.__extensionId}/popup/popup.html`,
     );
     if (target) break;
     await new Promise((resolveWait) => setTimeout(resolveWait, 100));
@@ -381,7 +381,7 @@ try {
 
     const options = await context.newPage();
     await options.setViewportSize({ width: 1280, height: 800 });
-    await options.goto(`chrome-extension://${context.__extensionId}/src/options.html`);
+    await options.goto(`chrome-extension://${context.__extensionId}/options/options.html`);
     await options.locator("#target-mode").waitFor();
     await screenshot(options, join(output, "screenshots", lang, "04-settings-dark-1280x800.png"));
 

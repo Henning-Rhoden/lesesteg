@@ -48,7 +48,7 @@ try {
   const worker = context.serviceWorkers()[0] || (await context.waitForEvent("serviceworker"));
   const id = new URL(worker.url()).host;
   const options = await context.newPage();
-  await options.goto(`chrome-extension://${id}/src/options.html`);
+  await options.goto(`chrome-extension://${id}/options/options.html`);
   await options.locator("#target-mode").selectOption("de");
   await options.evaluate(() =>
     chrome.runtime.sendMessage({ type: "PATCH_SETTINGS", patch: { interfaceLanguage: "de" } }),
@@ -186,7 +186,7 @@ try {
   assert.deepEqual(toggled.blockedDomains, ["example.com"]);
   assert.deepEqual(toggled.domainExceptions, ["a.example.com"]);
   const popup = await context.newPage();
-  await popup.goto(`chrome-extension://${id}/src/popup.html`);
+  await popup.goto(`chrome-extension://${id}/popup/popup.html`);
   await popup.locator("#domain-manager summary").click();
   await popup.locator("#popup-blocked-domains").fill("example.org");
   await popup.locator("#save-domain-rules").click();

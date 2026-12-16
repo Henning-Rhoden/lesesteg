@@ -61,7 +61,7 @@ try {
     "DeepL host must not be granted by default",
   );
   const options = await context.newPage();
-  await options.goto(`chrome-extension://${id}/src/options.html`);
+  await options.goto(`chrome-extension://${id}/options/options.html`);
   await options.locator("#target-mode").waitFor({ state: "visible" });
   // No optional origin was ever granted: disabling must still succeed and remove the key.
   await options.evaluate(() => chrome.storage.local.set({ deeplApiKey: "not-a-real-key", deeplPlan: "free" }));
@@ -90,7 +90,7 @@ try {
     async () => (await chrome.storage.sync.get("lesestegSettings")).lesestegSettings.confidenceThreshold === 0.75,
   );
   const popup = await context.newPage();
-  await popup.goto(`chrome-extension://${id}/src/popup.html`);
+  await popup.goto(`chrome-extension://${id}/popup/popup.html`);
   const [about] = await Promise.all([context.waitForEvent("page"), popup.locator("a.about-button").click()]);
   await about.waitForLoadState();
   await about.getByRole("heading", { name: /Henning Rhoden/ }).waitFor();

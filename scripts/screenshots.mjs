@@ -44,7 +44,7 @@ try {
   let target;
   for (let attempt = 0; attempt < 30; attempt++) {
     const targets = await cdp.send("Target.getTargets");
-    target = targets.targetInfos.find((item) => item.url === `chrome-extension://${id}/src/popup.html`);
+    target = targets.targetInfos.find((item) => item.url === `chrome-extension://${id}/popup/popup.html`);
     if (target) break;
     await site.waitForTimeout(100);
   }
@@ -103,7 +103,7 @@ try {
   await rpc("Runtime.evaluate", { expression: "window.close()" }).catch(() => {});
   const options = await context.newPage();
   await options.setViewportSize({ width: 1180, height: 900 });
-  await options.goto(`chrome-extension://${id}/src/options.html`);
+  await options.goto(`chrome-extension://${id}/options/options.html`);
   await options.locator("#target-mode").waitFor();
   await options.screenshot({ path: join(output, "einstellungen.png"), fullPage: true });
   await options.emulateMedia({ colorScheme: "dark" });
@@ -113,7 +113,7 @@ try {
   await options.screenshot({ path: join(output, "einstellungen-schmal.png"), fullPage: true });
   const about = await context.newPage();
   await about.setViewportSize({ width: 1180, height: 900 });
-  await about.goto(`chrome-extension://${id}/src/about.html`);
+  await about.goto(`chrome-extension://${id}/options/about.html`);
   await about.getByText("Henning Rhoden", { exact: false }).first().waitFor();
   assert.ok((await about.locator('a[href="../License.md"]').count()) === 1);
   await about.screenshot({ path: join(output, "about.png"), fullPage: true });
@@ -129,7 +129,7 @@ try {
   await about.screenshot({ path: join(output, "about-en.png"), fullPage: true });
   const popupEn = await context.newPage();
   await popupEn.setViewportSize({ width: 410, height: 650 });
-  await popupEn.goto(`chrome-extension://${id}/src/popup.html`);
+  await popupEn.goto(`chrome-extension://${id}/popup/popup.html`);
   await popupEn.locator("#enabled-toggle").waitFor({ state: "attached" });
   await popupEn.screenshot({ path: join(output, "popup-hell-en.png"), fullPage: true });
   await popupEn.locator("#domain-manager summary").click();

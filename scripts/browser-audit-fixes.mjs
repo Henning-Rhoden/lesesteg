@@ -28,8 +28,8 @@ try {
   const id = new URL(worker.url()).host;
   const opt = await context.newPage(),
     popup = await context.newPage();
-  await opt.goto(`chrome-extension://${id}/src/options.html`);
-  await popup.goto(`chrome-extension://${id}/src/popup.html`);
+  await opt.goto(`chrome-extension://${id}/options/options.html`);
+  await popup.goto(`chrome-extension://${id}/popup/popup.html`);
   await opt.waitForTimeout(300);
   await opt.evaluate(() => chrome.runtime.sendMessage({ type: "PATCH_SETTINGS", patch: { interfaceLanguage: "de" } }));
   await opt.locator("#excluded-languages").focus();

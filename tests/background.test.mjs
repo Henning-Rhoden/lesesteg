@@ -74,7 +74,7 @@ function harness() {
     },
   };
   vm.runInNewContext(source, context);
-  function send(message, sender = { url: "chrome-extension://abc/src/options.html", tab: { id: 2 } }) {
+  function send(message, sender = { url: "chrome-extension://abc/options/options.html", tab: { id: 2 } }) {
     return new Promise((resolve) => {
       const a = listener(message, sender, resolve);
       if (a === false) queueMicrotask(() => resolve(undefined));
@@ -93,7 +93,7 @@ function harness() {
   };
 }
 const page = { url: "https://example.com/page", tab: { id: 7 }, frameId: 0 };
-const confirm = { url: "chrome-extension://abc/src/confirm.html#request", tab: { id: 42 } };
+const confirm = { url: "chrome-extension://abc/options/confirm.html#request", tab: { id: 42 } };
 const id = "12345678-1234-4123-8123-123456789abc";
 const job = {
   type: "DEEPL_PREPARE",

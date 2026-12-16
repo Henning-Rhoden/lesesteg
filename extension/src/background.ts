@@ -46,7 +46,7 @@ chrome.runtime.onInstalled.addListener((details) => {
     console.error("Lesesteg settings initialization failed", error),
   );
   if (details.reason !== "install") return;
-  void chrome.tabs.create({ url: chrome.runtime.getURL("src/welcome.html") }).catch(() => {
+  void chrome.tabs.create({ url: chrome.runtime.getURL("options/welcome.html") }).catch(() => {
     /* Welcome page is optional; the extension works without it. */
   });
 });
@@ -164,7 +164,7 @@ async function prepareDeepL(message: Record<string, unknown>, sender: chrome.run
   }, JOB_TTL + 1000);
   try {
     const confirmation = await chrome.tabs.create({
-      url: chrome.runtime.getURL(`src/confirm.html#${id}`),
+      url: chrome.runtime.getURL(`options/confirm.html#${id}`),
       active: true,
     });
     if (!confirmation.id) throw new UiError("errorConfirmUnavailable");
@@ -283,7 +283,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
   if (message?.type === "DEEPL_REVIEW" || message?.type === "DEEPL_CONFIRM" || message?.type === "DEEPL_CANCEL") {
     const senderUrl = (_sender.url || "").split(/[?#]/, 1)[0];
-    if (senderUrl !== chrome.runtime.getURL("src/confirm.html") || !_sender.tab?.id) {
+    if (senderUrl !== chrome.runtime.getURL("options/confirm.html") || !_sender.tab?.id) {
       sendResponse(errorPayload(new UiError("errorConfirmationContext")));
       return false;
     }

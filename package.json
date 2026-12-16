@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build:extension": "cd extension && vite build",
+    "build:extension": "cd extension && vite build && cd .. && node scripts/restructure-extension.mjs",
     "package:extension": "node scripts/package-extension.mjs",
     "build:website": "vite build",
     "package:website": "node scripts/sync-website-ready.mjs",

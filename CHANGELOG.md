@@ -1,14 +1,20 @@
 # Änderungen
 
-## 1.6.2 – Browserneutral und Edge-Unterlagen
+## 1.6.3 – Audit-Korrekturen und Edge-Paketbau
 
-- Lokale Übersetzungen werden browserneutral als „Browser“ statt „Chrome“ gekennzeichnet.
-- Microsoft-Edge-Unterlagen mit Listing, ZIP, Screenshots und Upload-Anleitung ergänzt.
-- Installationsanleitung für die manuelle Installation aus dem GitHub-Release ergänzt.
+- Content Script merkt sich ein Tastenkürzel, das vor dem Laden der Einstellungen eintrifft, und führt es nach der Initialisierung aus; `GET_HOST` meldet die Bereitschaft. Der GUI-Test wartet auf die Bereitschaft, bevor er das Kürzel sendet.
+- `npm run build` schreibt das ZIP zusätzlich nach `edge/Lesesteg-Edge-Extension.zip`; `npm run chrome:assets` kopiert Store-Grafiken auch nach `edge/`. Ein Konsistenztest prüft gleiche ZIPs und die Manifestversion.
+- Browserneutralität: Chrome-Formulierungen in Oberfläche, About, Website, README, ABOUT und PRIVACY durch browserneutrale Texte beziehungsweise Chrome/Edge-Angaben ersetzt. Der Shortcut-Link wechselt in Edge auf `edge://extensions/shortcuts`.
+- Sprachen: `zh-TW`, `zh-HK`, `zh-MO` und `zh-Hant` gelten als traditionelles Chinesisch (`zh-Hant`). DeepL erhält als Ziel `ZH-HANT` und als chinesische Quelle `ZH`; Sprachausschlüsse erfassen beide chinesischen Schriftsysteme.
+- Datenschutz und UX: Beim Ausschalten des DeepL-Fallbacks werden DeepL-Cache und ausstehende DeepL-Angebote verworfen. Hinweise bleiben auch bei schmalen Fenstern sichtbar. Die Auswahlkarte erscheint bei langsamer Erkennung nach 250 ms statt erst nach dem Timeout. Toter Code im MutationObserver entfernt.
+- Website: „Alt+T“ statt „⌥T“, übersetzte Wortmarke („ON DEVICE“ / „LOKAL GERÄT“), Download- und Installationstexte für Chrome und Edge, aktualisierte About-Seite sowie `og:image` und `og:url` für soziale Vorschauen.
+- Doku und Tests: README, README.en, ABOUT, PRIVACY-Fassung 1.1, Datenschutzseiten, TEST_RESULTS, Store-Listings, Extension-README und CI-Actions aktualisiert; Tests für Sprachvarianten, DeepL-Sprachmapping, ZIP-Gleichheit, Bereitschaft, schmale Hinweise und langsame Erkennung ergänzt. Version 1.6.3.
 
-## Unveröffentlicht
+## 1.6.2 – Lesesteg, Browserneutral und Edge-Unterlagen
 
 - Umbenennung des Projekts auf Lesesteg in Manifest, Oberfläche, Storage-Key, ZIP und Dokumentation.
+- Lokale Übersetzungen werden browserneutral als „Browser“ statt „Chrome“ gekennzeichnet; Microsoft-Edge-Unterlagen mit Listing, ZIP, Screenshots und Upload-Anleitung ergänzt.
+- Installationsanleitung für die manuelle Installation aus dem GitHub-Release ergänzt.
 - Store-Grafiken: vier dunkle Screenshots je Sprache in 1280 × 800 und ein Promo-Tile in 440 × 280, reproduzierbar über `npm run chrome:assets`.
 - Store-Listing-Texte auf Deutsch und Englisch inklusive Single-Purpose-, Berechtigungs- und Datennutzungsangaben.
 - Publikationsunterlagen liegen gesammelt unter `chrome/`; der Build legt das Store-ZIP dort ab.

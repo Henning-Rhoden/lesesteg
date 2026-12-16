@@ -213,9 +213,9 @@ function App() {
               <p>{t("privacyText")}</p>
             </div>
             <div className="privacy-wordmark" aria-hidden="true">
-              ON
+              {t("privacyWordmarkLine1")}
               <br />
-              DEVICE
+              {t("privacyWordmarkLine2")}
             </div>
           </div>
         </section>
@@ -251,7 +251,7 @@ function App() {
             </article>
             <article className="detail-item">
               <span className="detail-index">03</span>
-              <div className="detail-icon detail-shortcut">⌥T</div>
+              <div className="detail-icon detail-shortcut">Alt+T</div>
               <div>
                 <h3>{t("detail3Title")}</h3>
                 <p>{t("detail3Text")}</p>
@@ -275,7 +275,8 @@ function App() {
               <div className="install-step">
                 <span>02</span>
                 <p>
-                  {t("installStep2Prefix")} <code>chrome://extensions</code> {t("installStep2Suffix")}
+                  {t("installStep2Prefix")} <code>chrome://extensions</code> {t("installStep2Or")}{" "}
+                  <code>edge://extensions</code> {t("installStep2Suffix")}
                 </p>
               </div>
               <div className="install-step">

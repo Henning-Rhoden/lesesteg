@@ -185,8 +185,19 @@ try {
   // The exact shortcut notification is sent by the extension from a trusted extension page.
   await page.bringToFront();
   const targetTab = await options.evaluate(async () => {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    return tab?.id;
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (tab?.id) {
+        try {
+          const host = await chrome.tabs.sendMessage(tab.id, { type: "GET_HOST" });
+          if (host?.ready) return tab.id;
+        } catch {
+          /* Content script is not ready yet. */
+        }
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    return undefined;
   });
   assert.ok(targetTab);
   await options.evaluate((id) => chrome.tabs.sendMessage(id, { type: "SELECTION_SHORTCUT" }), targetTab);

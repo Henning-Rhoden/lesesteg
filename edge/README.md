@@ -4,7 +4,7 @@ Unterlagen für die kostenlose Veröffentlichung im Microsoft Edge Add-ons Store
 
 ## Dateien
 
-- `Lesesteg-Edge-Extension.zip` – dasselbe Erweiterungspaket wie für Chrome; Edge akzeptiert das ZIP unverändert.
+- `Lesesteg-Edge-Extension.zip` – vom Build erzeugtes Paket; inhaltlich identisch mit dem Chrome-Paket, Edge akzeptiert das ZIP unverändert.
 - `screenshots/de/` und `screenshots/en/` – vier dunkle Motive in 1280 × 800.
 - `promo-tile-440x280.png` – optionales Promo-Tile.
 - `listing/de.md` und `listing/en.md` – Store-Texte.

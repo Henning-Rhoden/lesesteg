@@ -2,6 +2,7 @@ import {
   DEFAULT_SETTINGS,
   cleanDomain,
   isDomainAllowed,
+  languagesEqual,
   normalizeLanguage,
   normalizeSettings,
   toggleDomain,
@@ -73,7 +74,7 @@ async function jobStillAllowed(job: DeepLJob): Promise<void> {
     !settings.enabled ||
     !settings.cloudFallback ||
     !isDomainAllowed(settings, url.hostname) ||
-    settings.excludedLanguages.some((lang) => normalizeLanguage(lang) === normalizeLanguage(job.source))
+    settings.excludedLanguages.some((lang) => languagesEqual(lang, job.source))
   )
     throw new UiError("errorDeeplInactive");
   const reply = (await chrome.tabs.sendMessage(
@@ -211,7 +212,7 @@ async function handleConfirmation(
         headers: { Authorization: `DeepL-Auth-Key ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           text: [job.text],
-          source_lang: job.source,
+          source_lang: job.source.startsWith("ZH") ? "ZH" : job.source,
           target_lang: job.target === "ZH" ? "ZH-HANS" : job.target,
         }),
         signal: AbortSignal.timeout(30_000),

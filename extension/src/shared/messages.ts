@@ -84,20 +84,20 @@ export const en = {
   optionsDivider: "Show fine divider",
   optionsDeeplTitle: "DeepL fallback (optional)",
   optionsDeeplDescription:
-    "Only after activation and separate confirmation per text, when Chrome cannot translate locally.",
+    "Only after activation and separate confirmation per text, when the browser cannot translate locally.",
   optionsDeeplWarning:
     "Confirming sends the selected text to DeepL. DeepL may count characters; your plan and DeepL's privacy terms apply. Never send confidential text without checking it.",
   optionsDeeplPlan: "DeepL API plan",
   optionsDeeplKey: "DeepL API key",
   optionsDeeplKeyPlaceholder: "Enter API key",
   optionsDeeplKeyHelp:
-    "Local to the browser profile only, not Chrome Sync. Not additionally encrypted; protect access to the profile.",
+    "Local to the browser profile only, not browser sync. Not additionally encrypted; protect access to the profile.",
   optionsEnableDeepl: "Enable DeepL and save key",
   optionsDisableDeepl: "Disable and delete key",
   optionsDeeplStatusDefault: "DeepL is disabled by default.",
   optionsPrivacyTitle: "Private on your device",
   optionsPrivacyText:
-    "Texts are processed locally with Chrome by default. After activation and explicit confirmation per text, DeepL can optionally be used. Chrome downloads models when needed. Settings may sync through Chrome.",
+    "Texts are processed locally in the browser by default. After activation and explicit confirmation per text, DeepL can optionally be used. The browser downloads models when needed. Settings may sync through the browser.",
   optionsSaveStatus: "Changes are saved automatically; text fields when leaving.",
   optionsSaveButton: "Save current field",
   optionsShortcuts: "Change keyboard shortcuts",
@@ -115,7 +115,7 @@ export const en = {
   optionsDeeplEnableFailed: "DeepL could not be enabled.",
   optionsDeeplDisabledClean: "DeepL disabled, key deleted; no optional DeepL permission remains.",
   optionsDeeplDisabledPermission:
-    "DeepL disabled and key deleted. The browser permission could not be removed automatically; check Chrome.",
+    "DeepL disabled and key deleted. The browser permission could not be removed automatically; check the browser.",
   optionsDeeplDisableFailed: "Disabling failed. Try again.",
   confirmPageTitle: "Confirm DeepL transfer – Lesesteg",
   confirmKicker: "LESESTEG · OPTIONAL CLOUD TRANSLATION",
@@ -139,6 +139,7 @@ export const en = {
   aboutSettingsAria: "Open Lesesteg settings",
   aboutBack: "← Settings",
   aboutEyebrow: "ABOUT THE EXTENSION",
+  aboutHeroTag: "BROWSER EXTENSION",
   aboutHeroTitle1: "Understand language.",
   aboutHeroTitle2: "Stay in the reading flow.",
   aboutHeroIntro: "A restrained translation aid that works where you are reading.",
@@ -153,7 +154,7 @@ export const en = {
   aboutFeature1Text:
     "Badge on hover, translation below the original or as a replacement, and a selection popover that closes with Escape.",
   aboutFeature2Title: "Local first",
-  aboutFeature2Text: "Chrome language detection and translation where device, browser and language pair support them.",
+  aboutFeature2Text: "Local language detection and translation where device, browser and language pair support them.",
   aboutFeature3Title: "You stay in control",
   aboutFeature3Text:
     "Target language, excluded languages, domain rules and translation style are configurable; status and field errors stay visible.",
@@ -196,14 +197,15 @@ export const en = {
   deeplConfirmationExpired: "DeepL confirmation expired. Try again.",
   noticeConfirmTransfer: "Confirm or cancel the transfer in the Lesesteg extension tab.",
   errorConfirmOpen: "DeepL confirmation could not be opened.",
-  noticeChromeModelsUnavailable: "Chrome translation models are not available here. Use supported Chrome Desktop.",
-  noticePairUnsupported: "Chrome does not currently support this language pair.",
+  noticeChromeModelsUnavailable:
+    "Browser translation models are not available here. Use a supported Chrome Desktop or Microsoft Edge.",
+  noticePairUnsupported: "The browser does not currently support this language pair.",
   progressModelLoading: "Loading model ...",
   progressModelPercent: "Model {percent}%",
-  noticeModelStartFailed: "The Chrome model could not be started.",
+  noticeModelStartFailed: "The browser model could not be started.",
   progressTranslating: "Translating ...",
   noticeTimeout: "Time limit reached. Model or translation took too long. You can try again.",
-  noticeTranslationFailed: "Translation failed. Check your Chrome AI settings.",
+  noticeTranslationFailed: "Translation failed. Check your browser's language-model settings.",
   noticeSelectTextFirst: "Select text you want to translate first.",
   errorUnknown: "Something went wrong. Please try again.",
   errorInvalidJob: "Invalid request.",
@@ -246,9 +248,9 @@ export const en = {
     "For shorter passages, select at least 24 characters. The shortcut opens the card and focuses the language choice.",
   welcomeStepPrivacyTitle: "Local first, cloud only on request",
   welcomeStepPrivacyText:
-    "Chrome translates on your device where available. DeepL is off by default, and every transfer needs explicit confirmation in a separate tab.",
+    "The browser translates on your device where available. DeepL is off by default, and every transfer needs explicit confirmation in a separate tab.",
   welcomeNote:
-    "Local translation needs a recent Chrome Desktop (138 or newer). Some language pairs, devices and websites may be unsupported.",
+    "Local translation needs a recent Chrome Desktop (138 or newer) or Microsoft Edge (148 or newer). Some language pairs, devices and websites may be unsupported.",
   welcomeOpenSettings: "Open settings",
   welcomeStart: "Start reading",
 } as const;
@@ -342,20 +344,20 @@ export const de: Record<MessageKey, string> = {
   optionsDivider: "Feine Trennlinie anzeigen",
   optionsDeeplTitle: "DeepL-Fallback (optional)",
   optionsDeeplDescription:
-    "Nur nach Aktivierung und gesonderter Bestätigung je Text, wenn Chrome lokal nicht übersetzen kann.",
+    "Nur nach Aktivierung und gesonderter Bestätigung je Text, wenn der Browser lokal nicht übersetzen kann.",
   optionsDeeplWarning:
     "Beim Bestätigen wird der ausgewählte Text an DeepL übertragen. DeepL kann Zeichen berechnen; es gelten dein Tarif und die Datenschutzbedingungen von DeepL. Niemals vertrauliche Texte ohne Prüfung senden.",
   optionsDeeplPlan: "DeepL API-Tarif",
   optionsDeeplKey: "DeepL API-Schlüssel",
   optionsDeeplKeyPlaceholder: "API-Schlüssel eingeben",
   optionsDeeplKeyHelp:
-    "Nur lokal im Browserprofil, nicht über Chrome Sync. Nicht zusätzlich verschlüsselt; Zugang zum Profil schützen.",
+    "Nur lokal im Browserprofil, nicht über die Browser-Synchronisierung. Nicht zusätzlich verschlüsselt; Zugang zum Profil schützen.",
   optionsEnableDeepl: "DeepL aktivieren und Schlüssel speichern",
   optionsDisableDeepl: "Deaktivieren und Schlüssel löschen",
   optionsDeeplStatusDefault: "DeepL ist standardmäßig deaktiviert.",
   optionsPrivacyTitle: "Privat auf deinem Gerät",
   optionsPrivacyText:
-    "Standardmäßig werden Texte lokal mit Chrome verarbeitet. Optional kann nach Aktivierung und ausdrücklicher Bestätigung je Text DeepL verwendet werden. Modelle lädt Chrome bei Bedarf herunter. Einstellungen können über Chrome synchronisiert werden.",
+    "Standardmäßig werden Texte lokal im Browser verarbeitet. Optional kann nach Aktivierung und ausdrücklicher Bestätigung je Text DeepL verwendet werden. Modelle lädt der Browser bei Bedarf herunter. Einstellungen können über den Browser synchronisiert werden.",
   optionsSaveStatus: "Änderungen werden automatisch gespeichert; Textfelder beim Verlassen.",
   optionsSaveButton: "Aktuelles Feld speichern",
   optionsShortcuts: "Tastenkürzel ändern",
@@ -374,7 +376,7 @@ export const de: Record<MessageKey, string> = {
   optionsDeeplDisabledClean:
     "DeepL deaktiviert, Schlüssel gelöscht; keine optionale DeepL-Berechtigung mehr vorhanden.",
   optionsDeeplDisabledPermission:
-    "DeepL deaktiviert und Schlüssel gelöscht. Die Browserberechtigung konnte nicht automatisch entfernt werden; bitte in Chrome prüfen.",
+    "DeepL deaktiviert und Schlüssel gelöscht. Die Browserberechtigung konnte nicht automatisch entfernt werden; bitte im Browser prüfen.",
   optionsDeeplDisableFailed: "Deaktivieren fehlgeschlagen. Bitte erneut versuchen.",
   confirmPageTitle: "DeepL-Versand bestätigen – Lesesteg",
   confirmKicker: "LESESTEG · OPTIONALE CLOUD-ÜBERSETZUNG",
@@ -398,6 +400,7 @@ export const de: Record<MessageKey, string> = {
   aboutSettingsAria: "Lesesteg Einstellungen öffnen",
   aboutBack: "← Einstellungen",
   aboutEyebrow: "ÜBER DIE ERWEITERUNG",
+  aboutHeroTag: "BROWSER-ERWEITERUNG",
   aboutHeroTitle1: "Sprache verstehen.",
   aboutHeroTitle2: "Im Lesefluss bleiben.",
   aboutHeroIntro: "Eine zurückhaltende Übersetzungshilfe, die dort arbeitet, wo du gerade liest.",
@@ -412,7 +415,7 @@ export const de: Record<MessageKey, string> = {
   aboutFeature1Text:
     "Badge beim Überfahren, Übersetzung unter dem Original oder als Ersatz sowie Auswahl-Popover mit Escape zum Schließen.",
   aboutFeature2Title: "Lokal zuerst",
-  aboutFeature2Text: "Chrome-Spracherkennung und Übersetzung, soweit Gerät, Browser und Sprachpaar unterstützt werden.",
+  aboutFeature2Text: "Lokale Spracherkennung und Übersetzung, soweit Gerät, Browser und Sprachpaar unterstützt werden.",
   aboutFeature3Title: "Du behältst die Kontrolle",
   aboutFeature3Text:
     "Zielsprache, ausgeschlossene Sprachen, Domainregeln und Übersetzungsstil lassen sich einstellen; Status und Feldfehler bleiben sichtbar.",
@@ -456,14 +459,14 @@ export const de: Record<MessageKey, string> = {
   noticeConfirmTransfer: "Bitte den Versand im Lesesteg-Erweiterungs-Tab bestätigen oder abbrechen.",
   errorConfirmOpen: "DeepL-Bestätigung konnte nicht geöffnet werden.",
   noticeChromeModelsUnavailable:
-    "Die Chrome-Übersetzungsmodelle sind hier nicht verfügbar. Verwende unterstütztes Chrome Desktop.",
-  noticePairUnsupported: "Dieses Sprachpaar wird von Chrome derzeit nicht unterstützt.",
+    "Die Übersetzungsmodelle des Browsers sind hier nicht verfügbar. Verwende ein unterstütztes Chrome Desktop oder Microsoft Edge.",
+  noticePairUnsupported: "Dieses Sprachpaar wird vom Browser derzeit nicht unterstützt.",
   progressModelLoading: "Modell wird geladen ...",
   progressModelPercent: "Modell {percent}%",
-  noticeModelStartFailed: "Das Chrome-Modell konnte nicht gestartet werden.",
+  noticeModelStartFailed: "Das Modell des Browsers konnte nicht gestartet werden.",
   progressTranslating: "Übersetze ...",
   noticeTimeout: "Zeitlimit erreicht. Modell oder Übersetzung benötigte zu lange. Du kannst erneut versuchen.",
-  noticeTranslationFailed: "Übersetzung fehlgeschlagen. Prüfe deine Chrome-KI-Einstellungen.",
+  noticeTranslationFailed: "Übersetzung fehlgeschlagen. Prüfe die Sprachmodell-Einstellungen deines Browsers.",
   noticeSelectTextFirst: "Markiere zuerst einen Text, den du übersetzen möchtest.",
   errorUnknown: "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
   errorInvalidJob: "Ungültiger Auftrag.",
@@ -506,9 +509,9 @@ export const de: Record<MessageKey, string> = {
     "Für kürzere Passagen mindestens 24 Zeichen markieren. Das Kürzel öffnet die Karte und fokussiert die Sprachwahl.",
   welcomeStepPrivacyTitle: "Lokal zuerst, Cloud nur auf Wunsch",
   welcomeStepPrivacyText:
-    "Chrome übersetzt auf dem Gerät, soweit verfügbar. DeepL ist standardmäßig aus; jeder Versand braucht eine ausdrückliche Bestätigung in einem eigenen Tab.",
+    "Der Browser übersetzt auf dem Gerät, soweit verfügbar. DeepL ist standardmäßig aus; jeder Versand braucht eine ausdrückliche Bestätigung in einem eigenen Tab.",
   welcomeNote:
-    "Lokale Übersetzung braucht ein aktuelles Chrome Desktop (138 oder neuer). Manche Sprachpaare, Geräte und Websites werden nicht unterstützt.",
+    "Lokale Übersetzung braucht ein aktuelles Chrome Desktop (138 oder neuer) oder Microsoft Edge (148 oder neuer). Manche Sprachpaare, Geräte und Websites werden nicht unterstützt.",
   welcomeOpenSettings: "Einstellungen öffnen",
   welcomeStart: "Loslesen",
 };

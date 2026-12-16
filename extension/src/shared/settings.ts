@@ -112,8 +112,15 @@ export function normalizeLanguage(value: string): string {
   const locale = String(value || "de")
     .trim()
     .replace(/_/g, "-");
-  if (/^zh-hant/i.test(locale)) return "zh-Hant";
+  if (/^zh-(?:hant|tw|hk|mo)(?:-|$)/i.test(locale)) return "zh-Hant";
   return locale.split("-")[0].toLowerCase() || "de";
+}
+
+export function languagesEqual(first: string, second: string): boolean {
+  const a = normalizeLanguage(first);
+  const b = normalizeLanguage(second);
+  const chineseScript = (language: string) => language === "zh" || language === "zh-Hant";
+  return a === b || (chineseScript(a) && chineseScript(b));
 }
 
 export function domainMatches(hostname: string, domain: string): boolean {

@@ -2,10 +2,10 @@
 
 ### Versteh mehr. Bleib im Lesefluss.
 
-Lesesteg ist eine Chrome-Erweiterung für Übersetzungen direkt auf Webseiten. Sie verbindet eine ruhige, aufgeräumte Oberfläche mit Chrome-Sprachmodellen, individuellen Regeln und einem optionalen DeepL-Fallback.
+Lesesteg ist eine Browser-Erweiterung für Chrome und Microsoft Edge für Übersetzungen direkt auf Webseiten. Sie verbindet eine ruhige, aufgeräumte Oberfläche mit den lokalen Sprachmodellen des Browsers, individuellen Regeln und einem optionalen DeepL-Fallback.
 
 **Autor & Entwickler:** Henning Rhoden (Henne)  
-**Version:** 1.6.2 · **Lizenz:** [GNU GPLv3](License.md) · **Sprachen der Oberfläche:** Deutsch und Englisch
+**Version:** 1.6.3 · **Lizenz:** [GNU GPLv3](License.md) · **Sprachen der Oberfläche:** Deutsch und Englisch
 
 [English documentation](README.en.md) · [Über das Projekt](ABOUT.md) · [Datenschutz](PRIVACY.md) · [Testergebnisse](TEST_RESULTS.md)
 
@@ -35,7 +35,7 @@ Die aktuelle Version gibt es als ZIP unter [GitHub Releases](https://github.com/
 
 - **Im Kontext übersetzen:** Hover-Badge, Ausgabe unter dem Original oder Ersetzen-Modus mit Wiederherstellung.
 - **Markierte Texte:** Auswahl-Popover ab 24 Zeichen, automatische oder manuelle Ausgangssprache; `Alt+T` ist als anpassbares Kürzel vorgesehen. Beim Aufruf per Kürzel wird die Sprachwahl fokussiert; `Escape` schließt die Auswahlkarte.
-- **Lokal zuerst:** Chrome-Spracherkennung und Translator, soweit Browser, Gerät und Sprachpaar sie unterstützen. Eine einfache Heuristik kann bei der Erkennung helfen.
+- **Lokal zuerst:** Spracherkennung und Übersetzung im Browser, soweit Browser, Gerät und Sprachpaar sie unterstützen. Eine einfache Heuristik kann bei der Erkennung helfen.
 - **Deine Regeln:** System- oder feste Zielsprache, Sprachausschlüsse, Block- und Freigabelisten sowie spezifische Domain-Ausnahmen.
 - **Dein Stil:** Farbe, Kursiv, Trennlinie und Rahmen; helle und dunkle Systemdarstellung.
 - **Zweisprachige Oberfläche:** Deutsch oder Englisch, automatisch nach Browsersprache oder fest gewählt. Die Zielsprache der Übersetzung bleibt davon unabhängig.
@@ -46,15 +46,15 @@ Die aktuelle Version gibt es als ZIP unter [GitHub Releases](https://github.com/
 
 ## Installation
 
-1. Das Erweiterungs-ZIP `Lesesteg-Chrome-Extension.zip` entpacken. `manifest.json` muss direkt im gewählten Ordner liegen.
-2. In Chrome Desktop `chrome://extensions` öffnen und den **Entwicklermodus** aktivieren.
+1. Das Erweiterungs-ZIP (`Lesesteg-Chrome-Extension.zip` für Chrome oder `Lesesteg-Edge-Extension.zip` für Edge) entpacken. `manifest.json` muss direkt im gewählten Ordner liegen.
+2. In Chrome Desktop `chrome://extensions` oder in Microsoft Edge `edge://extensions` öffnen und den **Entwicklermodus** aktivieren.
 3. **Entpackte Erweiterung laden** wählen und den entpackten Ordner auswählen.
 4. Bereits geöffnete Webseiten neu laden. Im Popup Zielsprache und Anzeige wählen; über das Zahnrad die Einstellungen öffnen.
-5. Auf einen längeren fremdsprachigen Absatz zeigen und das Badge anklicken – oder Text markieren. Das vorgesehene Tastenkürzel kann unter `chrome://extensions/shortcuts` angepasst werden.
+5. Auf einen längeren fremdsprachigen Absatz zeigen und das Badge anklicken – oder Text markieren. Das vorgesehene Tastenkürzel kann unter `chrome://extensions/shortcuts` beziehungsweise `edge://extensions/shortcuts` angepasst werden.
 
 Beim ersten Installieren öffnet sich zusätzlich eine kurze Erste-Schritte-Seite.
 
-Die integrierte Translator-API setzt ein geeignetes Chrome Desktop ab Version 138 voraus. Version, Gerät, Speicherplatz, Netzverbindung für Modelldownloads, Website-Policies und Sprachpaar beeinflussen die Verfügbarkeit. Das native Tastenkürzel sollte im eigenen Browserprofil geprüft werden.
+Die integrierte Translator-API setzt ein geeignetes Chrome Desktop ab Version 138 (Microsoft Edge ab Version 148) voraus. Version, Gerät, Speicherplatz, Netzverbindung für Modelldownloads, Website-Policies und Sprachpaar beeinflussen die Verfügbarkeit. Das native Tastenkürzel sollte im eigenen Browserprofil geprüft werden.
 
 ## Einstellungen speichern
 
@@ -68,12 +68,12 @@ Blocklisten und spezifischere Ausnahmen wirken auch auf Subdomains; gleich spezi
 
 ## DeepL & Datenschutz
 
-DeepL ist **standardmäßig ausgeschaltet**. Wer den optionalen Fallback nutzen möchte, trägt in den Einstellungen einen eigenen DeepL-API-Schlüssel ein und wählt Free oder Pro. Chrome fragt die optionale Endpunktberechtigung an. Bei lokalem Fehlschlag öffnet „DeepL-Bestätigung“ einen separaten Erweiterungs-Tab mit Website, Sprachpaar und vollständigem Text. Erst die Bestätigung dort sendet den Text an DeepL. Ein Auftrag ist einmalig und maximal 120 Sekunden gültig. Je nach Vertrag können Kosten entstehen; ein LLM-Fallback ist nicht enthalten.
+DeepL ist **standardmäßig ausgeschaltet**. Wer den optionalen Fallback nutzen möchte, trägt in den Einstellungen einen eigenen DeepL-API-Schlüssel ein und wählt Free oder Pro. Der Browser fragt die optionale Endpunktberechtigung an. Bei lokalem Fehlschlag öffnet „DeepL-Bestätigung“ einen separaten Erweiterungs-Tab mit Website, Sprachpaar und vollständigem Text. Erst die Bestätigung dort sendet den Text an DeepL. Ein Auftrag ist einmalig und maximal 120 Sekunden gültig. Je nach Vertrag können Kosten entstehen; ein LLM-Fallback ist nicht enthalten.
 
-- Der Schlüssel liegt in `chrome.storage.local`, nicht in Chrome Sync, und ist **nicht zusätzlich verschlüsselt**. Profilzugriff entsprechend schützen.
+- Der Schlüssel liegt in `chrome.storage.local`, nicht in der Browser-Synchronisierung, und ist **nicht zusätzlich verschlüsselt**. Profilzugriff entsprechend schützen.
 - Ein ausstehender Cloud-Auftrag liegt vorübergehend in `chrome.storage.session`; bei Bestätigung, Abbruch oder Tab-Schließung wird er entfernt. Ablauf verhindert die weitere Nutzung; Bereinigung bei schlafendem Service Worker ist nicht sekundengenau garantiert.
-- Einstellungen inklusive Domainlisten können über `chrome.storage.sync` synchronisiert werden. Der Zugriff auf unterstützte Websites ist weitreichend; Domainregeln steuern die Ausführung, widerrufen aber keine Chrome-Berechtigungen.
-- Chrome kann Modelle herunterladen. Übersetzungen liegen während der Seitensitzung im Speicher und eingefügte Ausgaben können von der Website wahrgenommen werden. Shadow DOM ist keine Sicherheitsgrenze.
+- Einstellungen inklusive Domainlisten können über `chrome.storage.sync` synchronisiert werden. Der Zugriff auf unterstützte Websites ist weitreichend; Domainregeln steuern die Ausführung, widerrufen aber keine Browser-Berechtigungen.
+- Der Browser kann Modelle herunterladen. Übersetzungen liegen während der Seitensitzung im Speicher und eingefügte Ausgaben können von der Website wahrgenommen werden. Shadow DOM ist keine Sicherheitsgrenze.
 - Eine bereits gesendete DeepL-Anfrage kann nicht zurückgerufen werden. Einzelheiten stehen in [PRIVACY.md](PRIVACY.md).
 
 ## Entwickeln & testen
@@ -92,7 +92,7 @@ npm test
 npm run build
 ```
 
-Der Build erstellt `extension/dist`, das Store-ZIP unter `chrome/Lesesteg-Chrome-Extension.zip`, den Website-Download unter `public/downloads/`, die Landingpage in `dist/` und synchronisiert den Deploy-Snapshot nach `website-ready/`. Die Website nutzt relative Pfade und läuft am Ursprungspfad, in einem Unterordner oder direkt aus `dist/index.html`. `npm run build:website` allein setzt voraus, dass `public/downloads/Lesesteg-Chrome-Extension.zip` bereits existiert; der vollständige Build ist `npm run build`.
+Der Build erstellt `extension/dist`, das Store-ZIP unter `chrome/Lesesteg-Chrome-Extension.zip`, das Edge-ZIP unter `edge/Lesesteg-Edge-Extension.zip`, den Website-Download unter `public/downloads/`, die Landingpage in `dist/` und synchronisiert den Deploy-Snapshot nach `website-ready/`. Die Website nutzt relative Pfade und läuft am Ursprungspfad, in einem Unterordner oder direkt aus `dist/index.html`. `npm run build:website` allein setzt voraus, dass `public/downloads/Lesesteg-Chrome-Extension.zip` bereits existiert; der vollständige Build ist `npm run build`.
 
 Falls npm den esbuild-Postinstall blockiert: `npm install-scripts approve esbuild` oder einmalig `node node_modules/esbuild/install.js`.
 
@@ -108,12 +108,12 @@ CHROME_PATH=/pfad/zu/chrome npm run screenshots
 CHROME_PATH=/pfad/zu/chrome npm run chrome:assets
 ```
 
-Die Browser-Regressionen simulieren KI- und DeepL-Netzwerkaufrufe; sie belegen keine erfolgreiche echte Modell- oder DeepL-Übersetzung. Screenshot-Dateien werden nach `docs/` geschrieben. Der genaue Prüfstand und offene manuelle Tests stehen in [TEST_RESULTS.md](TEST_RESULTS.md).
+`npm run chrome:assets` erzeugt die Store-Grafiken und kopiert sie zusätzlich nach `edge/`. Die Browser-Regressionen simulieren KI- und DeepL-Netzwerkaufrufe; sie belegen keine erfolgreiche echte Modell- oder DeepL-Übersetzung. Screenshot-Dateien werden nach `docs/` geschrieben. Der genaue Prüfstand und offene manuelle Tests stehen in [TEST_RESULTS.md](TEST_RESULTS.md).
 
 ## Projektstruktur
 
 ```text
-extension/        Chrome-Erweiterung und ihre Oberflächen
+extension/        Chrome- und Edge-Erweiterung und ihre Oberflächen
 docs/             Browser-Screenshots
 chrome/           Store-ZIP, Screenshots, Promo-Tile und Listing-Texte
 edge/             Edge-Add-ons-Paket, Screenshots und Listing-Texte
@@ -134,4 +134,4 @@ License.md        Vollständiger Lizenztext
 
 ## Autor & Lizenz
 
-Entwickelt von **Henning Rhoden (Henne)**. Lesesteg steht unter der **GNU General Public License, Version 3 (GPL-3.0-only)**; der vollständige Text steht in [License.md](License.md). Für Fremdkomponenten und Bildmaterial können eigene Rechte gelten. Das Hero-Bild ist KI-generiert; Rechte an KI-Ausgaben und die Nutzungsbedingungen des erzeugenden Dienstes sind vor einer öffentlichen Veröffentlichung zu prüfen. Betreiberangaben und eine vollständige rechtliche Datenschutzerklärung sind ebenfalls vor Veröffentlichung zu prüfen.
+Entwickelt von **Henning Rhoden (Henne)**. Lesesteg steht unter der **GNU General Public License, Version 3 (GPL-3.0-only)**; der vollständige Text steht in [License.md](License.md). Für Fremdkomponenten und Bildmaterial können eigene Rechte gelten. Das Hero-Bild ist KI-generiert; die Nutzungsbedingungen des erzeugenden Dienstes sind zu beachten. Die Datenschutzerklärung steht unter [PRIVACY.md](PRIVACY.md).

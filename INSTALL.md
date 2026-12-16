@@ -1,4 +1,4 @@
-# Lesesteg ohne Chrome Web Store installieren
+# Lesesteg ohne Store installieren
 
 Diese Anleitung gilt für das ZIP aus den [GitHub Releases](https://github.com/rhodenhenning-commits/lesesteg/releases/latest). Die Erweiterung wird dabei als entpackte Erweiterung geladen; es gibt keine automatischen Updates.
 

@@ -1,7 +1,7 @@
 import { t, type Locale } from "./i18n";
 import { normalizeLanguage } from "./settings";
 
-// DeepL-supported language codes; Chrome's supported pairs remain device-dependent.
+// DeepL-supported language codes; the browser's supported pairs remain device-dependent.
 export const LANGUAGE_CODES = [
   "ar",
   "bg",

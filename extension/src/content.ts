@@ -1,6 +1,7 @@
 import {
   DEFAULT_SETTINGS,
   isDomainAllowed,
+  languagesEqual,
   normalizeLanguage,
   normalizeSettings,
   SETTINGS_KEY,
@@ -116,6 +117,7 @@ let isSelectionMode = false;
 let hoverTimer = 0;
 let hideTimer = 0;
 let noticeTimer = 0;
+let selectionCardTimer = 0;
 let isObserving = false;
 let interactionVersion = 0;
 let cloudOffer: { version: number; text: string } | undefined;
@@ -603,10 +605,9 @@ function getTargetLanguage(): string {
 }
 
 function isLanguageIgnored(language: string): boolean {
-  const normalized = normalizeLanguage(language);
   return (
-    normalized === getTargetLanguage() ||
-    settings.excludedLanguages.some((excluded) => normalizeLanguage(excluded) === normalized)
+    languagesEqual(language, getTargetLanguage()) ||
+    settings.excludedLanguages.some((excluded) => languagesEqual(excluded, language))
   );
 }
 
@@ -748,7 +749,7 @@ shadow.innerHTML = `
     .action { padding-left: 10px; color: #c8d6c5; border-left: 1px solid #ffffff35; font-size: 11px; font-weight: 650; }
     .badge[data-loading="true"] .action { color: #e9d891; }
     .notice, .selection-card { position: fixed; width: min(330px, calc(100vw - 24px)); padding: 16px; color: #25342b; background: #fafaf5; border: 1px solid #dce8d9; border-radius: 15px; box-shadow: 0 18px 48px #17271d35; pointer-events: auto; }
-    .notice { width: auto; max-width: 330px; padding: 11px 14px; color: #f5f4ec; background: #293d30; border-color: #405848; font-size: 12px; line-height: 1.45; }
+    .notice { width: auto; max-width: min(330px, calc(100vw - 20px)); padding: 11px 14px; color: #f5f4ec; background: #293d30; border-color: #405848; font-size: 12px; line-height: 1.45; }
     .selection-card { font-family: ui-sans-serif, system-ui, sans-serif; display: grid; gap: 11px; max-height: calc(100vh - 20px); overflow-y: auto; overscroll-behavior: contain; }
     .selection-head { display: flex; align-items: center; justify-content: space-between; color: #2a3e31; font-size: 11px; font-weight: 750; }
     .close { display: grid; width: 32px; height: 32px; place-items: center; color: #788378; background: transparent; border: 0; border-radius: 50%; cursor: pointer; font-size: 17px; line-height: 1; }
@@ -875,8 +876,10 @@ function scheduleHide(): void {
 function showNotice(message: string, rect?: DOMRect): void {
   notice.textContent = message;
   notice.hidden = false;
-  const left = rect ? clamp(rect.left, 10, window.innerWidth - 340) : window.innerWidth - 340;
-  const top = rect ? clamp(rect.bottom + 10, 10, window.innerHeight - 60) : 18;
+  const width = Math.min(330, Math.max(0, window.innerWidth - 20));
+  const maxLeft = Math.max(10, window.innerWidth - width - 10);
+  const left = rect ? clamp(rect.left, 10, maxLeft) : maxLeft;
+  const top = rect ? clamp(rect.bottom + 10, 10, Math.max(10, window.innerHeight - 60)) : 18;
   notice.style.left = `${left}px`;
   notice.style.top = `${top}px`;
   window.clearTimeout(noticeTimer);
@@ -926,9 +929,11 @@ function openSelection(text: string, rect: DOMRect, keyboard = false, keepVisibl
   prepareDetector.hidden = true;
   selectionCard.hidden = !keepVisible;
   badge.hidden = true;
+  window.clearTimeout(selectionCardTimer);
 
   const showCard = (): void => {
     if (version !== interactionVersion || !isActive() || activeSelection !== selectedText) return;
+    window.clearTimeout(selectionCardTimer);
     const width = Math.min(330, window.innerWidth - 20);
     selectionCard.style.left = `${clamp(rect.left, 10, window.innerWidth - width - 10)}px`;
     selectionCard.style.top = `${clamp(rect.bottom + 12, 10, Math.max(10, window.innerHeight - 320))}px`;
@@ -943,6 +948,7 @@ function openSelection(text: string, rect: DOMRect, keyboard = false, keepVisibl
   };
 
   if (keepVisible) showCard();
+  else selectionCardTimer = window.setTimeout(showCard, 250);
 
   void detectText(selectedText).then((detection) => {
     if (version !== interactionVersion || !isActive() || activeSelection !== selectedText) return;
@@ -1427,6 +1433,7 @@ selectionAction.addEventListener("click", (event) => {
 
 function closeSelection(): void {
   interactionVersion += 1;
+  window.clearTimeout(selectionCardTimer);
   selectionCard.hidden = true;
   activeSelection = undefined;
   isSelectionMode = false;
@@ -1524,6 +1531,18 @@ function isSafeSelection(range: Range): boolean {
   return !range.cloneContents().querySelector(SKIP_SELECTOR);
 }
 
+function handleSelectionShortcut(): void {
+  const selection = window.getSelection();
+  const text = selection?.toString().trim() ?? "";
+  const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+  if (!isActive()) return;
+  if (text.length >= 24 && text.length <= 2400 && range && isSafeSelection(range))
+    openSelection(text, range.getBoundingClientRect(), true);
+  else showNotice(t(interfaceLanguage, "noticeSelectTextFirst"));
+}
+
+let pendingShortcut = false;
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === "DEEPL_JOB_CHECK") {
     sendResponse({ valid: Boolean(pendingCloud && pendingCloud.id === message.id && pendingCloud.valid()) });
@@ -1548,17 +1567,15 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return;
   }
   if (message?.type === "GET_HOST") {
-    sendResponse({ hostname: location.hostname });
+    sendResponse({ hostname: location.hostname, ready: initialized });
     return;
   }
   if (message?.type === "SELECTION_SHORTCUT") {
-    const selection = window.getSelection();
-    const text = selection?.toString().trim() ?? "";
-    const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
-    if (!isActive()) return;
-    if (text.length >= 24 && text.length <= 2400 && range && isSafeSelection(range))
-      openSelection(text, range.getBoundingClientRect(), true);
-    else showNotice(t(interfaceLanguage, "noticeSelectTextFirst"));
+    if (!initialized) {
+      pendingShortcut = true;
+      return;
+    }
+    handleSelectionShortcut();
   }
 });
 
@@ -1569,7 +1586,14 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   refreshInterface();
   observationVersion += 1;
   interactionVersion += 1;
+  window.clearTimeout(selectionCardTimer);
   detectedTextCache.clear();
+  if (previous.cloudFallback && !settings.cloudFallback) {
+    for (const [key, entry] of translatedTextCache) if (entry.engine === "DeepL") translatedTextCache.delete(key);
+    cloudOffer = undefined;
+    if (pendingCloud) window.clearTimeout(pendingCloud.timer);
+    pendingCloud = undefined;
+  }
   if (!isActive()) {
     stopObserving();
   } else {
@@ -1622,13 +1646,6 @@ const mutationObserver = new MutationObserver((records) => {
   for (const record of records) {
     const element = record.target instanceof Element ? record.target : record.target.parentElement;
     if (element?.closest("#lesesteg-overlay, [data-lesesteg-ui], [data-lesesteg-output]")) continue;
-    for (const node of record.addedNodes) {
-      if (
-        node instanceof HTMLElement &&
-        (node.id === "lesesteg-overlay" || node.dataset.lesestegUi || node.dataset.lesestegOutput)
-      )
-        continue;
-    }
     const parent = element?.closest<HTMLElement>(CANDIDATE_SELECTOR);
     if (parent && !parent.dataset.lesestegOutput && outputRegistry.has(parent)) restoreOutput(parent);
   }
@@ -1657,6 +1674,7 @@ function stopObserving(): void {
   window.clearTimeout(hoverTimer);
   window.clearTimeout(hideTimer);
   window.clearTimeout(noticeTimer);
+  window.clearTimeout(selectionCardTimer);
   notice.hidden = true;
   hideBadge();
   badge.disabled = false;
@@ -1686,6 +1704,10 @@ async function initialize(): Promise<void> {
 
   initialized = true;
   startObserving();
+  if (pendingShortcut) {
+    pendingShortcut = false;
+    handleSelectionShortcut();
+  }
 }
 
 void initialize();

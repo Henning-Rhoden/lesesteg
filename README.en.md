@@ -2,10 +2,10 @@
 
 ### Understand more. Stay in your reading flow.
 
-Lesesteg is a Chrome extension for translating text directly on webpages. It combines a calm, polished interface with Chrome's language models, configurable rules, and an optional DeepL fallback.
+Lesesteg is a browser extension for Chrome and Microsoft Edge that translates text directly on webpages. It combines a calm, polished interface with the browser's local language models, configurable rules, and an optional DeepL fallback.
 
 **Author & developer:** Henning Rhoden (Henne)  
-**Version:** 1.6.2 · **License:** [GNU GPLv3](License.md) · **Interface languages:** German and English
+**Version:** 1.6.3 · **License:** [GNU GPLv3](License.md) · **Interface languages:** German and English
 
 [Deutsche Dokumentation](README.md) · [About the project](ABOUT.md) · [Privacy details](PRIVACY.md) · [Test results](TEST_RESULTS.md)
 
@@ -29,7 +29,7 @@ The current version is available as a ZIP from [GitHub releases](https://github.
 
 - **Translate in context:** hover badge, translation below the original, or replace mode with restoration.
 - **Selected text:** selection popover for texts of at least 24 characters, automatic or manual source language; `Alt+T` is the suggested customizable shortcut. When opened through the shortcut, the language selector receives focus; `Escape` closes the selection card.
-- **Local first:** Chrome language detection and Translator where supported by the browser, device and language pair. A simple heuristic can assist detection.
+- **Local first:** Language detection and translation in the browser where supported by the browser, device and language pair. A simple heuristic can assist detection.
 - **Your rules:** system or fixed target language, excluded languages, block and allow lists, and more-specific domain exceptions.
 - **Your style:** text color, italics, divider and frame, with light and dark system appearance.
 - **Bilingual interface:** German or English, automatically from the browser language or fixed in settings. The translation target language remains independent.
@@ -40,19 +40,19 @@ The current version is available as a ZIP from [GitHub releases](https://github.
 
 ## Installation
 
-1. Extract `Lesesteg-Chrome-Extension.zip`. The chosen directory must contain `manifest.json` at its root.
-2. Open `chrome://extensions` in desktop Chrome and enable **Developer mode**.
+1. Extract the ZIP (`Lesesteg-Chrome-Extension.zip` for Chrome or `Lesesteg-Edge-Extension.zip` for Edge). The chosen directory must contain `manifest.json` at its root.
+2. Open `chrome://extensions` in desktop Chrome or `edge://extensions` in Microsoft Edge and enable **Developer mode**.
 3. Choose **Load unpacked** and select the extracted directory.
 4. Reload already-open webpages. Select the target language and display mode in the popup; open settings via the gear icon.
-5. Hover over a longer foreign-language paragraph and click the badge, or select text. The suggested shortcut can be changed at `chrome://extensions/shortcuts`.
+5. Hover over a longer foreign-language paragraph and click the badge, or select text. The suggested shortcut can be changed at `chrome://extensions/shortcuts` or `edge://extensions/shortcuts`.
 
 On first install, a short getting-started page opens as well.
 
-The built-in Translator API requires a suitable desktop Chrome version 138 or later. Availability still depends on version, device, storage, network access for model downloads, website policies and language pair. Test the native shortcut in your own browser profile.
+The built-in Translator API requires a suitable desktop Chrome version 138 or later, or Microsoft Edge version 148 or later. Availability still depends on version, device, storage, network access for model downloads, website policies and language pair. Test the native shortcut in your own browser profile.
 
 ## Saving settings
 
-Settings are saved automatically on change; text fields are saved when they lose focus. The “Aktuelles Feld speichern” button applies a field being edited. Domain lists in the popup are saved separately using “Domainlisten speichern”. Errors and conflicts are shown beside the affected field and in the status message.
+Settings are saved automatically on change; text fields are saved when they lose focus. The “Save current field” button applies a field being edited. Domain lists in the popup are saved separately using “Save domain lists”. Errors and conflicts are shown beside the affected field and in the status message.
 
 ## Domain rules
 
@@ -62,12 +62,12 @@ Block rules and more-specific exceptions include subdomains; equally specific bl
 
 ## DeepL & privacy
 
-DeepL is **disabled by default**. To use the optional fallback, enter your own DeepL API key in settings and choose Free or Pro. Chrome requests optional access to the selected endpoint. If local translation fails, the DeepL confirmation action opens a separate extension tab showing the website, language pair and full text. Only confirmation there sends the text to DeepL. Each request is single-use and valid for up to 120 seconds. Charges may apply under your plan; there is no LLM fallback.
+DeepL is **disabled by default**. To use the optional fallback, enter your own DeepL API key in settings and choose Free or Pro. The browser requests optional access to the selected endpoint. If local translation fails, the DeepL confirmation action opens a separate extension tab showing the website, language pair and full text. Only confirmation there sends the text to DeepL. Each request is single-use and valid for up to 120 seconds. Charges may apply under your plan; there is no LLM fallback.
 
-- The key is stored in `chrome.storage.local`, not Chrome Sync, and is **not additionally encrypted**. Protect access to the browser profile.
+- The key is stored in `chrome.storage.local`, not through browser sync, and is **not additionally encrypted**. Protect access to the browser profile.
 - Pending cloud requests are temporarily stored in trusted `chrome.storage.session`; they are removed on confirmation, cancellation or tab closure. Expired requests cannot be used; exact-timing cleanup is not guaranteed while the service worker sleeps.
-- Settings, including domain lists, may sync via `chrome.storage.sync`. The extension requires broad access to supported websites; domain rules control execution but do not revoke Chrome permissions.
-- Chrome may download models. Translations are cached for the page session, and injected output may be visible to the website. Shadow DOM is not a security boundary.
+- Settings, including domain lists, may sync via `chrome.storage.sync`. The extension requires broad access to supported websites; domain rules control execution but do not revoke browser permissions.
+- The browser may download models. Translations are cached for the page session, and injected output may be visible to the website. Shadow DOM is not a security boundary.
 - A DeepL request that has already been sent cannot be recalled. See [PRIVACY.md](PRIVACY.md) for technical details in German.
 
 ## Development & tests
@@ -86,7 +86,7 @@ npm test
 npm run build
 ```
 
-The build generates `extension/dist`, the store ZIP at `chrome/Lesesteg-Chrome-Extension.zip`, the website download in `public/downloads/`, the landing page in `dist/`, and syncs the deploy snapshot to `website-ready/`. The website uses relative paths and works at the origin root, in a subdirectory, or directly from `dist/index.html`. Running `npm run build:website` alone requires `public/downloads/Lesesteg-Chrome-Extension.zip` to exist already; `npm run build` is the full build.
+The build generates `extension/dist`, the store ZIP at `chrome/Lesesteg-Chrome-Extension.zip`, the Edge ZIP at `edge/Lesesteg-Edge-Extension.zip`, the website download in `public/downloads/`, the landing page in `dist/`, and syncs the deploy snapshot to `website-ready/`. The website uses relative paths and works at the origin root, in a subdirectory, or directly from `dist/index.html`. Running `npm run build:website` alone requires `public/downloads/Lesesteg-Chrome-Extension.zip` to exist already; `npm run build` is the full build.
 
 If npm blocks esbuild's postinstall: `npm install-scripts approve esbuild`, or run `node node_modules/esbuild/install.js` once.
 
@@ -102,12 +102,12 @@ CHROME_PATH=/path/to/chrome npm run screenshots
 CHROME_PATH=/path/to/chrome npm run chrome:assets
 ```
 
-Browser regressions mock AI and DeepL network calls; they do not prove successful real model or DeepL translations. Screenshots are written to `docs/`. See [TEST_RESULTS.md](TEST_RESULTS.md) for the exact test scope and remaining manual checks.
+`npm run chrome:assets` generates the store graphics and copies them to `edge/` as well. Browser regressions mock AI and DeepL network calls; they do not prove successful real model or DeepL translations. Screenshots are written to `docs/`. See [TEST_RESULTS.md](TEST_RESULTS.md) for the exact test scope and remaining manual checks.
 
 ## Project structure
 
 ```text
-extension/        Chrome extension and its interfaces
+extension/        Chrome and Edge extension and its interfaces
 docs/             Browser screenshots
 chrome/           Store ZIP, screenshots, promo tile and listing copy
 edge/             Edge Add-ons package, screenshots and listing copy
@@ -128,4 +128,4 @@ License.md        Full license text
 
 ## Author & license
 
-Developed by **Henning Rhoden (Henne)**. Lesesteg is released under the **GNU General Public License, version 3 (GPL-3.0-only)**; see [License.md](License.md) for the full text. Third-party components and image assets may carry their own rights. The hero image is AI-generated; rights in AI-generated output and the generating service's terms must be reviewed before public release. Operator details and a complete legal privacy notice also require review before publication.
+Developed by **Henning Rhoden (Henne)**. Lesesteg is released under the **GNU General Public License, version 3 (GPL-3.0-only)**; see [License.md](License.md) for the full text. Third-party components and image assets may carry their own rights. The hero image is AI-generated; the generating service's terms apply. The privacy notice is available in [PRIVACY.md](PRIVACY.md).

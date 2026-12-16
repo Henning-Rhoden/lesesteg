@@ -39,4 +39,4 @@ Support:
 
 Questions and bug reports: rhodenhenning@gmail.com
 
-Lesesteg is released under the GNU GPLv3. The source code will be linked after publication.
+Lesesteg is released under the GNU GPLv3. The source code is available on GitHub: https://github.com/rhodenhenning-commits/lesesteg

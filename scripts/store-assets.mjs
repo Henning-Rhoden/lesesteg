@@ -1,10 +1,10 @@
-// Generate Chrome Web Store assets from the built extension.
+// Generate Chrome Web Store and Edge Add-ons assets from the built extension.
 // CHROME_PATH=/path/to/chrome npm run chrome:assets
 import { chromium } from "playwright-core";
 import { createServer } from "node:https";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { mkdtemp, rm, mkdir } from "node:fs/promises";
+import { copyFile, cp, mkdtemp, rm, mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import assert from "node:assert/strict";
@@ -389,7 +389,11 @@ try {
   }
 
   await promo();
-  console.log("Store assets written to chrome/ (four dark screenshots per language + promo tile).");
+  const edgeOutput = resolve("edge");
+  await rm(join(edgeOutput, "screenshots"), { recursive: true, force: true });
+  await cp(join(output, "screenshots"), join(edgeOutput, "screenshots"), { recursive: true });
+  await copyFile(join(output, "promo-tile-440x280.png"), join(edgeOutput, "promo-tile-440x280.png"));
+  console.log("Store assets written to chrome/ and edge/ (four dark screenshots per language + promo tile).");
 } finally {
   if (context) {
     await context.__cdp?.detach().catch(() => {});

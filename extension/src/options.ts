@@ -30,6 +30,10 @@ const saveStatus = document.querySelector<HTMLElement>("#save-status")!;
 const deeplStatus = document.querySelector<HTMLElement>("#deepl-status")!;
 const enableDeepl = document.querySelector<HTMLButtonElement>("#enable-deepl")!;
 const interfaceLanguage = document.querySelector<HTMLSelectElement>("#interface-language")!;
+const shortcutsLink = document.querySelector<HTMLAnchorElement>("#shortcuts-link")!;
+shortcutsLink.href = /Edg\//.test(navigator.userAgent)
+  ? "edge://extensions/shortcuts"
+  : "chrome://extensions/shortcuts";
 let currentSettings = DEFAULT_SETTINGS;
 let saveSequence = 0;
 let locale: Locale = "en";

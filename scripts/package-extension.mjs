@@ -24,12 +24,19 @@ if (!builtManifest.default_locale || !files[`_locales/${builtManifest.default_lo
   throw new Error(`Missing _locales/${builtManifest.default_locale ?? "?"}/messages.json in the extension build.`);
 }
 files["README.md"] = new Uint8Array(await readFile("extension/README.md"));
-const archive = zipSync(files, { level: 9 });
+const sortedFiles = Object.fromEntries(
+  Object.keys(files)
+    .sort()
+    .map((name) => [name, files[name]]),
+);
+const archive = zipSync(sortedFiles, { level: 9, mtime: new Date("2026-01-01T12:00:00Z") });
 await mkdir("chrome", { recursive: true });
+await mkdir("edge", { recursive: true });
 await mkdir("public/downloads", { recursive: true });
 await writeFile("chrome/Lesesteg-Chrome-Extension.zip", archive);
+await writeFile("edge/Lesesteg-Edge-Extension.zip", archive);
 await writeFile("public/downloads/Lesesteg-Chrome-Extension.zip", archive);
 await writeFile("Lesesteg-Chrome-Extension.zip", archive);
 console.log(
-  "Extension ZIP created: chrome/Lesesteg-Chrome-Extension.zip, public/downloads/Lesesteg-Chrome-Extension.zip",
+  "Extension ZIP created: chrome/Lesesteg-Chrome-Extension.zip, edge/Lesesteg-Edge-Extension.zip, public/downloads/Lesesteg-Chrome-Extension.zip",
 );

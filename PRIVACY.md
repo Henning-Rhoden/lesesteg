@@ -1,6 +1,6 @@
 # Datenschutzerklärung – Lesesteg
 
-Stand: 11. Dezember 2026 · Fassung 1.0
+Stand: 16. Dezember 2026 · Fassung 1.1
 
 Die veröffentlichungsfähige, zweisprachige Fassung steht unter [`public/privacy.html`](public/privacy.html). Diese Markdown-Fassung ist die deutsche Quelle.
 
@@ -18,31 +18,31 @@ Ein Datenschutzbeauftragter ist für dieses Projekt nicht bestellt. Anfragen zum
 
 ## 2. Geltungsbereich
 
-Diese Erklärung gilt für die Chrome-Erweiterung **Lesesteg**, die zugehörige Website unter GitHub Pages und die dort bereitgestellten Informationen. Sie gilt nicht für andere Websites, auf denen Lesesteg Übersetzungen einblendet, und nicht für die Dienste von Google oder DeepL. Für diese gelten die jeweiligen Datenschutzbestimmungen.
+Diese Erklärung gilt für die Browser-Erweiterung **Lesesteg** für Chrome und Microsoft Edge, die zugehörige Website unter GitHub Pages und die dort bereitgestellten Informationen. Sie gilt nicht für andere Websites, auf denen Lesesteg Übersetzungen einblendet, und nicht für die Dienste von Google, Microsoft oder DeepL. Für diese gelten die jeweiligen Datenschutzbestimmungen.
 
 ## 3. Verarbeitung im Überblick
 
-| Bereich                          | Daten                                                                | Empfänger                                        |
-| -------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------ |
-| Lokale Erkennung und Übersetzung | Sichtbarer Seitentext, Auswahl, Sprachcodes, temporäre Ergebnisse    | Kein Empfänger außerhalb deines Browsers         |
-| Einstellungen                    | Zielsprache, Oberflächensprache, Domainlisten, Darstellung, Schalter | Lokal; bei aktivem Chrome Sync zusätzlich Google |
-| DeepL-Fallback                   | Text, Sprachcodes, API-Schlüssel, Verbindungsdaten                   | DeepL SE, nur nach ausdrücklicher Bestätigung    |
-| Website                          | IP-Adresse, Browserdaten, aufgerufene Seite, Zeitpunkt (Serverlogs)  | GitHub als Hosting-Anbieter                      |
-| Kontakt                          | E-Mail-Adresse und Inhalt deiner Nachricht                           | Nur der Verantwortliche                          |
+| Bereich                          | Daten                                                                | Empfänger                                                                                        |
+| -------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Lokale Erkennung und Übersetzung | Sichtbarer Seitentext, Auswahl, Sprachcodes, temporäre Ergebnisse    | Kein Empfänger außerhalb deines Browsers                                                         |
+| Einstellungen                    | Zielsprache, Oberflächensprache, Domainlisten, Darstellung, Schalter | Lokal; bei aktivierter Browser-Synchronisierung zusätzlich Google (Chrome) oder Microsoft (Edge) |
+| DeepL-Fallback                   | Text, Sprachcodes, API-Schlüssel, Verbindungsdaten                   | DeepL SE, nur nach ausdrücklicher Bestätigung                                                    |
+| Website                          | IP-Adresse, Browserdaten, aufgerufene Seite, Zeitpunkt (Serverlogs)  | GitHub als Hosting-Anbieter                                                                      |
+| Kontakt                          | E-Mail-Adresse und Inhalt deiner Nachricht                           | Nur der Verantwortliche                                                                          |
 
 ## 4. Einzelheiten
 
 ### 4.1 Lokale Erkennung und Übersetzung
 
-Lesesteg liest den sichtbaren Text einer Seite, um fremdsprachige Absätze zu erkennen und auf deine Aktion hin zu übersetzen. Das geschieht standardmäßig mit den in Chrome integrierten Sprachmodellen. Nach dem derzeitigen Stand verarbeitet Chrome diese Modelle lokal; der Download der Modelle kann jedoch Verbindungsdaten an Google übertragen. Wir erhalten keine Seiteninhalte, keine Auswahl und keine Übersetzungsergebnisse.
+Lesesteg liest den sichtbaren Text einer Seite, um fremdsprachige Absätze zu erkennen und auf deine Aktion hin zu übersetzen. Das geschieht standardmäßig mit den im Browser integrierten Sprachmodellen. Nach dem derzeitigen Stand verarbeiten Chrome und Microsoft Edge diese Modelle lokal; der Download der Modelle kann jedoch Verbindungsdaten an Google (Chrome) oder Microsoft (Edge) übertragen. Wir erhalten keine Seiteninhalte, keine Auswahl und keine Übersetzungsergebnisse.
 
 Die Erweiterung speichert keinen Verlauf deiner besuchten Seiten und legt keine Profile an. Temporäre Erkennungs- und Übersetzungscaches bleiben für die Seitensitzung im Arbeitsspeicher. Eingabefelder und Codebereiche werden nach Möglichkeit ausgelassen.
 
-### 4.2 Einstellungen und Chrome Sync
+### 4.2 Einstellungen und Browser-Synchronisierung
 
-Zielsprache, Oberflächensprache, Domainlisten, Ausnahmen, Darstellungsoptionen und der Status des DeepL-Fallbacks werden über `chrome.storage.sync` gespeichert. Wenn du die Chrome-Synchronisierung aktiviert hast, kann Google diese Einstellungen mit deinem Google-Konto synchronisieren. Wir haben keinen Zugriff darauf. Ohne Synchronisierung bleiben die Einstellungen lokal in deinem Browserprofil.
+Zielsprache, Oberflächensprache, Domainlisten, Ausnahmen, Darstellungsoptionen und der Status des DeepL-Fallbacks werden über `chrome.storage.sync` gespeichert. Wenn du die Synchronisierung deines Browsers aktiviert hast (in Chrome mit deinem Google-Konto, in Microsoft Edge mit deinem Microsoft-Konto), kann der jeweilige Anbieter diese Einstellungen synchronisieren. Wir haben keinen Zugriff darauf. Ohne Synchronisierung bleiben die Einstellungen lokal in deinem Browserprofil.
 
-Der DeepL-API-Schlüssel und der Tarif werden ausschließlich in `chrome.storage.local` gespeichert. Sie werden nicht über Chrome Sync übertragen und sind nicht zusätzlich verschlüsselt. Der Zugriff ist auf vertrauenswürdige Erweiterungskontexte beschränkt; wer Zugriff auf dein Browserprofil oder dein Gerät hat, kann den Schlüssel grundsätzlich auslesen.
+Der DeepL-API-Schlüssel und der Tarif werden ausschließlich in `chrome.storage.local` gespeichert. Sie werden nicht über die Browser-Synchronisierung übertragen und sind nicht zusätzlich verschlüsselt. Der Zugriff ist auf vertrauenswürdige Erweiterungskontexte beschränkt; wer Zugriff auf dein Browserprofil oder dein Gerät hat, kann den Schlüssel grundsätzlich auslesen.
 
 ### 4.3 Optionaler DeepL-Fallback
 
@@ -68,24 +68,25 @@ Wenn du uns per E-Mail kontaktierst, verarbeiten wir deine E-Mail-Adresse und de
 - **DeepL-Übertragung:** Art. 6 Abs. 1 lit. a DSGVO (Einwilligung durch die ausdrückliche Bestätigung). Du kannst die Einwilligung jederzeit widerrufen, indem du den Versand nicht bestätigst, den Fallback deaktivierst oder den Schlüssel entfernst. Die Rechtmäßigkeit der bis dahin erfolgten Übertragung bleibt unberührt.
 - **Kontaktanfragen:** Art. 6 Abs. 1 lit. b DSGVO, wenn die Anfrage mit einer vertraglichen oder vorvertraglichen Beziehung zusammenhängt, sonst Art. 6 Abs. 1 lit. f DSGVO (Bearbeitung von Anfragen).
 - **Website-Hosting und Sicherheit:** Art. 6 Abs. 1 lit. f DSGVO (sicherer und stabiler Betrieb der Website).
-- **Chrome, Chrome Sync und Chrome Web Store:** Diese Dienste werden von Google als eigenständigem Anbieter betrieben. Die dabei geltenden Rechtsgrundlagen und Einstellungen ergeben sich aus den Bedingungen und Datenschutzinformationen von Google.
+- **Chrome, Chrome Sync, Chrome-KI-Modelle, Chrome Web Store sowie Microsoft Edge und Microsoft-Konto-Synchronisierung:** Diese Dienste werden von Google beziehungsweise Microsoft als eigenständigen Anbietern betrieben. Die dabei geltenden Rechtsgrundlagen und Einstellungen ergeben sich aus den Bedingungen und Datenschutzinformationen des jeweiligen Anbieters.
 
 ## 6. Empfänger und Drittländer
 
 Empfänger personenbezogener Daten können sein:
 
 - **Google Ireland Limited / Google LLC** für Chrome, Chrome Sync, die Chrome-KI-Modelle und den Chrome Web Store. Google verarbeitet diese Daten nach eigenen Datenschutzbestimmungen; wir erhalten daraus keine personenbezogenen Daten.
+- **Microsoft (Microsoft Ireland Operations Limited / Microsoft Corporation)** für Microsoft Edge, die Edge-Synchronisierung und die in Edge integrierten Sprachmodelle. Microsoft verarbeitet diese Daten nach eigenen Datenschutzbestimmungen; wir erhalten daraus keine personenbezogenen Daten.
 - **GitHub, Inc.** als Hosting-Anbieter der Website. GitHub verarbeitet technische Verbindungsdaten für die Auslieferung und Sicherheit.
 - **DeepL SE**, Maarweg 165, 50825 Köln, Deutschland, ausschließlich nach deiner ausdrücklichen Bestätigung eines DeepL-Versands.
 
-Eine Weitergabe zu Werbe- oder Verkaufszwecken findet nicht statt. Google und GitHub können Daten in den USA verarbeiten. Die Anbieter stellen nach ihren eigenen Angaben geeignete Garantien für Drittlandtransfers bereit, etwa das EU-US Data Privacy Framework oder Standardvertragsklauseln. Maßgeblich sind die aktuellen Datenschutzinformationen der jeweiligen Anbieter.
+Eine Weitergabe zu Werbe- oder Verkaufszwecken findet nicht statt. Google, Microsoft und GitHub können Daten in den USA verarbeiten. Die Anbieter stellen nach ihren eigenen Angaben geeignete Garantien für Drittlandtransfers bereit, etwa das EU-US Data Privacy Framework oder Standardvertragsklauseln. Maßgeblich sind die aktuellen Datenschutzinformationen der jeweiligen Anbieter.
 
 ## 7. Speicherdauer
 
 | Daten                                    | Dauer                                                                                                       |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Einstellungen, Domainlisten, Darstellung | Bis du sie löschst, die Erweiterung deinstallierst oder den Browserprofile-Speicher entfernst.              |
-| DeepL-API-Schlüssel                      | Bis du ihn entfernst oder die Erweiterung deinstallierst; nicht über Chrome Sync verteilt.                  |
+| DeepL-API-Schlüssel                      | Bis du ihn entfernst oder die Erweiterung deinstallierst; nicht über die Browser-Synchronisierung verteilt. |
 | Bestätigungsauftrag für DeepL            | Höchstens 120 Sekunden; vorzeitige Löschung bei Bestätigung, Abbruch, Tab-Schließung oder Bereinigung.      |
 | An DeepL übertragene Texte               | Nach den Bedingungen und der Datenschutzerklärung von DeepL.                                                |
 | Serverlogs der Website                   | Nach den Vorgaben von GitHub für GitHub Pages.                                                              |

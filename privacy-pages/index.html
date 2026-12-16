@@ -8,7 +8,7 @@
     <title>Datenschutzerklärung – Lesesteg</title>
     <meta
       name="description"
-      content="Datenschutzerklärung für die Chrome-Erweiterung Lesesteg und die Lesesteg-Website."
+      content="Datenschutzerklärung für die Browser-Erweiterung Lesesteg (Chrome und Edge) und die Lesesteg-Website."
     />
     <style>
       :root {
@@ -233,7 +233,7 @@
       <main id="de" lang="de">
         <p class="lede">Lesesteg · Datenschutz</p>
         <h1>Datenschutzerklärung</h1>
-        <p class="stand">Stand: 11. Dezember 2026 · Fassung 1.0</p>
+        <p class="stand">Stand: 16. Dezember 2026 · Fassung 1.1</p>
 
         <div class="summary">
           <p>
@@ -260,10 +260,10 @@
         <section>
           <h2>2. Geltungsbereich</h2>
           <p>
-            Diese Erklärung gilt für die Chrome-Erweiterung <strong>Lesesteg</strong>, die zugehörige Website unter
-            GitHub Pages und die dort bereitgestellten Informationen. Sie gilt nicht für andere Websites, auf denen
-            Lesesteg Übersetzungen einblendet, und nicht für die Dienste von Google oder DeepL. Für diese gelten die
-            jeweiligen Datenschutzbestimmungen.
+            Diese Erklärung gilt für die Browser-Erweiterung <strong>Lesesteg</strong> für Chrome und Microsoft Edge,
+            die zugehörige Website unter GitHub Pages und die dort bereitgestellten Informationen. Sie gilt nicht für
+            andere Websites, auf denen Lesesteg Übersetzungen einblendet, und nicht für die Dienste von Google,
+            Microsoft oder DeepL. Für diese gelten die jeweiligen Datenschutzbestimmungen.
           </p>
         </section>
 
@@ -286,7 +286,9 @@
               <tr>
                 <td>Einstellungen</td>
                 <td>Zielsprache, Oberflächensprache, Domainlisten, Darstellung, Schalter</td>
-                <td>Lokal; bei aktivem Chrome Sync zusätzlich Google</td>
+                <td>
+                  Lokal; bei aktivierter Browser-Synchronisierung zusätzlich Google (Chrome) oder Microsoft (Edge)
+                </td>
               </tr>
               <tr>
                 <td>DeepL-Fallback</td>
@@ -313,10 +315,10 @@
           <h3>4.1 Lokale Erkennung und Übersetzung</h3>
           <p>
             Lesesteg liest den sichtbaren Text einer Seite, um fremdsprachige Absätze zu erkennen und auf deine Aktion
-            hin zu übersetzen. Das geschieht standardmäßig mit den in Chrome integrierten Sprachmodellen. Nach dem
-            derzeitigen Stand verarbeitet Chrome diese Modelle lokal; der Download der Modelle kann jedoch
-            Verbindungsdaten an Google übertragen. Wir erhalten keine Seiteninhalte, keine Auswahl und keine
-            Übersetzungsergebnisse.
+            hin zu übersetzen. Das geschieht standardmäßig mit den im Browser integrierten Sprachmodellen. Nach dem
+            derzeitigen Stand verarbeiten Chrome und Microsoft Edge diese Modelle lokal; der Download der Modelle kann
+            jedoch Verbindungsdaten an Google (Chrome) oder Microsoft (Edge) übertragen. Wir erhalten keine
+            Seiteninhalte, keine Auswahl und keine Übersetzungsergebnisse.
           </p>
           <p>
             Die Erweiterung speichert keinen Verlauf deiner besuchten Seiten und legt keine Profile an. Temporäre
@@ -324,19 +326,19 @@
             Codebereiche werden nach Möglichkeit ausgelassen.
           </p>
 
-          <h3>4.2 Einstellungen und Chrome Sync</h3>
+          <h3>4.2 Einstellungen und Browser-Synchronisierung</h3>
           <p>
             Zielsprache, Oberflächensprache, Domainlisten, Ausnahmen, Darstellungsoptionen und der Status des
-            DeepL-Fallbacks werden über <code>chrome.storage.sync</code> gespeichert. Wenn du die
-            Chrome-Synchronisierung aktiviert hast, kann Google diese Einstellungen mit deinem Google-Konto
-            synchronisieren. Wir haben keinen Zugriff darauf. Ohne Synchronisierung bleiben die Einstellungen lokal in
-            deinem Browserprofil.
+            DeepL-Fallbacks werden über <code>chrome.storage.sync</code> gespeichert. Wenn du die Synchronisierung
+            deines Browsers aktiviert hast (in Chrome mit deinem Google-Konto, in Microsoft Edge mit deinem
+            Microsoft-Konto), kann der jeweilige Anbieter diese Einstellungen synchronisieren. Wir haben keinen Zugriff
+            darauf. Ohne Synchronisierung bleiben die Einstellungen lokal in deinem Browserprofil.
           </p>
           <p>
             Der DeepL-API-Schlüssel und der Tarif werden ausschließlich in <code>chrome.storage.local</code>
-            gespeichert. Sie werden nicht über Chrome Sync übertragen und sind nicht zusätzlich verschlüsselt. Der
-            Zugriff ist auf vertrauenswürdige Erweiterungskontexte beschränkt; wer Zugriff auf dein Browserprofil oder
-            dein Gerät hat, kann den Schlüssel grundsätzlich auslesen.
+            gespeichert. Sie werden nicht über die Browser-Synchronisierung übertragen und sind nicht zusätzlich
+            verschlüsselt. Der Zugriff ist auf vertrauenswürdige Erweiterungskontexte beschränkt; wer Zugriff auf dein
+            Browserprofil oder dein Gerät hat, kann den Schlüssel grundsätzlich auslesen.
           </p>
 
           <h3>4.3 Optionaler DeepL-Fallback</h3>
@@ -405,9 +407,13 @@
               der Website).
             </li>
             <li>
-              <strong>Chrome, Chrome Sync und Chrome Web Store:</strong> Diese Dienste werden von Google als
-              eigenständigem Anbieter betrieben. Die dabei geltenden Rechtsgrundlagen und Einstellungen ergeben sich aus
-              den Bedingungen und Datenschutzinformationen von Google.
+              <strong
+                >Chrome, Chrome Sync, Chrome-KI-Modelle, Chrome Web Store sowie Microsoft Edge und
+                Microsoft-Konto-Synchronisierung:</strong
+              >
+              Diese Dienste werden von Google beziehungsweise Microsoft als eigenständigen Anbietern betrieben. Die
+              dabei geltenden Rechtsgrundlagen und Einstellungen ergeben sich aus den Bedingungen und
+              Datenschutzinformationen des jeweiligen Anbieters.
             </li>
           </ul>
         </section>
@@ -422,6 +428,11 @@
               daraus keine personenbezogenen Daten.
             </li>
             <li>
+              <strong>Microsoft (Microsoft Ireland Operations Limited / Microsoft Corporation)</strong> für Microsoft
+              Edge, die Edge-Synchronisierung und die in Edge integrierten Sprachmodelle. Microsoft verarbeitet diese
+              Daten nach eigenen Datenschutzbestimmungen; wir erhalten daraus keine personenbezogenen Daten.
+            </li>
+            <li>
               <strong>GitHub, Inc.</strong> als Hosting-Anbieter der Website. GitHub verarbeitet technische
               Verbindungsdaten für die Auslieferung und Sicherheit.
             </li>
@@ -431,10 +442,10 @@
             </li>
           </ul>
           <p>
-            Eine Weitergabe zu Werbe- oder Verkaufszwecken findet nicht statt. Google und GitHub können Daten in den USA
-            verarbeiten. Die Anbieter stellen nach ihren eigenen Angaben geeignete Garantien für Drittlandtransfers
-            bereit, etwa das EU-US Data Privacy Framework oder Standardvertragsklauseln. Maßgeblich sind die aktuellen
-            Datenschutzinformationen der jeweiligen Anbieter.
+            Eine Weitergabe zu Werbe- oder Verkaufszwecken findet nicht statt. Google, Microsoft und GitHub können Daten
+            in den USA verarbeiten. Die Anbieter stellen nach ihren eigenen Angaben geeignete Garantien für
+            Drittlandtransfers bereit, etwa das EU-US Data Privacy Framework oder Standardvertragsklauseln. Maßgeblich
+            sind die aktuellen Datenschutzinformationen der jeweiligen Anbieter.
           </p>
         </section>
 
@@ -454,7 +465,10 @@
               </tr>
               <tr>
                 <td>DeepL-API-Schlüssel</td>
-                <td>Bis du ihn entfernst oder die Erweiterung deinstallierst; nicht über Chrome Sync verteilt.</td>
+                <td>
+                  Bis du ihn entfernst oder die Erweiterung deinstallierst; nicht über die Browser-Synchronisierung
+                  verteilt.
+                </td>
               </tr>
               <tr>
                 <td>Bestätigungsauftrag für DeepL</td>
@@ -555,7 +569,7 @@
       <main id="en" lang="en">
         <p class="lede">Lesesteg · Privacy</p>
         <h1>Privacy Policy</h1>
-        <p class="stand">Last updated: 11 December 2026 · Version 1.0</p>
+        <p class="stand">Last updated: 16 December 2026 · Version 1.1</p>
 
         <div class="summary">
           <p>
@@ -582,10 +596,10 @@
         <section>
           <h2>2. Scope</h2>
           <p>
-            This policy applies to the Chrome extension <strong>Lesesteg</strong>, the associated website hosted on
-            GitHub Pages and the information provided there. It does not apply to other websites on which Lesesteg
-            displays translations, nor to services provided by Google or DeepL. Their own privacy policies apply to
-            those services.
+            This policy applies to the <strong>Lesesteg</strong> browser extension for Chrome and Microsoft Edge, the
+            associated website hosted on GitHub Pages and the information provided there. It does not apply to other
+            websites on which Lesesteg displays translations, nor to services provided by Google, Microsoft or DeepL.
+            Their own privacy policies apply to those services.
           </p>
         </section>
 
@@ -608,7 +622,7 @@
               <tr>
                 <td>Settings</td>
                 <td>Target language, interface language, domain lists, appearance, switches</td>
-                <td>Locally; additionally Google if Chrome Sync is enabled</td>
+                <td>Locally; additionally Google (Chrome) or Microsoft (Edge) if browser sync is enabled</td>
               </tr>
               <tr>
                 <td>DeepL fallback</td>
@@ -635,9 +649,10 @@
           <h3>4.1 Local detection and translation</h3>
           <p>
             Lesesteg reads the visible text of a page to detect foreign-language paragraphs and, when you act, to
-            translate them. This uses Chrome's built-in language models by default. According to current information,
-            Chrome processes these models locally; downloading the models may nevertheless transmit connection data to
-            Google. We do not receive page content, selections or translation results.
+            translate them. This uses the browser's built-in language models by default. According to current
+            information, Chrome and Microsoft Edge process these models locally; downloading the models may nevertheless
+            transmit connection data to Google (Chrome) or Microsoft (Edge). We do not receive page content, selections
+            or translation results.
           </p>
           <p>
             The extension does not store a history of the pages you visit and does not create profiles. Temporary
@@ -645,16 +660,17 @@
             avoided where possible.
           </p>
 
-          <h3>4.2 Settings and Chrome Sync</h3>
+          <h3>4.2 Settings and browser sync</h3>
           <p>
             Target language, interface language, domain lists, exceptions, display options and the status of the DeepL
-            fallback are stored through <code>chrome.storage.sync</code>. If you have enabled Chrome synchronisation,
-            Google may synchronise these settings with your Google account. We have no access to them. Without
-            synchronisation, the settings remain local to your browser profile.
+            fallback are stored through <code>chrome.storage.sync</code>. If you have enabled browser synchronisation
+            (in Chrome with your Google account, in Microsoft Edge with your Microsoft account), the respective provider
+            may synchronise these settings. We have no access to them. Without synchronisation, the settings remain
+            local to your browser profile.
           </p>
           <p>
             The DeepL API key and plan are stored exclusively in <code>chrome.storage.local</code>. They are not
-            transferred through Chrome Sync and are not additionally encrypted. Access is restricted to trusted
+            transferred through browser sync and are not additionally encrypted. Access is restricted to trusted
             extension contexts; anyone with access to your browser profile or device may be able to read the key.
           </p>
 
@@ -721,9 +737,12 @@
               website).
             </li>
             <li>
-              <strong>Chrome, Chrome Sync and Chrome Web Store:</strong> These services are operated by Google as an
-              independent provider. The applicable legal bases and settings follow from Google's terms and privacy
-              information.
+              <strong
+                >Chrome, Chrome Sync, Chrome's AI models, Chrome Web Store as well as Microsoft Edge and Microsoft
+                account sync:</strong
+              >
+              These services are operated by Google and Microsoft respectively as independent providers. The applicable
+              legal bases and settings follow from the respective provider's terms and privacy information.
             </li>
           </ul>
         </section>
@@ -738,6 +757,11 @@
               data from it.
             </li>
             <li>
+              <strong>Microsoft (Microsoft Ireland Operations Limited / Microsoft Corporation)</strong> for Microsoft
+              Edge, Edge sync and the language models integrated in Edge. Microsoft processes this data under its own
+              privacy policies; we do not receive personal data from it.
+            </li>
+            <li>
               <strong>GitHub, Inc.</strong> as the website hosting provider. GitHub processes technical connection data
               for delivery and security.
             </li>
@@ -747,8 +771,8 @@
             </li>
           </ul>
           <p>
-            We do not disclose data for advertising or sale. Google and GitHub may process data in the United States.
-            According to their own information, these providers offer appropriate safeguards for third-country
+            We do not disclose data for advertising or sale. Google, Microsoft and GitHub may process data in the United
+            States. According to their own information, these providers offer appropriate safeguards for third-country
             transfers, such as the EU-US Data Privacy Framework or standard contractual clauses. The providers' current
             privacy information is authoritative.
           </p>
@@ -770,7 +794,7 @@
               </tr>
               <tr>
                 <td>DeepL API key</td>
-                <td>Until you remove it or uninstall the extension; not distributed through Chrome Sync.</td>
+                <td>Until you remove it or uninstall the extension; not distributed through browser sync.</td>
               </tr>
               <tr>
                 <td>DeepL confirmation request</td>

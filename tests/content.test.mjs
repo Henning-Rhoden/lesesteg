@@ -25,7 +25,8 @@ const settingsSource = (
 ).outputFiles[0].text;
 const mod = { exports: {} };
 Function("module", "exports", settingsSource)(mod, mod.exports);
-const { DEFAULT_SETTINGS, normalizeSettings, domainMatches, isDomainAllowed } = mod.exports;
+const { DEFAULT_SETTINGS, normalizeSettings, normalizeLanguage, languagesEqual, domainMatches, isDomainAllowed } =
+  mod.exports;
 const wait = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
 function colorChannels(value) {
   const hex = /^#([0-9a-f]{6})$/i.exec(value);
@@ -54,7 +55,7 @@ function deferred() {
   });
   return { promise, resolve };
 }
-async function setup({ translator, detector, cloudFallback = false } = {}) {
+async function setup({ translator, detector, cloudFallback = false, settingsGate } = {}) {
   const dom = new JSDOM(
     '<!doctype html><html><body><p id="a">This is a sufficiently long sample text for translation.</p><p id="b">Another sufficiently long piece of text for translation.</p></body></html>',
     { url: "https://example.com/page", runScripts: "dangerously", pretendToBeVisual: true },
@@ -83,7 +84,10 @@ async function setup({ translator, detector, cloudFallback = false } = {}) {
     runtime: {
       sendMessage: async (m) => {
         calls.push(m);
-        if (m.type === "GET_SETTINGS") return { settings: current, uiLanguage: "de" };
+        if (m.type === "GET_SETTINGS")
+          return settingsGate
+            ? settingsGate.then(() => ({ settings: current, uiLanguage: "de" }))
+            : { settings: current, uiLanguage: "de" };
         if (m.type === "DEEPL_PREPARE") return { ok: true };
       },
       onMessage: { addListener: (fn) => messageListeners.push(fn) },
@@ -154,6 +158,13 @@ test("settings normalize values, subdomains and block precedence", () => {
   assert.equal(normalizeSettings({}).interfaceLanguage, "auto");
   assert.equal(normalizeSettings({ interfaceLanguage: "en" }).interfaceLanguage, "en");
   assert.equal(normalizeSettings({ interfaceLanguage: "fr" }).interfaceLanguage, "auto");
+  assert.equal(normalizeLanguage("zh-TW"), "zh-Hant");
+  assert.equal(normalizeLanguage("zh-HK"), "zh-Hant");
+  assert.equal(normalizeLanguage("zh-Hant"), "zh-Hant");
+  assert.equal(normalizeLanguage("zh-CN"), "zh");
+  assert.equal(languagesEqual("zh", "zh-Hant"), true);
+  assert.equal(languagesEqual("en", "en-US"), true);
+  assert.equal(languagesEqual("en", "de"), false);
 });
 test("exact text cache preserves URLs and later characters", async () => {
   let translated = [];
@@ -636,6 +647,79 @@ test("an older notice timer cannot hide a newer notice", async () => {
   assert.equal(noticeTimers[1].canceled, false);
   noticeTimers[1].callback();
   assert.equal(x.ui("#notice").hidden, true);
+  x.setSettings({ enabled: false });
+  await wait();
+  x.dom.window.close();
+});
+
+test("traditional Chinese detection is excluded together with zh", async () => {
+  const x = await setup({
+    detector: {
+      availability: async () => "available",
+      create: async () => ({ detect: async () => [{ detectedLanguage: "zh-TW", confidence: 0.99 }] }),
+    },
+  });
+  x.setSettings({ excludedLanguages: ["zh"] });
+  x.select(x.w.document.querySelector("#a"));
+  await wait();
+  assert.equal(x.ui("#selection-card").hidden, true);
+  x.setSettings({ enabled: false });
+  await wait();
+  x.dom.window.close();
+});
+
+test("a shortcut sent before settings load opens the card after initialization", async () => {
+  const gate = deferred();
+  const x = await setup({ settingsGate: gate.promise });
+  const p = x.w.document.querySelector("#a");
+  const range = x.w.document.createRange();
+  range.selectNodeContents(p);
+  const selection = x.w.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  x.messageListeners.at(-1)({ type: "SELECTION_SHORTCUT" }, {}, () => {});
+  assert.equal(x.ui("#selection-card").hidden, true);
+  gate.resolve();
+  await wait(300);
+  assert.equal(x.ui("#selection-card").hidden, false);
+  x.setSettings({ enabled: false });
+  await wait();
+  x.dom.window.close();
+});
+
+test("GET_HOST reports readiness and a narrow-screen notice stays visible", async () => {
+  const x = await setup();
+  let host;
+  x.messageListeners.at(-1)({ type: "GET_HOST" }, {}, (reply) => {
+    host = reply;
+  });
+  assert.equal(host.hostname, "example.com");
+  assert.equal(host.ready, true);
+  Object.defineProperty(x.w, "innerWidth", { value: 320, configurable: true });
+  x.messageListeners.at(-1)({ type: "SELECTION_SHORTCUT" }, {}, () => {});
+  assert.equal(x.ui("#notice").hidden, false);
+  assert.equal(x.ui("#notice").style.left, "10px");
+  x.setSettings({ enabled: false });
+  await wait();
+  x.dom.window.close();
+});
+
+test("selection card becomes visible while a slow detector is still running", async () => {
+  const pending = deferred();
+  const x = await setup({
+    detector: {
+      availability: async () => "available",
+      create: async () => ({ detect: () => pending.promise }),
+    },
+  });
+  x.select(x.w.document.querySelector("#a"));
+  await wait();
+  assert.equal(x.ui("#selection-card").hidden, true);
+  await wait(300);
+  assert.equal(x.ui("#selection-card").hidden, false);
+  assert.match(x.ui("#selection-status").textContent, /Spracherkennung/);
+  pending.resolve([{ detectedLanguage: "en", confidence: 0.99 }]);
+  await wait();
   x.setSettings({ enabled: false });
   await wait();
   x.dom.window.close();

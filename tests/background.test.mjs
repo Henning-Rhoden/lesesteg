@@ -18,6 +18,7 @@ function harness() {
     local = { deeplApiKey: "test-secret", deeplPlan: "free" },
     fetchCount = 0,
     results = [],
+    bodies = [],
     valid = true;
   const area = (get) => ({
     get: async (key) => (key === null ? structuredClone(get()) : { [key]: structuredClone(get()[key]) }),
@@ -66,6 +67,7 @@ function harness() {
     setTimeout: () => 0,
     fetch: async (url, opts) => {
       fetchCount++;
+      bodies.push(JSON.parse(opts.body));
       assert.equal(url, "https://api-free.deepl.com/v2/translate");
       assert.equal(opts.headers.Authorization, "DeepL-Auth-Key test-secret");
       return { ok: true, json: async () => ({ translations: [{ text: "Hallo" }] }) };
@@ -83,6 +85,7 @@ function harness() {
     count: () => fetchCount,
     results,
     getStore: () => store,
+    bodies: () => bodies,
     setValid: (v) => {
       valid = v;
     },
@@ -179,4 +182,33 @@ test("stale list edits are rejected instead of overwriting a concurrent update",
   });
   assert.equal(conflict.errorCode, "errorSettingsChanged");
   assert.deepEqual(Array.from(x.getStore().lesestegSettings.blockedDomains), ["example.com"]);
+});
+test("DeepL maps traditional Chinese target and Chinese source to supported codes", async () => {
+  const x = harness();
+  await x.send({ type: "PATCH_SETTINGS", patch: { cloudFallback: true } });
+  const chineseJob = {
+    ...job,
+    id: "22345678-1234-4123-8123-123456789abc",
+    sourceLanguage: "zh-CN",
+    targetLanguage: "zh-TW",
+  };
+  assert.equal((await x.send(chineseJob, page)).ok, true);
+  assert.equal((await x.send({ type: "DEEPL_CONFIRM", id: chineseJob.id }, confirm)).ok, true);
+  assert.deepEqual(x.bodies().at(-1), {
+    text: [chineseJob.text],
+    source_lang: "ZH",
+    target_lang: "ZH-HANT",
+  });
+});
+test("excluding zh also blocks a prepared traditional Chinese job", async () => {
+  const x = harness();
+  await x.send({ type: "PATCH_SETTINGS", patch: { cloudFallback: true } });
+  const chineseJob = {
+    ...job,
+    id: "32345678-1234-4123-8123-123456789abc",
+    sourceLanguage: "zh-TW",
+    targetLanguage: "en",
+  };
+  await x.send({ type: "PATCH_SETTINGS", patch: { excludedLanguages: ["zh"] } });
+  assert.equal((await x.send(chineseJob, page)).errorCode, "errorDeeplInactive");
 });

@@ -204,7 +204,7 @@
               <div>
                 <h2 data-i18n="optionsDeeplTitle">DeepL fallback (optional)</h2>
                 <p data-i18n="optionsDeeplDescription">
-                  Only after activation and separate confirmation per text, when Chrome cannot translate locally.
+                  Only after activation and separate confirmation per text, when the browser cannot translate locally.
                 </p>
               </div>
             </div>
@@ -230,8 +230,8 @@
                   data-i18n-placeholder="optionsDeeplKeyPlaceholder"
                   placeholder="Enter API key"
                 /><small id="deepl-key-help" data-i18n="optionsDeeplKeyHelp"
-                  >Local to the browser profile only, not Chrome Sync. Not additionally encrypted; protect access to the
-                  profile.</small
+                  >Local to the browser profile only, not browser sync. Not additionally encrypted; protect access to
+                  the profile.</small
                 ></label
               >
               <div class="cloud-actions">
@@ -254,8 +254,9 @@
             <div>
               <h2 data-i18n="optionsPrivacyTitle">Private on your device</h2>
               <p data-i18n="optionsPrivacyText">
-                Texts are processed locally with Chrome by default. After activation and explicit confirmation per text,
-                DeepL can optionally be used. Chrome downloads models when needed. Settings may sync through Chrome.
+                Texts are processed locally in the browser by default. After activation and explicit confirmation per
+                text, DeepL can optionally be used. The browser downloads models when needed. Settings may sync through
+                the browser.
               </p>
             </div>
           </section>
@@ -267,8 +268,13 @@
         </form>
 
         <footer class="options-footer">
-          <span>Lesesteg 1.6.2 · Henning Rhoden (Henne)</span>
-          <a href="chrome://extensions/shortcuts" target="_blank" rel="noreferrer" data-i18n="optionsShortcuts"
+          <span>Lesesteg 1.6.3 · Henning Rhoden (Henne)</span>
+          <a
+            id="shortcuts-link"
+            href="chrome://extensions/shortcuts"
+            target="_blank"
+            rel="noreferrer"
+            data-i18n="optionsShortcuts"
             >Change keyboard shortcuts</a
           >
         </footer>

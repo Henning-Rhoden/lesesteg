@@ -13,27 +13,50 @@
     <style>
       :root {
         color-scheme: light dark;
-        --paper: #f7f8f2;
-        --ink: #203127;
-        --muted: #5d6d61;
-        --line: #dce2d5;
-        --accent: #2f5a3e;
-        --panel: #eef2e8;
-        --link: #28583a;
+        --bg: #f3f6f4;
+        --surface: #ffffff;
+        --surface-2: #f7faf8;
+        --ink: #16231f;
+        --muted: #5d6e68;
+        --line: #dbe5e0;
+        --accent: #0d6b5f;
+        --soft: #e8f3ef;
+        --link: #0b6257;
+        --shadow: 0 10px 30px rgba(16, 42, 35, 0.06);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1412;
+          --surface: #131d1a;
+          --surface-2: #182522;
+          --ink: #e9f1ee;
+          --muted: #a2b4ae;
+          --line: #293832;
+          --accent: #7fd4c1;
+          --soft: #1a2c26;
+          --link: #8fe0cd;
+          --shadow: none;
+        }
       }
       * {
         box-sizing: border-box;
       }
       html {
         scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
       }
       body {
         margin: 0;
-        background: var(--paper);
+        background: var(--bg);
         color: var(--ink);
         font:
-          16px/1.72 "Segoe UI",
-          system-ui,
+          16px/1.65 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
           sans-serif;
       }
       a {
@@ -44,78 +67,110 @@
         text-decoration-thickness: 2px;
       }
       .shell {
-        width: min(880px, calc(100% - 40px));
+        width: min(860px, calc(100% - 40px));
         margin: 0 auto;
-        padding: 28px 0 64px;
+        padding: 28px 0 56px;
       }
       .top {
         display: flex;
         flex-wrap: wrap;
-        gap: 14px 24px;
         align-items: center;
         justify-content: space-between;
+        gap: 14px 24px;
         padding-bottom: 20px;
         border-bottom: 1px solid var(--line);
-        font-size: 13px;
       }
       .brand {
         color: var(--ink);
-        font-weight: 800;
-        letter-spacing: 0.02em;
-        text-decoration: none;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
       }
-      .top nav {
+      .sub {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .top nav,
+      .langs {
         display: flex;
         flex-wrap: wrap;
-        gap: 16px;
+        gap: 8px;
+      }
+      .top nav a,
+      .langs a {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 14px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .top nav a:hover,
+      .langs a:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      main {
+        margin: 0;
+      }
+      .page,
+      .card {
+        margin: 24px 0;
+        padding: clamp(22px, 4.5vw, 44px);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+      .page section + section {
+        margin-top: 28px;
+        padding-top: 26px;
+        border-top: 1px solid var(--line);
+      }
+      .page section > :first-child {
+        margin-top: 0;
       }
       .lede {
-        margin: 48px 0 10px;
+        margin: 0 0 8px;
         color: var(--accent);
         font-size: 12px;
-        font-weight: 800;
-        letter-spacing: 0.16em;
+        font-weight: 700;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
       }
       h1,
       h2,
       h3 {
-        line-height: 1.18;
-        letter-spacing: -0.025em;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
       }
       h1 {
-        max-width: 760px;
-        margin: 0 0 14px;
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: clamp(36px, 6vw, 58px);
-        font-weight: 500;
+        margin: 0 0 10px;
+        font-size: clamp(30px, 4.8vw, 42px);
+        font-weight: 750;
       }
-      .stand {
-        margin: 0 0 34px;
+      .stand,
+      .meta,
+      .date {
+        margin: 0 0 22px;
         color: var(--muted);
         font-size: 14px;
       }
-      .summary {
-        margin: 0 0 48px;
-        padding: 22px 24px;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        background: var(--panel);
-      }
-      .summary p {
-        margin: 0;
-      }
-      section {
-        padding: 26px 0;
-        border-top: 1px solid var(--line);
-      }
       h2 {
-        margin: 0 0 12px;
-        font-size: 23px;
+        margin: 30px 0 10px;
+        font-size: 21px;
+        font-weight: 700;
       }
       h3 {
-        margin: 24px 0 6px;
+        margin: 22px 0 6px;
         font-size: 17px;
+        font-weight: 650;
       }
       p,
       ul {
@@ -125,17 +180,52 @@
         padding-left: 22px;
       }
       li {
-        margin: 5px 0;
+        margin: 6px 0;
       }
-      .note {
-        padding: 14px 16px;
+      strong {
+        font-weight: 650;
+      }
+      code {
+        font:
+          0.9em ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 1px 5px;
+      }
+      .summary,
+      .note,
+      .lead {
+        margin: 0 0 22px;
+        padding: 16px 18px;
+        border: 1px solid var(--line);
         border-left: 3px solid var(--accent);
-        background: color-mix(in srgb, var(--panel) 72%, transparent);
-        font-size: 15px;
+        border-radius: 0 10px 10px 0;
+        background: var(--soft);
+      }
+      .summary p,
+      .note p {
+        margin: 0;
+      }
+      .lead {
+        font-size: 18px;
+        color: var(--ink);
+        max-width: 70ch;
+      }
+      .contact {
+        font-weight: 650;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        margin: 12px 0 18px;
       }
       table {
         width: 100%;
-        margin: 12px 0 18px;
+        margin: 0;
         border-collapse: collapse;
         font-size: 15px;
       }
@@ -147,49 +237,39 @@
         vertical-align: top;
       }
       th {
-        background: var(--panel);
+        background: var(--surface-2);
+        font-weight: 650;
       }
-      .contact {
-        font-weight: 700;
+      hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 24px 0;
       }
       .top-link {
-        margin-top: 28px;
+        margin: 26px 0 0;
         font-size: 14px;
       }
       footer {
-        margin-top: 36px;
+        margin-top: 28px;
         padding-top: 18px;
         border-top: 1px solid var(--line);
         color: var(--muted);
         font-size: 13px;
       }
-      [lang="en"] {
-        margin-top: 64px;
-        padding-top: 44px;
-        border-top: 2px solid var(--line);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --paper: #121a15;
-          --ink: #e8efe5;
-          --muted: #a9b7aa;
-          --line: #2d3c31;
-          --accent: #a9cba7;
-          --panel: #1b261e;
-          --link: #b9d9b5;
-        }
+      footer p {
+        margin: 0;
       }
       @media (max-width: 560px) {
+        .table-wrap table {
+          min-width: 520px;
+        }
         .shell {
-          width: min(100% - 28px, 880px);
+          width: min(100% - 28px, 860px);
           padding-top: 20px;
         }
         .top {
           align-items: flex-start;
           flex-direction: column;
-        }
-        h1 {
-          font-size: 38px;
         }
         th,
         td {
@@ -197,22 +277,47 @@
           font-size: 14px;
         }
       }
+      @media (prefers-color-scheme: dark) {
+        .page,
+        .card {
+          box-shadow: none;
+        }
+      }
       @media print {
         :root {
           color-scheme: light;
-          --paper: #fff;
+          --bg: #fff;
+          --surface: #fff;
           --ink: #000;
           --muted: #333;
           --line: #bbb;
-          --panel: #f2f2f2;
+          --soft: #f3f3f3;
           --link: #000;
+          --shadow: none;
         }
-        .top,
-        .top-link {
+        body {
+          background: #fff;
+        }
+        .top nav,
+        .langs,
+        .top-link,
+        footer {
           display: none;
         }
         .shell {
           width: 100%;
+          padding: 0;
+        }
+        .page,
+        .card {
+          border: 0;
+          box-shadow: none;
+          padding: 0;
+          margin: 0 0 24px;
+        }
+        .page section + section {
+          margin-top: 16px;
+          padding-top: 16px;
         }
         section {
           break-inside: avoid;
@@ -223,14 +328,17 @@
   <body>
     <div class="shell">
       <header class="top">
-        <span class="brand">Lesesteg</span>
-        <nav aria-label="Sprache und Informationen">
+        <div>
+          <div class="brand">Lesesteg</div>
+          <div class="sub">Datenschutzerklärung · Privacy Policy</div>
+        </div>
+        <nav aria-label="Sprache / Language">
           <a href="#de">Deutsch</a>
           <a href="#en">English</a>
         </nav>
       </header>
 
-      <main id="de" lang="de">
+      <main id="de" class="page" lang="de">
         <p class="lede">Lesesteg · Datenschutz</p>
         <h1>Datenschutzerklärung</h1>
         <p class="stand">Stand: 16. Dezember 2026 · Fassung 1.1</p>
@@ -269,44 +377,46 @@
 
         <section>
           <h2>3. Verarbeitung im Überblick</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Bereich</th>
-                <th>Daten</th>
-                <th>Empfänger</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Lokale Erkennung und Übersetzung</td>
-                <td>Sichtbarer Seitentext, Auswahl, Sprachcodes, temporäre Ergebnisse</td>
-                <td>Kein Empfänger außerhalb deines Browsers</td>
-              </tr>
-              <tr>
-                <td>Einstellungen</td>
-                <td>Zielsprache, Oberflächensprache, Domainlisten, Darstellung, Schalter</td>
-                <td>
-                  Lokal; bei aktivierter Browser-Synchronisierung zusätzlich Google (Chrome) oder Microsoft (Edge)
-                </td>
-              </tr>
-              <tr>
-                <td>DeepL-Fallback</td>
-                <td>Text, Sprachcodes, API-Schlüssel, Verbindungsdaten</td>
-                <td>DeepL SE, nur nach ausdrücklicher Bestätigung</td>
-              </tr>
-              <tr>
-                <td>Website</td>
-                <td>IP-Adresse, Browserdaten, aufgerufene Seite, Zeitpunkt (Serverlogs)</td>
-                <td>GitHub als Hosting-Anbieter</td>
-              </tr>
-              <tr>
-                <td>Kontakt</td>
-                <td>E-Mail-Adresse und Inhalt deiner Nachricht</td>
-                <td>Nur der Verantwortliche</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bereich</th>
+                  <th>Daten</th>
+                  <th>Empfänger</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Lokale Erkennung und Übersetzung</td>
+                  <td>Sichtbarer Seitentext, Auswahl, Sprachcodes, temporäre Ergebnisse</td>
+                  <td>Kein Empfänger außerhalb deines Browsers</td>
+                </tr>
+                <tr>
+                  <td>Einstellungen</td>
+                  <td>Zielsprache, Oberflächensprache, Domainlisten, Darstellung, Schalter</td>
+                  <td>
+                    Lokal; bei aktivierter Browser-Synchronisierung zusätzlich Google (Chrome) oder Microsoft (Edge)
+                  </td>
+                </tr>
+                <tr>
+                  <td>DeepL-Fallback</td>
+                  <td>Text, Sprachcodes, API-Schlüssel, Verbindungsdaten</td>
+                  <td>DeepL SE, nur nach ausdrücklicher Bestätigung</td>
+                </tr>
+                <tr>
+                  <td>Website</td>
+                  <td>IP-Adresse, Browserdaten, aufgerufene Seite, Zeitpunkt (Serverlogs)</td>
+                  <td>GitHub als Hosting-Anbieter</td>
+                </tr>
+                <tr>
+                  <td>Kontakt</td>
+                  <td>E-Mail-Adresse und Inhalt deiner Nachricht</td>
+                  <td>Nur der Verantwortliche</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section>
@@ -451,48 +561,53 @@
 
         <section>
           <h2>7. Speicherdauer</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Daten</th>
-                <th>Dauer</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Einstellungen, Domainlisten, Darstellung</td>
-                <td>Bis du sie löschst, die Erweiterung deinstallierst oder den Browserprofile-Speicher entfernst.</td>
-              </tr>
-              <tr>
-                <td>DeepL-API-Schlüssel</td>
-                <td>
-                  Bis du ihn entfernst oder die Erweiterung deinstallierst; nicht über die Browser-Synchronisierung
-                  verteilt.
-                </td>
-              </tr>
-              <tr>
-                <td>Bestätigungsauftrag für DeepL</td>
-                <td>
-                  Höchstens 120 Sekunden; vorzeitige Löschung bei Bestätigung, Abbruch, Tab-Schließung oder Bereinigung.
-                </td>
-              </tr>
-              <tr>
-                <td>An DeepL übertragene Texte</td>
-                <td>Nach den Bedingungen und der Datenschutzerklärung von DeepL.</td>
-              </tr>
-              <tr>
-                <td>Serverlogs der Website</td>
-                <td>Nach den Vorgaben von GitHub für GitHub Pages.</td>
-              </tr>
-              <tr>
-                <td>Kontaktanfragen</td>
-                <td>
-                  Bis zur Erledigung der Anfrage, danach Löschung, sofern keine gesetzlichen Aufbewahrungspflichten
-                  bestehen.
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Daten</th>
+                  <th>Dauer</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Einstellungen, Domainlisten, Darstellung</td>
+                  <td>
+                    Bis du sie löschst, die Erweiterung deinstallierst oder den Browserprofile-Speicher entfernst.
+                  </td>
+                </tr>
+                <tr>
+                  <td>DeepL-API-Schlüssel</td>
+                  <td>
+                    Bis du ihn entfernst oder die Erweiterung deinstallierst; nicht über die Browser-Synchronisierung
+                    verteilt.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Bestätigungsauftrag für DeepL</td>
+                  <td>
+                    Höchstens 120 Sekunden; vorzeitige Löschung bei Bestätigung, Abbruch, Tab-Schließung oder
+                    Bereinigung.
+                  </td>
+                </tr>
+                <tr>
+                  <td>An DeepL übertragene Texte</td>
+                  <td>Nach den Bedingungen und der Datenschutzerklärung von DeepL.</td>
+                </tr>
+                <tr>
+                  <td>Serverlogs der Website</td>
+                  <td>Nach den Vorgaben von GitHub für GitHub Pages.</td>
+                </tr>
+                <tr>
+                  <td>Kontaktanfragen</td>
+                  <td>
+                    Bis zur Erledigung der Anfrage, danach Löschung, sofern keine gesetzlichen Aufbewahrungspflichten
+                    bestehen.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <p>
             Wir erstellen keine eigenen Backups deiner Erweiterungsdaten. Browserprofile können jedoch durch
             Betriebssystem- oder Browser-Backups kopiert werden; darauf haben wir keinen Einfluss.
@@ -566,7 +681,7 @@
         </section>
       </main>
 
-      <main id="en" lang="en">
+      <main id="en" class="page" lang="en">
         <p class="lede">Lesesteg · Privacy</p>
         <h1>Privacy Policy</h1>
         <p class="stand">Last updated: 16 December 2026 · Version 1.1</p>
@@ -605,42 +720,44 @@
 
         <section>
           <h2>3. Processing at a glance</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Area</th>
-                <th>Data</th>
-                <th>Recipient</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Local detection and translation</td>
-                <td>Visible page text, selection, language codes, temporary results</td>
-                <td>No recipient outside your browser</td>
-              </tr>
-              <tr>
-                <td>Settings</td>
-                <td>Target language, interface language, domain lists, appearance, switches</td>
-                <td>Locally; additionally Google (Chrome) or Microsoft (Edge) if browser sync is enabled</td>
-              </tr>
-              <tr>
-                <td>DeepL fallback</td>
-                <td>Text, language codes, API key, connection data</td>
-                <td>DeepL SE, only after explicit confirmation</td>
-              </tr>
-              <tr>
-                <td>Website</td>
-                <td>IP address, browser data, requested page, timestamp (server logs)</td>
-                <td>GitHub as hosting provider</td>
-              </tr>
-              <tr>
-                <td>Contact</td>
-                <td>Email address and content of your message</td>
-                <td>The controller only</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Area</th>
+                  <th>Data</th>
+                  <th>Recipient</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Local detection and translation</td>
+                  <td>Visible page text, selection, language codes, temporary results</td>
+                  <td>No recipient outside your browser</td>
+                </tr>
+                <tr>
+                  <td>Settings</td>
+                  <td>Target language, interface language, domain lists, appearance, switches</td>
+                  <td>Locally; additionally Google (Chrome) or Microsoft (Edge) if browser sync is enabled</td>
+                </tr>
+                <tr>
+                  <td>DeepL fallback</td>
+                  <td>Text, language codes, API key, connection data</td>
+                  <td>DeepL SE, only after explicit confirmation</td>
+                </tr>
+                <tr>
+                  <td>Website</td>
+                  <td>IP address, browser data, requested page, timestamp (server logs)</td>
+                  <td>GitHub as hosting provider</td>
+                </tr>
+                <tr>
+                  <td>Contact</td>
+                  <td>Email address and content of your message</td>
+                  <td>The controller only</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section>
@@ -780,40 +897,42 @@
 
         <section>
           <h2>7. Retention</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Period</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Settings, domain lists, appearance</td>
-                <td>Until you delete them, uninstall the extension or remove the browser profile storage.</td>
-              </tr>
-              <tr>
-                <td>DeepL API key</td>
-                <td>Until you remove it or uninstall the extension; not distributed through browser sync.</td>
-              </tr>
-              <tr>
-                <td>DeepL confirmation request</td>
-                <td>At most 120 seconds; earlier deletion on confirmation, cancellation, tab closure or cleanup.</td>
-              </tr>
-              <tr>
-                <td>Text transferred to DeepL</td>
-                <td>According to DeepL's terms and privacy policy.</td>
-              </tr>
-              <tr>
-                <td>Website server logs</td>
-                <td>According to GitHub's policies for GitHub Pages.</td>
-              </tr>
-              <tr>
-                <td>Contact enquiries</td>
-                <td>Until the enquiry is resolved, then deleted unless statutory retention obligations apply.</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Period</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Settings, domain lists, appearance</td>
+                  <td>Until you delete them, uninstall the extension or remove the browser profile storage.</td>
+                </tr>
+                <tr>
+                  <td>DeepL API key</td>
+                  <td>Until you remove it or uninstall the extension; not distributed through browser sync.</td>
+                </tr>
+                <tr>
+                  <td>DeepL confirmation request</td>
+                  <td>At most 120 seconds; earlier deletion on confirmation, cancellation, tab closure or cleanup.</td>
+                </tr>
+                <tr>
+                  <td>Text transferred to DeepL</td>
+                  <td>According to DeepL's terms and privacy policy.</td>
+                </tr>
+                <tr>
+                  <td>Website server logs</td>
+                  <td>According to GitHub's policies for GitHub Pages.</td>
+                </tr>
+                <tr>
+                  <td>Contact enquiries</td>
+                  <td>Until the enquiry is resolved, then deleted unless statutory retention obligations apply.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <p>
             We do not create our own backups of your extension data. Browser profiles may, however, be copied by
             operating system or browser backups; we have no control over this.

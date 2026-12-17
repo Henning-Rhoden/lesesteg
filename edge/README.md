@@ -21,9 +21,9 @@ Unterlagen für die kostenlose Veröffentlichung im Microsoft Edge Add-ons Store
 2. `Lesesteg-Edge-Extension.zip` hochladen und die Manifest-Prüfung abwarten.
 3. Unter **Store Listings** die Texte aus `listing/de.md` und `listing/en.md` eintragen.
 4. Screenshots aus `screenshots/de/` (oder `en/`) in der Reihenfolge 01–04 hochladen; das Promo-Tile ergänzen.
-5. Datenschutz-URL eintragen: `https://rhodenhenning-commits.github.io/lesesteg-privacy/`
-6. Support-URL: `https://github.com/rhodenhenning-commits/lesesteg/issues`
-7. Homepage: `https://github.com/rhodenhenning-commits/lesesteg`
+5. Datenschutz-URL eintragen: `https://Henning-Rhoden.github.io/lesesteg-privacy/`
+6. Support-URL: `https://github.com/Henning-Rhoden/lesesteg/issues`
+7. Homepage: `https://github.com/Henning-Rhoden/lesesteg`
 8. Als Entwurf speichern, Validierung prüfen und zur Zertifizierung einreichen.
 
 ## Hinweise

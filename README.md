@@ -9,7 +9,7 @@ Lesesteg ist eine Browser-Erweiterung für Chrome und Microsoft Edge für Übers
 
 [English documentation](README.en.md) · [Über das Projekt](ABOUT.md) · [Datenschutz](PRIVACY.md) · [Testergebnisse](TEST_RESULTS.md)
 
-> ### ⬇ [Lesesteg herunterladen](https://github.com/rhodenhenning-commits/lesesteg/releases/latest) · [Installation](INSTALL.md)
+> ### ⬇ [Lesesteg herunterladen](https://github.com/Henning-Rhoden/lesesteg/releases/latest) · [Installation](INSTALL.md)
 >
 > ZIP für Chrome oder Edge entpacken, `chrome://extensions` beziehungsweise
 > `edge://extensions` öffnen, den Entwicklermodus einschalten und den Ordner mit
@@ -29,7 +29,7 @@ Weitere dunkle Browser-Aufnahmen: [Popup dunkel](docs/popup-dunkel.png) · [Eins
 
 ## Ohne Store installieren
 
-Die aktuelle Version gibt es als ZIP unter [GitHub Releases](https://github.com/rhodenhenning-commits/lesesteg/releases/latest). ZIP entpacken, in `chrome://extensions` oder `edge://extensions` den Entwicklermodus aktivieren und den Ordner mit `manifest.json` laden. Die ausführliche Anleitung steht in [INSTALL.md](INSTALL.md).
+Die aktuelle Version gibt es als ZIP unter [GitHub Releases](https://github.com/Henning-Rhoden/lesesteg/releases/latest). ZIP entpacken, in `chrome://extensions` oder `edge://extensions` den Entwicklermodus aktivieren und den Ordner mit `manifest.json` laden. Die ausführliche Anleitung steht in [INSTALL.md](INSTALL.md).
 
 ## Funktionen
 

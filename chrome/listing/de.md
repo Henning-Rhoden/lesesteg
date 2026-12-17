@@ -39,4 +39,4 @@ Support:
 
 Fragen und Fehlerberichte: rhodenhenning@gmail.com
 
-Lesesteg steht unter der GNU GPLv3. Der Quellcode ist auf GitHub verfügbar: https://github.com/rhodenhenning-commits/lesesteg
+Lesesteg steht unter der GNU GPLv3. Der Quellcode ist auf GitHub verfügbar: https://github.com/Henning-Rhoden/lesesteg

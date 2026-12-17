@@ -1,6 +1,6 @@
 # Lesesteg ohne Store installieren
 
-Diese Anleitung gilt für das ZIP aus den [GitHub Releases](https://github.com/rhodenhenning-commits/lesesteg/releases/latest). Die Erweiterung wird dabei als entpackte Erweiterung geladen; es gibt keine automatischen Updates.
+Diese Anleitung gilt für das ZIP aus den [GitHub Releases](https://github.com/Henning-Rhoden/lesesteg/releases/latest). Die Erweiterung wird dabei als entpackte Erweiterung geladen; es gibt keine automatischen Updates.
 
 ## Voraussetzungen
 
@@ -35,11 +35,11 @@ Ein neues Release-ZIP herunterladen, den bisherigen Ordner ersetzen und die Erwe
 - Keine automatischen Updates und keine Store-Review.
 - Chrome und Edge können beim Laden entpackter Erweiterungen warnen.
 - Die lokalen Modelle werden vom Browser verwaltet und müssen gegebenenfalls erst heruntergeladen werden.
-- Die Erweiterung benötigt Zugriff auf Webseiten, um Text zu erkennen und Übersetzungen einzublenden. Details stehen in der [Datenschutzerklärung](https://rhodenhenning-commits.github.io/lesesteg-privacy/).
+- Die Erweiterung benötigt Zugriff auf Webseiten, um Text zu erkennen und Übersetzungen einzublenden. Details stehen in der [Datenschutzerklärung](https://Henning-Rhoden.github.io/lesesteg-privacy/).
 
 ## English
 
-This guide covers the ZIP from the [GitHub releases](https://github.com/rhodenhenning-commits/lesesteg/releases/latest). The extension is loaded unpacked; there are no automatic updates.
+This guide covers the ZIP from the [GitHub releases](https://github.com/Henning-Rhoden/lesesteg/releases/latest). The extension is loaded unpacked; there are no automatic updates.
 
 ### Requirements
 
@@ -67,4 +67,4 @@ This guide covers the ZIP from the [GitHub releases](https://github.com/rhodenhe
 
 ### Updates and limits
 
-Download a new release ZIP, replace the existing folder and reload the extension on the extensions page. Keeping the same folder path usually preserves settings. This installation method has no automatic updates or store review, and the browser may show a warning when loading unpacked extensions. See the [privacy policy](https://rhodenhenning-commits.github.io/lesesteg-privacy/) for data handling.
+Download a new release ZIP, replace the existing folder and reload the extension on the extensions page. Keeping the same folder path usually preserves settings. This installation method has no automatic updates or store review, and the browser may show a warning when loading unpacked extensions. See the [privacy policy](https://Henning-Rhoden.github.io/lesesteg-privacy/) for data handling.

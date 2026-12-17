@@ -23,7 +23,7 @@ More dark browser screenshots: [dark popup](docs/popup-dunkel.png) · [dark sett
 
 ## Install without the store
 
-The current version is available as a ZIP from [GitHub releases](https://github.com/rhodenhenning-commits/lesesteg/releases/latest). Extract it, enable developer mode at `chrome://extensions` or `edge://extensions`, and load the folder containing `manifest.json`. See [INSTALL.md](INSTALL.md) for the full guide.
+The current version is available as a ZIP from [GitHub releases](https://github.com/Henning-Rhoden/lesesteg/releases/latest). Extract it, enable developer mode at `chrome://extensions` or `edge://extensions`, and load the folder containing `manifest.json`. See [INSTALL.md](INSTALL.md) for the full guide.
 
 ## Features
 

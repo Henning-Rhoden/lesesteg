@@ -27,9 +27,9 @@ try {
   });
   const worker = context.serviceWorkers()[0] || (await context.waitForEvent("serviceworker")),
     id = new URL(worker.url()).host,
-    base = `chrome-extension://${id}/src`;
+    base = `chrome-extension://${id}`;
   const popup = await context.newPage();
-  await popup.goto(`${base}/popup.html`);
+  await popup.goto(`${base}/popup/popup.html`);
   await popup.locator("#enabled-toggle").waitFor({ state: "attached" });
   await popup.evaluate(() =>
     chrome.runtime.sendMessage({ type: "PATCH_SETTINGS", patch: { targetMode: "fixed", targetLanguage: "da" } }),
@@ -86,7 +86,7 @@ try {
   await popup.locator("#save-domain-rules").click();
   assert.equal(await popup.locator("#popup-blocked-domains").getAttribute("aria-invalid"), "false");
   const options = await context.newPage();
-  await options.goto(`${base}/options.html`);
+  await options.goto(`${base}/options/options.html`);
   await options.locator("#blocked-domains").waitFor();
   await options.locator("#interface-language").selectOption("en");
   await options.waitForFunction(() => document.querySelector(".options-intro h1")?.textContent === "The way you read.");
@@ -135,7 +135,7 @@ try {
       });
   }
   const about = await context.newPage();
-  await about.goto(`${base}/about.html`);
+  await about.goto(`${base}/options/about.html`);
   for (const scheme of ["light", "dark"]) {
     for (const p of [popup, options, about]) await p.emulateMedia({ colorScheme: scheme });
     for (const [page, selector] of [

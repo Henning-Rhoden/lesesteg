@@ -36,7 +36,6 @@ await mkdir("public/downloads", { recursive: true });
 await writeFile("chrome/Lesesteg-Chrome-Extension.zip", archive);
 await writeFile("edge/Lesesteg-Edge-Extension.zip", archive);
 await writeFile("public/downloads/Lesesteg-Chrome-Extension.zip", archive);
-await writeFile("Lesesteg-Chrome-Extension.zip", archive);
 console.log(
   "Extension ZIP created: chrome/Lesesteg-Chrome-Extension.zip, edge/Lesesteg-Edge-Extension.zip, public/downloads/Lesesteg-Chrome-Extension.zip",
 );

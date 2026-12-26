@@ -20,6 +20,18 @@ test("release documentation exists", async () => {
   }
 });
 
+test("extension sources insert no dynamic values into innerHTML templates", async () => {
+  const { readdir } = await import("node:fs/promises");
+  const files = (await readdir("extension/src", { recursive: true })).filter((file) => file.endsWith(".ts"));
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const source = await readFile(`extension/src/${file}`, "utf8");
+    for (const match of source.matchAll(/innerHTML\s*=\s*`([\s\S]*?)`/g)) {
+      assert.ok(!match[1].includes("${"), `extension/src/${file}: dynamic value inside innerHTML template`);
+    }
+  }
+});
+
 test("Chrome and Edge packages are identical and match the current version", async () => {
   const chromeZip = await readFile("chrome/Lesesteg-Chrome-Extension.zip");
   const edgeZip = await readFile("edge/Lesesteg-Edge-Extension.zip");

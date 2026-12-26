@@ -1,5 +1,17 @@
 # Änderungen
 
+## 1.7.0 – Wartung, Sicherheit und Erkennung
+
+- **Struktur:** Das Content-Script in Module geteilt: `content/overlay.ts` (Oberfläche), `content/color.ts` (Kontrastfarben), `content/detection.ts` (Textbereinigung und Heuristik) sowie `shared/protocol.ts` (typisierte Nachrichten zwischen Seiten, Content-Script und Service Worker).
+- **Sichere Oberfläche:** Das Übersetzungs-Ausgabefenster baut sein HTML ohne eingebettete Texte; das „Original anzeigen“-Label wird über `textContent` gesetzt und bei Sprachwechsel aktualisiert. Ein Test verhindert dynamische Werte in `innerHTML`-Vorlagen.
+- **Fehlerbehandlung:** Zeitüberschreitungen werfen eine eigene `TimeoutError`-Klasse; die Übersetzungs-Weiche prüft nicht mehr auf einen deutschen Fehlertext.
+- **Seitenleistung:** Der MutationObserver läuft nur noch, solange mindestens eine Übersetzung auf der Seite steht, und wird danach wieder abgeschaltet. Seiten ohne offene Übersetzung sparen sich die Callback-Kosten.
+- **Erkennung:** Die lokale Heuristik erkennt zusätzlich Griechisch, Arabisch, Hebräisch, Koreanisch, Devanagari, Thai, Chinesisch und Japanisch über ihre Schriftsysteme. Traditionelles Chinesisch (`zh-Hant`) ist als feste Zielsprache wählbar und wird an DeepL korrekt als `ZH-HANT` gesendet.
+- **DeepL-Schlüssel:** Offensichtlich ungültige Eingaben (leer, zu kurz, mit Leerzeichen oder Zeilenumbrüchen) werden vor dem Speichern abgewiesen.
+- **Build:** `scripts/restructure-extension.mjs` liest die Bundle-Namen aus den Loader-Dateien und prüft nach dem Umbau alle Manifest-Verweise. Die verwaiste ZIP im Projektwurzel wird nicht mehr geschrieben.
+- **Tests:** Neue Tests für Schriftsystem-Erkennung, DeepL-Schlüsselprüfung, Nachrichtentypen, `TimeoutError`, den verzögerten MutationObserver und statische `innerHTML`-Vorlagen.
+- **Doku:** README, README.en, ABOUT, Extension-README und TEST_RESULTS auf Version 1.7.0 aktualisiert.
+
 ## 1.6.3 – Audit-Korrekturen und Edge-Paketbau
 
 - Content Script merkt sich ein Tastenkürzel, das vor dem Laden der Einstellungen eintrifft, und führt es nach der Initialisierung aus; `GET_HOST` meldet die Bereitschaft. Der GUI-Test wartet auf die Bereitschaft, bevor er das Kürzel sendet.

@@ -78,6 +78,7 @@ test("manifest locale files cover every __MSG__ placeholder", async () => {
 });
 
 test("every offered language has a localized name", () => {
+  assert.ok(extensionLanguages.LANGUAGE_CODES.includes("zh-Hant"), "traditional Chinese is selectable");
   for (const code of extensionLanguages.LANGUAGE_CODES) {
     for (const locale of ["de", "en"]) {
       const name = extensionLanguages.languageName(code, locale);

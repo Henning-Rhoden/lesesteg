@@ -1,6 +1,6 @@
 # Testergebnisse
 
-Stand: 2026-12-16 · Version 1.6.3
+Stand: 2026-12-26 · Version 1.7.0
 
 Dieser Prüfstand belegt, was automatisiert geprüft wurde. Er belegt **keine** erfolgreiche echte Übersetzung mit den Browser-Modellen und **keinen** echten DeepL-Versand.
 
@@ -18,13 +18,15 @@ Dieser Prüfstand belegt, was automatisiert geprüft wurde. Er belegt **keine** 
 | `npm run format:check` | pass                                                               |
 | `npm run check:docs`   | pass, alle lokalen Doku-Links vorhanden                            |
 | `npm run typecheck`    | pass, beide TypeScript-Projekte                                    |
-| `npm test`             | 55 Tests, 55 pass, 0 fail                                          |
+| `npm test`             | 62 Tests, 62 pass, 0 fail                                          |
 | `npm run build`        | pass: Extension, ZIPs (Chrome/Edge), Website, `website-ready`-Sync |
 | `npm audit --omit=dev` | 0 Schwachstellen                                                   |
 
-Testverteilung: `content.test.mjs` 32, `background.test.mjs` 9, `i18n.test.mjs` 7, `about-page.test.mjs` 2, `async.test.mjs` 2, `consistency.test.mjs` 3.
+Testverteilung: `content.test.mjs` 33, `background.test.mjs` 9, `i18n.test.mjs` 7, `consistency.test.mjs` 4, `detection.test.mjs` 3, `deepl.test.mjs` 2, `about-page.test.mjs` 2, `async.test.mjs` 2.
 
-Zusätzlich abgedeckt: About-Seite ohne `localStorage`, `_locales`-Parität, unbenutzte Message-Keys, Sprachnamen aller angebotenen Codes, Versionsgleichheit, identische Chrome-/Edge-ZIPs, chinesische Sprachvarianten (`zh-TW`/`zh-Hant`), DeepL-Sprachmapping, Tastenkürzel vor abgeschlossener Initialisierung, schmale Hinweise und verzögerte Auswahlkarten.
+Zusätzlich abgedeckt: About-Seite ohne `localStorage`, `_locales`-Parität, unbenutzte Message-Keys, Sprachnamen aller angebotenen Codes (inklusive `zh-Hant`), Versionsgleichheit, identische Chrome-/Edge-ZIPs, chinesische Sprachvarianten (`zh-TW`/`zh-Hant`), DeepL-Sprachmapping, Tastenkürzel vor abgeschlossener Initialisierung, schmale Hinweise, verzögerte Auswahlkarten, Schriftsystem-Erkennung (Griechisch, Arabisch, Hebräisch, Koreanisch, Devanagari, Thai, Chinesisch, Japanisch), DeepL-Schlüsselprüfung, Nachrichtentypen, `TimeoutError`, verzögerter MutationObserver und statische `innerHTML`-Vorlagen.
+
+Der Build-Umbau (`scripts/restructure-extension.mjs`) liest die Bundle-Namen aus den Loader-Dateien und prüft danach alle Manifest-Verweise auf vorhandene Dateien. Die verwaiste ZIP im Projektwurzel wird nicht mehr erzeugt.
 
 ## Browser-Prüfungen
 
@@ -35,11 +37,11 @@ Zusätzlich abgedeckt: About-Seite ohne `localStorage`, `_locales`-Parität, unb
 | `CHROME_PATH=<Chromium> npm run test:browser:regression` | pass: Hover, gemockte Inline-/Replace-/Cache-/Restore-/Frame-Pfade, ausgeschlossene Sprache, Subdomain-Schutz, Dialogrolle und Schließen per Klick außerhalb                                                                        |
 | `CHROME_PATH=<Chromium> npm run test:browser:audit`      | pass: Einstellungskonflikte, ungültige Domains, editierbare Ausnahme, geschützte Cloud-Bestätigung, Wiederherstellung, begrenztes Popover, hängender Detektor                                                                       |
 
-Die vier Browser-Suiten wurden lokal mit dem genannten Chromium bestanden. Ein neuer CI-Lauf nach diesen Änderungen steht aus; der zuvor rote GUI-Test wartet jetzt auf die Bereitschaft des Content Scripts, bevor er das Tastenkürzel sendet. Der Smoke-Test prüft auch die neue Willkommensseite (`src/welcome.html`) mit lokalisiertem Titel, drei Schritten und funktionierendem „Loslesen“-Knopf.
+Die vier Browser-Suiten wurden zuletzt am 2026-12-16 mit dem genannten Chromium für Version 1.6.3 bestanden. Für Version 1.7.0 wurden sie in der lokalen Umgebung **nicht erneut ausgeführt**, weil dort kein Chromium mit `--load-extension` verfügbar war (nur gebrandetes Google Chrome). Ein neuer CI-Lauf steht daher aus. Der Smoke-Test prüft auch die neue Willkommensseite (`src/welcome.html`) mit lokalisiertem Titel, drei Schritten und funktionierendem „Loslesen“-Knopf.
 
 Screenshots: zuletzt mit Brave erzeugt; der Lauf ist nicht Teil der CI.
 
-Store-Unterlagen: `npm run chrome:assets` erzeugt vier dunkle Screenshots je Sprache in 1280 × 800 und ein Promo-Tile in 440 × 280 und kopiert die Grafiken zusätzlich nach `edge/`; Maße, PNG-Typ ohne Alpha und Dateinamen wurden geprüft. ZIP, Screenshots, Promo-Tile und Listing-Texte liegen gebündelt unter `chrome/` und `edge/`. Der Build schreibt das ZIP nach `chrome/Lesesteg-Chrome-Extension.zip` und `edge/Lesesteg-Edge-Extension.zip`; ein Test prüft gleiche Pakete und Version 1.6.3. Auch der Asset-Lauf ist nicht Teil der CI.
+Store-Unterlagen: `npm run chrome:assets` erzeugt vier dunkle Screenshots je Sprache in 1280 × 800 und ein Promo-Tile in 440 × 280 und kopiert die Grafiken zusätzlich nach `edge/`; Maße, PNG-Typ ohne Alpha und Dateinamen wurden geprüft. ZIP, Screenshots, Promo-Tile und Listing-Texte liegen gebündelt unter `chrome/` und `edge/`. Der Build schreibt das ZIP nach `chrome/Lesesteg-Chrome-Extension.zip`, `edge/Lesesteg-Edge-Extension.zip` und `public/downloads/Lesesteg-Chrome-Extension.zip`; ein Test prüft gleiche Pakete und Version 1.7.0. Auch der Asset-Lauf ist nicht Teil der CI.
 
 Die Browser-Regressionen mocken KI- und DeepL-Aufrufe. Sie belegen keine echte Modell- oder DeepL-Übersetzung.
 

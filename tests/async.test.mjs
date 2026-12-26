@@ -12,14 +12,15 @@ const output = (
 ).outputFiles[0].text;
 const mod = { exports: {} };
 Function("module", "exports", output)(mod, mod.exports);
-const { withTimeout } = mod.exports;
-test("hung operations time out and invoke cancellation", async () => {
+const { withTimeout, TimeoutError } = mod.exports;
+test("hung operations time out with TimeoutError and invoke cancellation", async () => {
   let aborted = false;
   await assert.rejects(
     withTimeout(new Promise(() => {}), 20, () => {
       aborted = true;
     }),
-    /Zeitlimit erreicht/,
+    (error) =>
+      error instanceof TimeoutError && error.name === "TimeoutError" && /Zeitlimit erreicht/.test(error.message),
   );
   assert.equal(aborted, true);
 });

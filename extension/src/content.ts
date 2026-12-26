@@ -6,10 +6,22 @@ import {
   normalizeSettings,
   SETTINGS_KEY,
 } from "./shared/settings";
-import { withTimeout } from "./shared/async";
+import { TimeoutError, withTimeout } from "./shared/async";
 import { localizeError, type ErrorPayload } from "./shared/errors";
 import { localizeElement, resolveInterfaceLanguage, t, type Locale } from "./shared/i18n";
 import { fillLanguageSelect, languageName } from "./shared/languages";
+import {
+  messageType,
+  type DeeplJobCheckRequest,
+  type DeeplJobResultMessage,
+  type DeeplPrepareRequest,
+  type GetHostResponse,
+  type GetSettingsRequest,
+  type GetSettingsResponse,
+} from "./shared/protocol";
+import { backdropColor, readableTranslationColor } from "./content/color";
+import { cleanForAnalysis, estimatedLanguage, type Detection } from "./content/detection";
+import { createOverlay, createTranslationShadow } from "./content/overlay";
 
 interface LanguageResult {
   detectedLanguage: string;
@@ -43,18 +55,6 @@ interface TranslatorAPI {
   create(
     pair: TranslationPair & { signal?: AbortSignal; monitor?: (monitor: DownloadMonitor) => void },
   ): Promise<TranslatorInstance>;
-}
-
-interface Detection {
-  language: string;
-  confidence: number;
-  method: "model" | "heuristic" | "manual";
-}
-
-interface SettingsResponse {
-  settings?: unknown;
-  uiLanguage?: string;
-  error?: string;
 }
 
 const CANDIDATE_SELECTOR = [
@@ -126,18 +126,6 @@ let pendingCloud:
 let lastDetectorAvailability: string | undefined;
 let observationVersion = 0;
 
-function cleanForAnalysis(text: string): string {
-  return text
-    .replace(/https?:\/\/\S+/gi, " ")
-    .replace(/www\.\S+/gi, " ")
-    .replace(/@[\p{L}\p{N}_]+/gu, " ")
-    .replace(/#[\p{L}\p{N}_-]+/gu, " ")
-    .replace(/\p{Extended_Pictographic}/gu, " ")
-    .replace(/[\u2000-\u206f\u2e00-\u2e7f]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 // The exact input is part of the identity: URLs, case and later characters matter.
 function cacheKey(text: string): string {
   return text;
@@ -149,92 +137,6 @@ function remember<K, V>(cache: Map<K, V>, key: K, value: V, max: number): void {
   while (cache.size > max) cache.delete(cache.keys().next().value!);
 }
 
-type RgbColor = [number, number, number];
-
-function parseCssColor(value: string): [number, number, number, number] | null {
-  const match = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i.exec(value);
-  if (!match) return null;
-  const alphaText = match[4];
-  const alpha = alphaText?.endsWith("%") ? Number.parseFloat(alphaText) / 100 : Number.parseFloat(alphaText ?? "1");
-  return [Number(match[1]), Number(match[2]), Number(match[3]), Math.min(1, Math.max(0, alpha))];
-}
-
-function hexToRgb(value: string): RgbColor {
-  const match = /^#([0-9a-f]{6})$/i.exec(value);
-  if (!match) return [82, 116, 95];
-  const number = Number.parseInt(match[1], 16);
-  return [(number >> 16) & 255, (number >> 8) & 255, number & 255];
-}
-
-function rgbToHex(color: RgbColor): string {
-  return `#${color.map((channel) => Math.round(channel).toString(16).padStart(2, "0")).join("")}`;
-}
-
-function linearChannel(value: number): number {
-  const channel = value / 255;
-  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-}
-
-function relativeLuminance([red, green, blue]: RgbColor): number {
-  return 0.2126 * linearChannel(red) + 0.7152 * linearChannel(green) + 0.0722 * linearChannel(blue);
-}
-
-function contrastRatio(first: RgbColor, second: RgbColor): number {
-  const firstLuminance = relativeLuminance(first);
-  const secondLuminance = relativeLuminance(second);
-  return (Math.max(firstLuminance, secondLuminance) + 0.05) / (Math.min(firstLuminance, secondLuminance) + 0.05);
-}
-
-// Translation output is inserted next to the target, so the target's parent is its backdrop.
-function backdropColor(element: Element): RgbColor {
-  const layers: Array<[number, number, number, number]> = [];
-  let node: Element | null = element;
-  while (node) {
-    const parsed = parseCssColor(getComputedStyle(node).backgroundColor);
-    if (parsed && parsed[3] > 0) {
-      layers.push(parsed);
-      if (parsed[3] >= 0.999) break;
-    }
-    node = node.parentElement;
-  }
-  let color: RgbColor = [255, 255, 255];
-  for (const [red, green, blue, alpha] of layers.reverse()) {
-    color = [
-      red * alpha + color[0] * (1 - alpha),
-      green * alpha + color[1] * (1 - alpha),
-      blue * alpha + color[2] * (1 - alpha),
-    ];
-  }
-  return color;
-}
-
-const MIN_TRANSLATION_CONTRAST = 4.5;
-
-function readableTranslationColor(preferred: string, backdrop: RgbColor): string {
-  const base = hexToRgb(preferred);
-  if (contrastRatio(base, backdrop) >= MIN_TRANSLATION_CONTRAST) return preferred;
-  const black: RgbColor = [0, 0, 0];
-  const white: RgbColor = [255, 255, 255];
-  const goal = contrastRatio(black, backdrop) >= contrastRatio(white, backdrop) ? black : white;
-  let low = 0;
-  let high = 1;
-  for (let step = 0; step < 16; step++) {
-    const mix = (low + high) / 2;
-    const candidate: RgbColor = [
-      base[0] + (goal[0] - base[0]) * mix,
-      base[1] + (goal[1] - base[1]) * mix,
-      base[2] + (goal[2] - base[2]) * mix,
-    ];
-    if (contrastRatio(candidate, backdrop) >= MIN_TRANSLATION_CONTRAST) high = mix;
-    else low = mix;
-  }
-  return rgbToHex([
-    base[0] + (goal[0] - base[0]) * high,
-    base[1] + (goal[1] - base[1]) * high,
-    base[2] + (goal[2] - base[2]) * high,
-  ]);
-}
-
 function effectiveTranslationColor(anchor?: Element | null): string {
   const preferred = settings.appearance.color;
   const element = anchor?.isConnected ? anchor : (document.body ?? document.documentElement);
@@ -243,359 +145,6 @@ function effectiveTranslationColor(anchor?: Element | null): string {
 
 function isActive(): boolean {
   return initialized && settings.enabled && isDomainAllowed(settings, location.hostname);
-}
-
-function estimatedLanguage(text: string): Detection | null {
-  const value = text.toLowerCase();
-  const letters = [...value.matchAll(/\p{L}/gu)].length;
-  if (letters < 12) return null;
-
-  const scriptHints: Array<[RegExp, string, number]> = [[/\p{Script=Hiragana}|\p{Script=Katakana}/gu, "ja", 0.86]];
-
-  for (const [pattern, language, confidence] of scriptHints) {
-    const matches = [...value.matchAll(pattern)].length;
-    if (matches / letters > 0.25) return { language, confidence, method: "heuristic" };
-  }
-
-  const words = value.match(/[a-z\u00c0-\u024f]+(?:'[a-z]+)?/g) ?? [];
-  if (words.length < 4) return null;
-
-  const vocabularies: Record<string, string[]> = {
-    en: [
-      "the",
-      "and",
-      "this",
-      "that",
-      "with",
-      "from",
-      "you",
-      "your",
-      "they",
-      "their",
-      "what",
-      "when",
-      "where",
-      "have",
-      "has",
-      "will",
-      "would",
-      "there",
-      "about",
-      "just",
-      "really",
-      "because",
-      "people",
-      "think",
-      "love",
-      "know",
-      "not",
-      "for",
-      "are",
-      "was",
-      "were",
-      "been",
-      "but",
-      "all",
-      "can",
-      "our",
-      "out",
-      "who",
-      "how",
-      "one",
-      "more",
-      "time",
-      "new",
-      "great",
-      "like",
-      "some",
-      "into",
-      "than",
-      "it's",
-      "don't",
-      "we're",
-    ],
-    es: [
-      "que",
-      "los",
-      "las",
-      "una",
-      "uno",
-      "con",
-      "para",
-      "por",
-      "como",
-      "pero",
-      "esto",
-      "esta",
-      "este",
-      "muy",
-      "todo",
-      "bien",
-      "desde",
-      "sobre",
-      "porque",
-      "cuando",
-      "donde",
-      "tambien",
-      "ahora",
-      "gracias",
-      "tengo",
-      "puede",
-      "entre",
-      "hacer",
-      "ser",
-      "estoy",
-      "son",
-      "del",
-      "nos",
-      "ella",
-      "ellos",
-      "aqui",
-      "mejor",
-      "gente",
-      "mucho",
-      "algo",
-      "sus",
-      "mi",
-      "sin",
-    ],
-    fr: [
-      "les",
-      "des",
-      "une",
-      "dans",
-      "avec",
-      "pour",
-      "pas",
-      "mais",
-      "que",
-      "qui",
-      "est",
-      "sont",
-      "nous",
-      "vous",
-      "sur",
-      "plus",
-      "comme",
-      "cette",
-      "tout",
-      "bien",
-      "parce",
-      "quand",
-      "fait",
-      "très",
-      "aussi",
-      "mon",
-      "leur",
-      "votre",
-      "être",
-      "avoir",
-      "merci",
-      "c'est",
-      "j'aime",
-      "encore",
-      "monde",
-      "peut",
-      "depuis",
-      "beaucoup",
-      "alors",
-      "chez",
-      "même",
-    ],
-    it: [
-      "che",
-      "con",
-      "per",
-      "una",
-      "uno",
-      "gli",
-      "della",
-      "sono",
-      "come",
-      "questa",
-      "questo",
-      "molto",
-      "anche",
-      "tutto",
-      "bene",
-      "grazie",
-      "quando",
-      "dove",
-      "perché",
-      "più",
-      "non",
-      "nel",
-      "delle",
-      "essere",
-      "avere",
-      "loro",
-      "oggi",
-      "sempre",
-      "fare",
-      "proprio",
-      "ancora",
-      "davvero",
-      "tutti",
-      "dopo",
-      "sulla",
-      "quello",
-      "nostro",
-      "suo",
-      "così",
-      "posso",
-    ],
-    pt: [
-      "que",
-      "com",
-      "uma",
-      "para",
-      "por",
-      "mais",
-      "como",
-      "mas",
-      "isso",
-      "essa",
-      "este",
-      "muito",
-      "também",
-      "tudo",
-      "bem",
-      "obrigado",
-      "quando",
-      "onde",
-      "porque",
-      "não",
-      "são",
-      "pelo",
-      "pela",
-      "ser",
-      "ter",
-      "hoje",
-      "sempre",
-      "ainda",
-      "gente",
-      "sobre",
-      "fazer",
-      "você",
-      "vocês",
-      "nossa",
-      "meu",
-      "seu",
-      "muito",
-      "agora",
-      "então",
-      "assim",
-      "entre",
-    ],
-    nl: [
-      "het",
-      "een",
-      "voor",
-      "met",
-      "van",
-      "dat",
-      "dit",
-      "niet",
-      "maar",
-      "ook",
-      "zijn",
-      "was",
-      "worden",
-      "deze",
-      "naar",
-      "heel",
-      "meer",
-      "mijn",
-      "jouw",
-      "over",
-      "omdat",
-      "waar",
-      "goed",
-      "dank",
-      "vandaag",
-      "mensen",
-      "zoals",
-      "heeft",
-      "hebben",
-      "alles",
-      "nog",
-      "wel",
-      "hier",
-      "daar",
-      "weer",
-      "kan",
-      "veel",
-      "mooi",
-      "onze",
-      "jullie",
-    ],
-    de: [
-      "und",
-      "der",
-      "die",
-      "das",
-      "ein",
-      "eine",
-      "mit",
-      "für",
-      "nicht",
-      "ist",
-      "sind",
-      "auch",
-      "aber",
-      "wie",
-      "was",
-      "auf",
-      "bei",
-      "noch",
-      "schon",
-      "über",
-      "weil",
-      "wenn",
-      "wird",
-      "werden",
-      "kann",
-      "diese",
-      "dieser",
-      "euch",
-      "wir",
-      "uns",
-      "heute",
-      "danke",
-      "ganz",
-      "mehr",
-      "viele",
-      "gute",
-      "einen",
-      "einer",
-      "meine",
-      "deine",
-      "ihr",
-      "alle",
-      "hier",
-      "dort",
-    ],
-  };
-
-  const scores = Object.entries(vocabularies).map(([language, vocabulary]) => {
-    const wordsFound = new Set(words.filter((word) => vocabulary.includes(word)));
-    const accentBoost =
-      language === "es" && /[ñ¿¡]/i.test(value)
-        ? 2
-        : language === "fr" && /[œç]/i.test(value)
-          ? 2
-          : language === "de" && /[ßäöü]/i.test(value)
-            ? 2
-            : 0;
-    return { language, hits: wordsFound.size + accentBoost };
-  });
-
-  scores.sort((a, b) => b.hits - a.hits);
-  const [top, runnerUp] = scores;
-  if (!top || top.hits < 3 || top.hits - (runnerUp?.hits ?? 0) < 2) return null;
-
-  const confidence = Math.min(0.88, 0.43 + top.hits * 0.075 + (top.hits - (runnerUp?.hits ?? 0)) * 0.025);
-  return { language: top.language, confidence, method: "heuristic" };
 }
 
 function getTargetLanguage(): string {
@@ -728,84 +277,22 @@ function isCandidateEligible(element: HTMLElement): boolean {
   return clean.length >= 20 && letters >= 16;
 }
 
-const host = document.createElement("div");
-host.id = "lesesteg-overlay";
-host.dataset.lesestegUi = "true";
-host.style.setProperty("all", "initial", "important");
-host.style.setProperty("position", "fixed", "important");
-host.style.setProperty("inset", "0", "important");
-host.style.setProperty("z-index", "2147483647", "important");
-host.style.setProperty("pointer-events", "none", "important");
-const shadow = host.attachShadow({ mode: "open" });
-shadow.innerHTML = `
-  <style>
-    :host { all: initial; color-scheme: light dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
-    *, *::before, *::after { box-sizing: border-box; }
-    .badge { position: fixed; display: inline-flex; align-items: center; gap: 11px; min-height: 41px; padding: 0 14px; color: #f4f8ef; background: #25442e; border: 1px solid #496b50; border-radius: 11px; box-shadow: 0 10px 28px #15251c38; cursor: pointer; pointer-events: auto; white-space: nowrap; opacity: 0; transform: translateY(5px); transition: opacity 160ms ease, transform 160ms ease, background 160ms ease; }
-    .badge[data-visible="true"] { opacity: 1; transform: translateY(0); }
-    .badge:hover { background: #354d3d; }
-    .languages { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 750; letter-spacing: .04em; }
-    .arrow { color: #a5c19d; font-size: 13px; }
-    .action { padding-left: 10px; color: #c8d6c5; border-left: 1px solid #ffffff35; font-size: 11px; font-weight: 650; }
-    .badge[data-loading="true"] .action { color: #e9d891; }
-    .notice, .selection-card { position: fixed; width: min(330px, calc(100vw - 24px)); padding: 16px; color: #25342b; background: #fafaf5; border: 1px solid #dce8d9; border-radius: 15px; box-shadow: 0 18px 48px #17271d35; pointer-events: auto; }
-    .notice { width: auto; max-width: min(330px, calc(100vw - 20px)); padding: 11px 14px; color: #f5f4ec; background: #293d30; border-color: #405848; font-size: 12px; line-height: 1.45; }
-    .selection-card { font-family: ui-sans-serif, system-ui, sans-serif; display: grid; gap: 11px; max-height: calc(100vh - 20px); overflow-y: auto; overscroll-behavior: contain; }
-    .selection-head { display: flex; align-items: center; justify-content: space-between; color: #2a3e31; font-size: 11px; font-weight: 750; }
-    .close { display: grid; width: 32px; height: 32px; place-items: center; color: #788378; background: transparent; border: 0; border-radius: 50%; cursor: pointer; font-size: 17px; line-height: 1; }
-    .close:hover { color: #25392b; background: #e9ede4; }
-    .selection-original { max-height: 72px; overflow: auto; color: #4c6252; font-size: 13px; line-height: 1.5; }
-    .selection-status { color: #4c6252; font-size: 13px; }
-    .selection-result { padding-top: 10px; color: #355c40; border-top: 1px solid #e1e5dc; font-size: 12px; line-height: 1.6; }
-    .selection-action { min-height: 35px; padding: 0 11px; color: #f6f5ec; background: #294d33; border: 0; border-radius: 9px; cursor: pointer; font-size: 12px; font-weight: 700; }
-    .selection-action:disabled { opacity: .55; cursor: wait; }
-    #selection-source { width: 100%; padding: 6px; font: inherit; color: #25342b; background: #ffffff; border: 1px solid #b7c9b8; border-radius: 8px; color-scheme: light; }
-    #selection-source option { color: #25342b; background: #ffffff; }
-    button:focus-visible, select:focus-visible { outline: 2px solid #86b78d; outline-offset: 3px; }
-    [hidden] { display: none !important; }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
-    @media (forced-colors: active) { .selection-card, .badge, .selection-action, #selection-source { border: 1px solid CanvasText; } button:focus-visible, select:focus-visible { outline-color: Highlight; } }
-    @media (prefers-color-scheme: dark) {
-      .selection-card { color: #e9eee8; background: #202a23; border-color: #3b493f; }
-      .selection-head { color: #edf1e8; }
-      .selection-original, .selection-status { color: #adb9ad; }
-      .selection-result { color: #b1d1b5; border-color: #3b493f; }
-      #selection-source { color: #e9eee8; background: #202a23; border-color: #3b493f; color-scheme: dark; }
-      #selection-source option { color: #e9eee8; background: #202a23; }
-      .close { color: #c0cbbf; }
-      .close:hover { color: #fff; background: #35443a; }
-    }
-  </style>
-  <button class="badge" id="translate-badge" type="button" data-i18n-aria-label="badgeAria" aria-label="Translate text" hidden>
-    <span class="languages"><span id="source-language">EN</span><span class="arrow">→</span><span id="target-language">DE</span></span>
-    <span class="action" id="badge-action">Translate</span>
-  </button>
-  <section class="selection-card" id="selection-card" role="dialog" data-i18n-aria-label="selectionCardAria" aria-label="Translate selected text" hidden>
-    <header class="selection-head"><span>Lesesteg</span><button class="close" id="close-card" type="button" data-i18n-aria-label="close" aria-label="Close">×</button></header>
-    <div class="selection-original" id="selection-original"></div>
-    <div class="selection-status" id="selection-status" role="status"></div>
-    <label for="selection-source" class="selection-status" data-i18n="selectionSourceLabel">Source language (optional)</label>
-    <select id="selection-source" data-i18n-aria-label="selectionSourceAria" aria-label="Source language"></select>
-    <button class="selection-action" id="prepare-detector" type="button" data-i18n="prepareDetector" hidden>Download more accurate language detection</button>
-    <div class="selection-result" id="selection-result" role="status" hidden></div>
-    <button class="selection-action" id="selection-action" type="button">Translate</button>
-  </section>
-  <div class="notice" id="notice" role="status" hidden></div>
-`;
-document.documentElement.append(host);
-
-const badge = shadow.querySelector<HTMLButtonElement>("#translate-badge")!;
-const sourceLanguageText = shadow.querySelector<HTMLElement>("#source-language")!;
-const targetLanguageText = shadow.querySelector<HTMLElement>("#target-language")!;
-const badgeAction = shadow.querySelector<HTMLElement>("#badge-action")!;
-const selectionCard = shadow.querySelector<HTMLElement>("#selection-card")!;
-const selectionOriginal = shadow.querySelector<HTMLElement>("#selection-original")!;
-const selectionStatus = shadow.querySelector<HTMLElement>("#selection-status")!;
-const selectionResult = shadow.querySelector<HTMLElement>("#selection-result")!;
-const selectionAction = shadow.querySelector<HTMLButtonElement>("#selection-action")!;
-const prepareDetector = shadow.querySelector<HTMLButtonElement>("#prepare-detector")!;
-const selectionSource = shadow.querySelector<HTMLSelectElement>("#selection-source")!;
-const notice = shadow.querySelector<HTMLElement>("#notice")!;
+const {
+  host,
+  shadow,
+  badge,
+  sourceLanguageText,
+  targetLanguageText,
+  badgeAction,
+  selectionCard,
+  selectionOriginal,
+  selectionStatus,
+  selectionResult,
+  selectionAction,
+  prepareDetector,
+  selectionSource,
+  notice,
+} = createOverlay();
 let languageOptionsReady = false;
 
 function refreshInterface(): void {
@@ -1086,6 +573,7 @@ function restoreOutput(target: HTMLElement): void {
   outputRegistry.get(target)?.remove();
   outputRegistry.delete(target);
   originalDisplay.delete(target);
+  if (outputRegistry.size === 0) pauseObserver();
 }
 
 function clearOutputs(): void {
@@ -1111,28 +599,8 @@ function showTranslationOutput(
     output.style.setProperty("line-height", "inherit", "important");
 
     const outputShadow = output.attachShadow({ mode: "open" });
-    outputShadow.innerHTML = `
-      <style>
-        :host { all: initial; display:block; font-family: inherit; }
-        .translation { display:block; padding: 9px 0 2px; color: var(--translation-color, #52745f); font-family: inherit; font-size: 0.96em; font-weight: 500; line-height: 1.55; }
-        .translation[data-divider="true"] { border-top: 1px solid color-mix(in srgb, var(--translation-color, #52745f) 28%, transparent); }
-        .translation[data-frame="true"] { border: 1px solid color-mix(in srgb, var(--translation-color, #52745f) 50%, transparent); border-radius: 6px; padding: 10px; }
-        .translation[data-italic="true"] .text { font-style: italic; }
-        .label { display:block; margin-bottom:3px; color: color-mix(in srgb, var(--translation-color, #52745f) 75%, #7b8178); font: 700 9px/1.4 Inter, ui-sans-serif, system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; }
-        .text { display:block; font: inherit; }
-        .restore { margin-top:7px; padding:0; color:color-mix(in srgb, var(--translation-color, #52745f) 80%, #69756a); background:transparent; border:0; cursor:pointer; font:600 10px/1.4 Inter, ui-sans-serif, system-ui, sans-serif; text-decoration:underline; text-underline-offset:2px; }
-      </style>
-      <div class="translation" id="translation">
-        <span class="label" id="label"></span>
-        <span class="text" id="text"></span>
-        <button class="restore" id="restore" type="button">${t(interfaceLanguage, "outputRestore")}</button>
-      </div>
-    `;
-
-    const translation = outputShadow.querySelector<HTMLElement>("#translation")!;
-    const label = outputShadow.querySelector<HTMLElement>("#label")!;
-    const text = outputShadow.querySelector<HTMLElement>("#text")!;
-    const restore = outputShadow.querySelector<HTMLButtonElement>("#restore")!;
+    const { translation, label, text, restore } = createTranslationShadow(outputShadow);
+    restore.textContent = t(interfaceLanguage, "outputRestore");
     translation.style.setProperty("--translation-color", effectiveTranslationColor(target.parentElement ?? target));
     translation.dataset.italic = String(settings.appearance.italic);
     translation.dataset.divider = String(settings.appearance.divider);
@@ -1155,6 +623,7 @@ function showTranslationOutput(
     };
     outputRegistry.set(target, output);
     target.insertAdjacentElement("afterend", output);
+    startObserving();
   }
 
   const outputWithUpdater = output as HTMLElement & { updateText?: (value: string, labelText: string) => void };
@@ -1303,13 +772,14 @@ async function translateCurrent(): Promise<void> {
     }, 150_000);
     pendingCloud = { id, valid, complete, timer };
     try {
-      const response = (await chrome.runtime.sendMessage({
+      const request: DeeplPrepareRequest = {
         type: "DEEPL_PREPARE",
         id,
         text,
         sourceLanguage,
         targetLanguage,
-      })) as ErrorPayload;
+      };
+      const response = (await chrome.runtime.sendMessage(request)) as ErrorPayload;
       if (response?.error || response?.errorCode) throw new Error(localizeError(interfaceLanguage, response));
       if (valid()) {
         if (selectionMode) selectionStatus.textContent = t(interfaceLanguage, "noticeConfirmTransfer");
@@ -1412,7 +882,7 @@ async function translateCurrent(): Promise<void> {
       translatorInstances.delete(pairId);
     }
     offerCloud(
-      error instanceof Error && error.message === "Zeitlimit erreicht"
+      error instanceof TimeoutError
         ? t(interfaceLanguage, "noticeTimeout")
         : t(interfaceLanguage, "noticeTranslationFailed"),
     );
@@ -1544,33 +1014,37 @@ function handleSelectionShortcut(): void {
 let pendingShortcut = false;
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message?.type === "DEEPL_JOB_CHECK") {
-    sendResponse({ valid: Boolean(pendingCloud && pendingCloud.id === message.id && pendingCloud.valid()) });
+  const type = messageType(message);
+  if (type === "DEEPL_JOB_CHECK") {
+    const request = message as DeeplJobCheckRequest;
+    sendResponse({ valid: Boolean(pendingCloud && pendingCloud.id === request.id && pendingCloud.valid()) });
     return;
   }
-  if (message?.type === "DEEPL_JOB_RESULT") {
-    if (pendingCloud && pendingCloud.id === message.id) {
+  if (type === "DEEPL_JOB_RESULT") {
+    const result = message as DeeplJobResultMessage;
+    if (pendingCloud && pendingCloud.id === result.id) {
       const job = pendingCloud;
       window.clearTimeout(job.timer);
       pendingCloud = undefined;
       job.complete(
-        typeof message.text === "string" ? message.text : undefined,
-        typeof message.error === "string" || typeof message.errorCode === "string"
+        typeof result.text === "string" ? result.text : undefined,
+        typeof result.error === "string" || typeof result.errorCode === "string"
           ? localizeError(interfaceLanguage, {
-              error: typeof message.error === "string" ? message.error : undefined,
-              errorCode: typeof message.errorCode === "string" ? message.errorCode : undefined,
-              errorParams: message.errorParams,
+              error: typeof result.error === "string" ? result.error : undefined,
+              errorCode: typeof result.errorCode === "string" ? result.errorCode : undefined,
+              errorParams: result.errorParams,
             })
           : undefined,
       );
     }
     return;
   }
-  if (message?.type === "GET_HOST") {
-    sendResponse({ hostname: location.hostname, ready: initialized });
+  if (type === "GET_HOST") {
+    const response: GetHostResponse = { hostname: location.hostname, ready: initialized };
+    sendResponse(response);
     return;
   }
-  if (message?.type === "SELECTION_SHORTCUT") {
+  if (type === "SELECTION_SHORTCUT") {
     if (!initialized) {
       pendingShortcut = true;
       return;
@@ -1613,13 +1087,14 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
         translation.dataset.divider = String(settings.appearance.divider);
         translation.dataset.frame = String(settings.appearance.frame);
       }
+      const restore = output.shadowRoot?.querySelector<HTMLButtonElement>("#restore");
+      if (restore) restore.textContent = t(interfaceLanguage, "outputRestore");
     }
     window.clearTimeout(hoverTimer);
     window.clearTimeout(hideTimer);
     hideBadge();
     badge.hidden = true;
     selectionCard.hidden = true;
-    startObserving();
   }
 });
 
@@ -1649,12 +1124,21 @@ const mutationObserver = new MutationObserver((records) => {
     const parent = element?.closest<HTMLElement>(CANDIDATE_SELECTOR);
     if (parent && !parent.dataset.lesestegOutput && outputRegistry.has(parent)) restoreOutput(parent);
   }
+  if (outputRegistry.size === 0) pauseObserver();
 });
 
+// The observer is only needed while translation outputs exist on the page, so
+// pages without an open translation pay no callback cost for DOM mutations.
 function startObserving(): void {
   if (isObserving || !isActive() || !document.body) return;
   isObserving = true;
   mutationObserver.observe(document.body, { childList: true, characterData: true, subtree: true });
+}
+
+function pauseObserver(): void {
+  if (!isObserving) return;
+  isObserving = false;
+  mutationObserver.disconnect();
 }
 
 function stopObserving(): void {
@@ -1690,7 +1174,9 @@ function stopObserving(): void {
 
 async function initialize(): Promise<void> {
   try {
-    const response = (await chrome.runtime.sendMessage({ type: "GET_SETTINGS" })) as SettingsResponse;
+    const response = (await chrome.runtime.sendMessage({
+      type: "GET_SETTINGS",
+    } satisfies GetSettingsRequest)) as GetSettingsResponse;
     if (response?.error) throw new Error(response.error);
     settings = normalizeSettings(response?.settings);
     uiLanguage = response?.uiLanguage || chrome.i18n.getUILanguage() || navigator.language;
@@ -1703,7 +1189,6 @@ async function initialize(): Promise<void> {
   }
 
   initialized = true;
-  startObserving();
   if (pendingShortcut) {
     pendingShortcut = false;
     handleSelectionShortcut();

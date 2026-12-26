@@ -123,6 +123,18 @@ async function setup({ translator, detector, cloudFallback = false, settingsGate
       availability: async () => "available",
       create: async () => ({ translate: async (text) => `DE: ${text}` }),
     };
+  const NativeMutationObserver = w.MutationObserver;
+  const observerCalls = { observe: 0, disconnect: 0 };
+  w.MutationObserver = class extends NativeMutationObserver {
+    observe(...args) {
+      observerCalls.observe++;
+      return super.observe(...args);
+    }
+    disconnect() {
+      observerCalls.disconnect++;
+      return super.disconnect();
+    }
+  };
   w.eval(source);
   await wait();
   function setSettings(patch) {
@@ -140,7 +152,7 @@ async function setup({ translator, detector, cloudFallback = false, settingsGate
   function ui(id) {
     return w.document.querySelector("#lesesteg-overlay").shadowRoot.querySelector(id);
   }
-  return { w, dom, ui, calls, IO, setSettings, select, messageListeners };
+  return { w, dom, ui, calls, IO, setSettings, select, messageListeners, observerCalls };
 }
 test("settings normalize values, subdomains and block precedence", () => {
   assert.equal(domainMatches("a.example.com", "example.com"), true);
@@ -430,6 +442,25 @@ test("manual language selection cannot bypass exclusions", async () => {
   x.ui("#selection-source").dispatchEvent(new x.w.Event("change"));
   assert.equal(x.ui("#selection-action").disabled, true);
   assert.match(x.ui("#selection-status").textContent, /ausgeschlossen/);
+  x.setSettings({ enabled: false });
+  await wait();
+  x.dom.window.close();
+});
+
+test("mutation observer only runs while translation output exists", async () => {
+  const x = await setup();
+  assert.equal(x.observerCalls.observe, 0, "observer must stay off before any translation");
+  const p = x.w.document.querySelector("#a");
+  p.dispatchEvent(new x.w.MouseEvent("pointerover", { bubbles: true }));
+  await wait(350);
+  x.ui("#translate-badge").click();
+  await wait();
+  assert.equal(x.observerCalls.observe, 1, "observer starts with the first translation output");
+  const output = x.w.document.querySelector("[data-lesesteg-output]");
+  assert.equal(output.shadowRoot.querySelector("#restore").textContent, "Original anzeigen");
+  output.shadowRoot.querySelector("#restore").click();
+  await wait();
+  assert.ok(x.observerCalls.disconnect >= 1, "observer stops after the last output is removed");
   x.setSettings({ enabled: false });
   await wait();
   x.dom.window.close();

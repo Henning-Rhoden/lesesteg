@@ -11,6 +11,17 @@ import {
   type SettingsPatch,
 } from "./shared/settings";
 import { errorPayload, UiError, type ErrorPayload } from "./shared/errors";
+import {
+  messageType,
+  type DeeplJobInfo,
+  type DeeplPrepareRequest,
+  type DeeplReviewRequest,
+  type DeeplConfirmRequest,
+  type DeeplCancelRequest,
+  type GetSettingsResponse,
+  type PatchSettingsRequest,
+  type PatchSettingsResponse,
+} from "./shared/protocol";
 
 // Restrict local secrets to trusted extension pages and the service worker.
 void chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" }).catch(() => {});
@@ -113,7 +124,10 @@ chrome.runtime.onStartup.addListener(() => {
 chrome.runtime.onInstalled.addListener(() => {
   void cleanupJobs().catch(() => {});
 });
-async function prepareDeepL(message: Record<string, unknown>, sender: chrome.runtime.MessageSender): Promise<void> {
+async function prepareDeepL(
+  message: Partial<DeeplPrepareRequest>,
+  sender: chrome.runtime.MessageSender,
+): Promise<void> {
   const id = typeof message.id === "string" ? message.id : "";
   if (!/^[0-9a-f-]{36}$/i.test(id) || !sender.tab?.id || typeof sender.url !== "string")
     throw new UiError("errorInvalidJob");
@@ -176,9 +190,9 @@ async function prepareDeepL(message: Record<string, unknown>, sender: chrome.run
   }
 }
 async function handleConfirmation(
-  message: Record<string, unknown>,
+  message: DeeplReviewRequest | DeeplConfirmRequest | DeeplCancelRequest,
   senderTab: number,
-): Promise<{ job?: Pick<DeepLJob, "text" | "source" | "target" | "sourceUrl">; ok?: boolean } & ErrorPayload> {
+): Promise<{ job?: DeeplJobInfo; ok?: boolean } & ErrorPayload> {
   const id = typeof message.id === "string" ? message.id : "";
   if (!/^[0-9a-f-]{36}$/i.test(id)) throw new UiError("errorInvalidJob");
   const key = JOB_PREFIX + id;
@@ -239,31 +253,35 @@ async function handleConfirmation(
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message?.type === "GET_SETTINGS") {
+  const type = messageType(message);
+  if (type === "GET_SETTINGS") {
     void getSettings()
-      .then((settings) => sendResponse({ settings, uiLanguage: chrome.i18n.getUILanguage() }))
+      .then((settings) =>
+        sendResponse({ settings, uiLanguage: chrome.i18n.getUILanguage() } satisfies GetSettingsResponse),
+      )
       .catch(() =>
         sendResponse({
           settings: DEFAULT_SETTINGS,
           uiLanguage: chrome.i18n.getUILanguage(),
           ...errorPayload(new UiError("errorSettingsLoad")),
-        }),
+        } satisfies GetSettingsResponse),
       );
     return true;
   }
-  if (message?.type === "PATCH_SETTINGS") {
+  if (type === "PATCH_SETTINGS") {
     if (!(_sender.url || "").startsWith(chrome.runtime.getURL(""))) {
       sendResponse(errorPayload(new UiError("errorSettingsContext")));
       return false;
     }
-    const patch = message.patch as SettingsPatch | undefined;
+    const request = message as PatchSettingsRequest;
+    const patch = request.patch as SettingsPatch | undefined;
     if (!patch || typeof patch !== "object" || Array.isArray(patch)) {
       sendResponse(errorPayload(new UiError("errorSettingsInvalid")));
       return false;
     }
     const expected =
-      message.expected && typeof message.expected === "object" && !Array.isArray(message.expected)
-        ? (message.expected as Partial<Settings>)
+      request.expected && typeof request.expected === "object" && !Array.isArray(request.expected)
+        ? request.expected
         : {};
     void enqueueUpdate((current) => {
       for (const key of Object.keys(expected) as Array<keyof Settings>) {
@@ -271,33 +289,33 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       }
       return { ...current, ...patch, appearance: { ...current.appearance, ...patch.appearance } };
     })
-      .then((settings) => sendResponse({ settings }))
+      .then((settings) => sendResponse({ settings } satisfies PatchSettingsResponse))
       .catch((error: unknown) => sendResponse(errorPayload(error, "errorSettingsSave")));
     return true;
   }
-  if (message?.type === "DEEPL_PREPARE") {
-    void prepareDeepL(message, _sender)
+  if (type === "DEEPL_PREPARE") {
+    void prepareDeepL(message as Partial<DeeplPrepareRequest>, _sender)
       .then(() => sendResponse({ ok: true }))
       .catch((error: unknown) => sendResponse(errorPayload(error, "errorConfirmUnavailable")));
     return true;
   }
-  if (message?.type === "DEEPL_REVIEW" || message?.type === "DEEPL_CONFIRM" || message?.type === "DEEPL_CANCEL") {
+  if (type === "DEEPL_REVIEW" || type === "DEEPL_CONFIRM" || type === "DEEPL_CANCEL") {
     const senderUrl = (_sender.url || "").split(/[?#]/, 1)[0];
     if (senderUrl !== chrome.runtime.getURL("options/confirm.html") || !_sender.tab?.id) {
       sendResponse(errorPayload(new UiError("errorConfirmationContext")));
       return false;
     }
-    void handleConfirmation(message, _sender.tab.id)
+    void handleConfirmation(message as DeeplReviewRequest | DeeplConfirmRequest | DeeplCancelRequest, _sender.tab.id)
       .then(sendResponse)
       .catch((error: unknown) => sendResponse(errorPayload(error, "errorDeeplRequest")));
     return true;
   }
-  if (message?.type === "TOGGLE_SITE") {
+  if (type === "TOGGLE_SITE") {
     if (!(_sender.url || "").startsWith(chrome.runtime.getURL(""))) {
       sendResponse(errorPayload(new UiError("errorSettingsContext")));
       return false;
     }
-    const hostname = cleanDomain(String(message.hostname || ""));
+    const hostname = cleanDomain(String((message as { hostname?: unknown }).hostname || ""));
     if (!hostname) {
       sendResponse(errorPayload(new UiError("errorDomainRuleUnavailable")));
       return false;

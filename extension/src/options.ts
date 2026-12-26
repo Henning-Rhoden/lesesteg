@@ -11,6 +11,7 @@ import {
 import { localizeError, type ErrorPayload } from "./shared/errors";
 import { applyDocumentLocale, resolveInterfaceLanguage, t, type Locale, type MessageKey } from "./shared/i18n";
 import { fillLanguageSelect, languageName } from "./shared/languages";
+import { isValidDeeplKey } from "./shared/deepl";
 
 const form = document.querySelector<HTMLFormElement>("#settings-form")!;
 const targetMode = document.querySelector<HTMLSelectElement>("#target-mode")!;
@@ -310,7 +311,7 @@ void chrome.storage.local
 enableDeepl.addEventListener("click", () => {
   const key = deeplKey.value.trim();
   const plan = deeplPlan.value === "pro" ? "pro" : "free";
-  if (!key || /[\r\n]/.test(key)) {
+  if (!isValidDeeplKey(key)) {
     setDeeplStatus("optionsDeeplKeyInvalid");
     return;
   }

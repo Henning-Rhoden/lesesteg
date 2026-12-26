@@ -5,7 +5,7 @@
 Lesesteg ist eine Browser-Erweiterung für Chrome und Microsoft Edge für Übersetzungen direkt auf Webseiten. Sie verbindet eine ruhige, aufgeräumte Oberfläche mit den lokalen Sprachmodellen des Browsers, individuellen Regeln und einem optionalen DeepL-Fallback.
 
 **Autor & Entwickler:** Henning Rhoden (Henne)  
-**Version:** 1.6.3 · **Lizenz:** [GNU GPLv3](License.md) · **Sprachen der Oberfläche:** Deutsch und Englisch
+**Version:** 1.7.0 · **Lizenz:** [GNU GPLv3](License.md) · **Sprachen der Oberfläche:** Deutsch und Englisch
 
 [English documentation](README.en.md) · [Über das Projekt](ABOUT.md) · [Datenschutz](PRIVACY.md) · [Testergebnisse](TEST_RESULTS.md)
 
@@ -35,7 +35,8 @@ Die aktuelle Version gibt es als ZIP unter [GitHub Releases](https://github.com/
 
 - **Im Kontext übersetzen:** Hover-Badge, Ausgabe unter dem Original oder Ersetzen-Modus mit Wiederherstellung.
 - **Markierte Texte:** Auswahl-Popover ab 24 Zeichen, automatische oder manuelle Ausgangssprache; `Alt+T` ist als anpassbares Kürzel vorgesehen. Beim Aufruf per Kürzel wird die Sprachwahl fokussiert; `Escape` schließt die Auswahlkarte.
-- **Lokal zuerst:** Spracherkennung und Übersetzung im Browser, soweit Browser, Gerät und Sprachpaar sie unterstützen. Eine einfache Heuristik kann bei der Erkennung helfen.
+- **Lokal zuerst:** Spracherkennung und Übersetzung im Browser, soweit Browser, Gerät und Sprachpaar sie unterstützen. Die lokale Heuristik erkennt auch Schriftsysteme wie Griechisch, Arabisch, Hebräisch, Koreanisch, Devanagari, Thai, Chinesisch und Japanisch.
+- **Zielsprachen:** Die feste Zielsprache umfasst auch traditionelles Chinesisch (`zh-Hant`).
 - **Deine Regeln:** System- oder feste Zielsprache, Sprachausschlüsse, Block- und Freigabelisten sowie spezifische Domain-Ausnahmen.
 - **Dein Stil:** Farbe, Kursiv, Trennlinie und Rahmen; helle und dunkle Systemdarstellung.
 - **Zweisprachige Oberfläche:** Deutsch oder Englisch, automatisch nach Browsersprache oder fest gewählt. Die Zielsprache der Übersetzung bleibt davon unabhängig.
@@ -92,7 +93,7 @@ npm test
 npm run build
 ```
 
-Der Build erstellt `extension/dist`, das Store-ZIP unter `chrome/Lesesteg-Chrome-Extension.zip`, das Edge-ZIP unter `edge/Lesesteg-Edge-Extension.zip`, den Website-Download unter `public/downloads/`, die Landingpage in `dist/` und synchronisiert den Deploy-Snapshot nach `website-ready/`. Die Website nutzt relative Pfade und läuft am Ursprungspfad, in einem Unterordner oder direkt aus `dist/index.html`. `npm run build:website` allein setzt voraus, dass `public/downloads/Lesesteg-Chrome-Extension.zip` bereits existiert; der vollständige Build ist `npm run build`.
+Der Build erstellt `extension/dist`, das Store-ZIP unter `chrome/Lesesteg-Chrome-Extension.zip`, das Edge-ZIP unter `edge/Lesesteg-Edge-Extension.zip`, den Website-Download unter `public/downloads/`, die Landingpage in `dist/` und synchronisiert den Deploy-Snapshot nach `website-ready/`. Die Nachbearbeitung des Erweiterungs-Builds prüft danach alle Manifest-Verweise auf vorhandene Dateien. Die Website nutzt relative Pfade und läuft am Ursprungspfad, in einem Unterordner oder direkt aus `dist/index.html`. `npm run build:website` allein setzt voraus, dass `public/downloads/Lesesteg-Chrome-Extension.zip` bereits existiert; der vollständige Build ist `npm run build`.
 
 Falls npm den esbuild-Postinstall blockiert: `npm install-scripts approve esbuild` oder einmalig `node node_modules/esbuild/install.js`.
 

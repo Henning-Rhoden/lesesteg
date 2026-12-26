@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
 const DIST = resolve("extension/dist");
@@ -6,13 +6,30 @@ const ASSETS = join(DIST, "assets");
 const manifestPath = join(DIST, "manifest.json");
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 
+async function exists(path) {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function move(from, to) {
+  if (!(await exists(from))) throw new Error(`Expected build file is missing: ${from}`);
   await mkdir(resolve(to, ".."), { recursive: true });
   await rename(from, to);
 }
 
 function rewriteMovedImports(code) {
   return code.replace(/(\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)(["'])\.\//g, "$1$2../assets/");
+}
+
+function referencedAsset(code, label) {
+  const matches = [...code.matchAll(/["'](?:\.\/)?(?:assets\/)?([^"']+\.js)["']/g)].map((match) => match[1]);
+  const asset = matches.find((name) => !name.endsWith("polyfill.js")) ?? matches[0];
+  if (!asset) throw new Error(`${label} does not reference a JS bundle. The @crxjs build layout changed.`);
+  return asset;
 }
 
 const pages = [
@@ -25,11 +42,14 @@ const pages = [
 
 for (const page of pages) {
   const sourcePath = join(DIST, "src", page.source);
+  if (!(await exists(sourcePath))) throw new Error(`Expected page entry is missing: src/${page.source}`);
   let html = await readFile(sourcePath, "utf8");
 
   const scriptMatch = html.match(/<script[^>]*src="\/assets\/([^"]+\.js)"/);
   if (!scriptMatch) throw new Error(`Missing entry script in ${page.source}`);
   const scriptAsset = scriptMatch[1];
+  if (!(await exists(join(ASSETS, scriptAsset))))
+    throw new Error(`Entry script ${scriptAsset} for ${page.source} is missing in assets/`);
   const targetScript = `${page.dir}/${page.name}.js`;
   const scriptCode = rewriteMovedImports(await readFile(join(ASSETS, scriptAsset), "utf8"));
   await mkdir(join(DIST, page.dir), { recursive: true });
@@ -56,8 +76,14 @@ for (const page of pages) {
 await rm(join(DIST, "src"), { recursive: true, force: true });
 
 const assetNames = await readdir(ASSETS);
-const backgroundChunk = assetNames.find((name) => /^background\.ts-.*\.js$/.test(name));
-if (!backgroundChunk) throw new Error("Missing background chunk");
+
+const workerLoaderPath = join(DIST, "service-worker-loader.js");
+if (!(await exists(workerLoaderPath)))
+  throw new Error("Missing service-worker-loader.js. The @crxjs build layout changed.");
+const workerReference = referencedAsset(await readFile(workerLoaderPath, "utf8"), "service-worker-loader.js");
+const backgroundChunk = workerReference.split("/").pop();
+if (!assetNames.includes(backgroundChunk))
+  throw new Error(`Background bundle ${backgroundChunk} is missing in assets/. The @crxjs build layout changed.`);
 const backgroundCode = rewriteMovedImports(await readFile(join(ASSETS, backgroundChunk), "utf8"))
   .replaceAll('"src/welcome.html"', '"options/welcome.html"')
   .replaceAll('"src/confirm.html#', '"options/confirm.html#')
@@ -66,11 +92,16 @@ await mkdir(join(DIST, "background"), { recursive: true });
 await writeFile(join(DIST, "background", "background.js"), backgroundCode);
 await writeFile(join(DIST, "background", "service-worker.js"), "import './background.js';\n");
 await rm(join(ASSETS, backgroundChunk));
-await rm(join(DIST, "service-worker-loader.js"), { force: true });
+await rm(workerLoaderPath, { force: true });
 
-const contentChunk = assetNames.find((name) => /^src-content\.ts-.*\.js$/.test(name));
-const contentLoader = assetNames.find((name) => /^content\.ts-loader-.*\.js$/.test(name));
-if (!contentChunk || !contentLoader) throw new Error("Missing content loader or chunk");
+const contentLoaderFromManifest = manifest.content_scripts?.[0]?.js?.[0];
+const contentLoader = contentLoaderFromManifest?.split("/").pop();
+if (!contentLoader || !assetNames.includes(contentLoader))
+  throw new Error("Missing content script loader from manifest. The @crxjs build layout changed.");
+const contentReference = referencedAsset(await readFile(join(ASSETS, contentLoader), "utf8"), "content script loader");
+const contentChunk = contentReference.split("/").pop();
+if (!assetNames.includes(contentChunk))
+  throw new Error(`Content bundle ${contentChunk} is missing in assets/. The @crxjs build layout changed.`);
 const contentCode = rewriteMovedImports(await readFile(join(ASSETS, contentChunk), "utf8"));
 await mkdir(join(DIST, "content"), { recursive: true });
 await writeFile(join(DIST, "content", "app.js"), contentCode);
@@ -92,4 +123,21 @@ for (const resource of manifest.web_accessible_resources ?? []) {
   );
 }
 await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+
+// Verify that everything the manifest points at exists after restructuring.
+const referencedFiles = [
+  manifest.background.service_worker,
+  manifest.action.default_popup,
+  manifest.options_page,
+  ...Object.values(manifest.icons ?? {}),
+  ...Object.values(manifest.action.default_icon ?? {}),
+  ...(await Promise.all((manifest.content_scripts ?? []).flatMap((script) => script.js ?? []))),
+  ...(manifest.web_accessible_resources ?? []).flatMap((resource) => resource.resources ?? []),
+  `_locales/${manifest.default_locale}/messages.json`,
+];
+for (const file of referencedFiles) {
+  if (!(await exists(join(DIST, file)))) {
+    throw new Error(`Manifest references a file that does not exist after restructuring: ${file}`);
+  }
+}
 console.log("Restructured extension/dist into manifest.json, background/, content/, popup/ and options/.");

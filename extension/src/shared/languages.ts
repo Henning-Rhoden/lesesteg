@@ -33,6 +33,7 @@ export const LANGUAGE_CODES = [
   "tr",
   "uk",
   "zh",
+  "zh-Hant",
 ] as const;
 
 export function languageName(code: string, locale: Locale): string {

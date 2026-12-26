@@ -5,7 +5,7 @@
 Lesesteg is a browser extension for Chrome and Microsoft Edge that translates text directly on webpages. It combines a calm, polished interface with the browser's local language models, configurable rules, and an optional DeepL fallback.
 
 **Author & developer:** Henning Rhoden (Henne)  
-**Version:** 1.6.3 · **License:** [GNU GPLv3](License.md) · **Interface languages:** German and English
+**Version:** 1.7.0 · **License:** [GNU GPLv3](License.md) · **Interface languages:** German and English
 
 [Deutsche Dokumentation](README.md) · [About the project](ABOUT.md) · [Privacy details](PRIVACY.md) · [Test results](TEST_RESULTS.md)
 
@@ -29,7 +29,8 @@ The current version is available as a ZIP from [GitHub releases](https://github.
 
 - **Translate in context:** hover badge, translation below the original, or replace mode with restoration.
 - **Selected text:** selection popover for texts of at least 24 characters, automatic or manual source language; `Alt+T` is the suggested customizable shortcut. When opened through the shortcut, the language selector receives focus; `Escape` closes the selection card.
-- **Local first:** Language detection and translation in the browser where supported by the browser, device and language pair. A simple heuristic can assist detection.
+- **Local first:** Language detection and translation in the browser where supported by the browser, device and language pair. The local heuristic also recognises writing systems such as Greek, Arabic, Hebrew, Korean, Devanagari, Thai, Chinese and Japanese.
+- **Target languages:** The fixed target language also includes traditional Chinese (`zh-Hant`).
 - **Your rules:** system or fixed target language, excluded languages, block and allow lists, and more-specific domain exceptions.
 - **Your style:** text color, italics, divider and frame, with light and dark system appearance.
 - **Bilingual interface:** German or English, automatically from the browser language or fixed in settings. The translation target language remains independent.
